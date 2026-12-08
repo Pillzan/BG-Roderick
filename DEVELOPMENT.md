@@ -142,7 +142,8 @@ The twelve talks (`bg2/dlg/friendship.d`, appended to `RA#RODJ` after the quest'
 | `RA#FrTimer` | real-time timer, `ra_friend_delay` seconds (`lib/config.tpa`, 2700) | the first-timer block and `ra_friend_next` | the raise blocks |
 | `RA#FrTimerOn` | latch for the first timer: an unset real-time timer counts as expired | the first-timer block | the first-talk block |
 | `RA#FrGap` | real-time timer, 300 seconds | every quest talk start block of `RA#ROD.baf` | the friendship start block |
-| `RA#FrSupport`, `RA#FrFamily` | 0/1 | talk 7 (support), talk 5 (hear him out) | talks 4, 7, 12 |
+| `RA#FrSupport` | 0/1 | talk 7 (support) | talks 4, 7, 12 |
+| `RA#FrFamily` | 0/1 | talk 5 (hear him out) | none yet (ToB, epilogue) |
 | `RA#FrMocked` | 0/1 | talk 4 and talk 7 (the mocking reply, only while `RA#FrSupport` is 0) | talk 12 |
 | `RA#FrHeritage` | 0, 1 (open) or 2 (shut him out) | talk 6 | none yet |
 | `RA#PoFTomasLost` | 0/1 quest global, 1 when Tomas died before the talk | the quest block of `RA#ROD.baf` that moves `RA#PoF` 4 to 5 | talk 7 |

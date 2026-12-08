@@ -61,7 +61,7 @@ Small things in version 1 that are not fixed yet.
 
 ### From The Price of Freedom
 
-To check in game (these were built from the file formats and the engine's documentation, and are not yet seen running):
+To check in game (these were built from the file formats and the engine's documentation):
 
 - [ ] `StartDialogueNoSet` from `RA#ROD.BCS` opens `RA#RODJ` (the letter, the daylight remark and the ledger talk), with the player as the other speaker.
 - [ ] Voss's script starts his talks by itself (the first meeting and the reward) when the party is near.
@@ -81,7 +81,7 @@ Deferred minors:
 
 ### From the friendship talks
 
-To check in game (built from the file formats and the engine's documentation, and not yet seen running):
+To check in game (built from the file formats and the engine's documentation):
 
 - [ ] Talk 3 for each woman in the party (Elara, Isolde, Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat, and none), and the "backed off" variant for the five whose romance with the protagonist is active.
 - [ ] Talk 7 when Tomas died before his talk (`RA#PoFTomasLost` 1).
