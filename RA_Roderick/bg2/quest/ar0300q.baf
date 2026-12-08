@@ -5,10 +5,9 @@
 //
 // RA#PoF 2 (Voss gave the lead) -> 3 (the smugglers are here). They are created
 // at night only, with Roderick in the party and a member of the party near the
-// warehouse door (NearLocation of the entrance outside Door0415; the distance
-// is in the engine's own units, and if those prove larger than pixels the
-// block fires anywhere in the district, which is harmless: the smugglers speak
-// only when the party is near them, see bg2/quest/smug.baf). The value guard
+// warehouse door (NearLocation of the entrance outside Door0415, the trigger text
+// ra_q_ware_near of lib/platform.tpa; the range is in the engine's units, about one search-map
+// cell, see lib/config.tpa). The value guard
 // RA#PoF 2 is the first defence against a duplicate, !Exists and !Dead the
 // second. RA#PoFTier is set here from the chapter, once: 0 before Chapter 6
 // (three smugglers: RA#SMUG1-3), 1 from Chapter 6 on (four, stronger:
@@ -42,13 +41,7 @@ IF
   !Dead("RA#SMUG2")
   !Exists("RA#SMUG3")
   !Dead("RA#SMUG3")
-  OR(6)
-    NearLocation(Player1,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player2,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player3,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player4,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player5,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player6,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+  %ra_q_ware_near%
 THEN
   RESPONSE #100
     SetGlobal("RA#PoFTier","GLOBAL",0)
@@ -74,13 +67,7 @@ IF
   !Dead("RA#SMUB3")
   !Exists("RA#SMUB4")
   !Dead("RA#SMUB4")
-  OR(6)
-    NearLocation(Player1,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player2,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player3,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player4,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player5,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
-    NearLocation(Player6,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+  %ra_q_ware_near%
 THEN
   RESPONSE #100
     SetGlobal("RA#PoFTier","GLOBAL",1)

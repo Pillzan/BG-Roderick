@@ -59,6 +59,15 @@ OUTER_SET ra_ch_2_less = ra_ch_2 - 1
 OUTER_SET ra_ch_6_less = ra_ch_6 - 1
 // Trigger text every quest block and state carries (EVALUATE_BUFFER).
 OUTER_SPRINT ra_q_pause_ok ~!Global("CHAPTER","GLOBAL",%ra_ch_4%) !Global("CHAPTER","GLOBAL",%ra_ch_5%)~
+// Trigger text of the two tier blocks of the Docks (bg2/quest/ar0300q.baf): somebody
+// in the party stands near the warehouse door (lib/config.tpa ra_q_ware_*).
+OUTER_SPRINT ra_q_ware_near ~OR(6)
+    NearLocation(Player1,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player2,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player3,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player4,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player5,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player6,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)~
 
 // Where he stands in the pocket plane (AR4500): the vanilla summoning point on
 // BG2:EE, his own point on EET (lib/config.tpa ra_plane_x, ra_plane_y).

@@ -211,4 +211,23 @@ if decomp RA#ROD.BCS; then
     || { echo "check: RA#ROD.BCS: the RA#PoF 7 block does not use the EET chapters 16/17"; FAILED=1; }
 fi
 
+# Step 6 and the reward on EET: the closing talks and the fallbacks use the EET chapters 16/17 (the sword
+# is the same file, RA#LIE3, restricted to RA#ROD).
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",7)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",8)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block (RA#PoF 7) does not use the EET chapters 16/17"; FAILED=1; }
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",8)' 'Dead("RA#VOSS")' 'SetGlobal("RA#PoF","GLOBAL",9)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Voss-dead block (RA#PoF 8) does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#TOMAS.DLG; then
+  /usr/bin/grep -qF 'Global("RA#PoF","GLOBAL",7)' "$WORK/out/RA#TOMAS.d" && /usr/bin/grep -qF 'IsValidForPartyDialogue("RA#ROD")' "$WORK/out/RA#TOMAS.d" \
+    || { echo "check: RA#TOMAS.d: the closing state (RA#PoF 7) is missing"; FAILED=1; }
+fi
+if decomp RA#VOSS.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#VOSS.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#VOSS.d" \
+    || { echo "check: RA#VOSS.d: the first meeting and the reward do not use the EET chapters 16/17"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)' "$WORK/out/RA#VOSS.d")" = 1 ] \
+    || { echo "check: RA#VOSS.d: the reward does not give RA#LIE3 to RA#ROD exactly once"; FAILED=1; }
+fi
+
 exit $FAILED

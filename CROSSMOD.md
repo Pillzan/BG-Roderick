@@ -58,6 +58,19 @@ All globals use the `GLOBAL` scope. Read them, do not write them.
 | `RA#BIsolde` | Banters played with Isolde in SoA, 0-12 |
 | `RA#BTrio` | Three-way banters played with Elara and Isolde in SoA, 0-4 |
 
+The quest *The Price of Freedom* (Shadows of Amn, Athkatla) leaves these, all 0/1 unless noted:
+
+| Global | Meaning |
+|---|---|
+| `RA#PoF` | Progress, 0 not begun to 9 done (8: Tomas's closing talk is over; 9: Voss has given the reward) |
+| `RA#PoFRedemption` | 1 if the captives were freed first, before anything else was said to Vandermere |
+| `RA#PoFJustice` | 1 if Vandermere was handed to the Amnish guard with the ledger |
+| `RA#PoFVengeance` | 1 if Roderick killed Vandermere after he had surrendered |
+| `RA#PoFUnforgiven` | 1 if Tomas could not forgive Roderick (vengeance, no rescue-first, a rebuke, or Tomas dead); set when `RA#PoF` reaches 8 |
+| `RA#PoFTrust` | 0, 1 or 2: how the player answered Roderick's confession to Tomas (rebuke, silence, support) |
+
+Redemption can combine with Justice or Vengeance; Justice and Vengeance never both. `RA#LIE3` (The Honest Lie +3) replaces `RA#LIE2` when the quest is done.
+
 Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
 
 To check whether he is in the party, use `InParty("RA#ROD")` and for death `Dead("RA#ROD")`. Both work in every campaign.

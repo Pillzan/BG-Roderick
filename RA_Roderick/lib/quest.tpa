@@ -15,7 +15,8 @@
 //   RA#ROD.BCS        gets the quest's blocks (bg2/baf/RA#ROD.baf)
 //   RA#RODJ.DLG       gets the letter talk (bg2/quest/rod_quest.d)
 //   AR0313.BCS        gets the block that creates Voss (bg2/quest/ar0313.baf)
-//   RA#TOMAS.CRE/.DLG/.BCS  Tomas, Marianne's son (bg2/quest/tomas.d, tomas.baf)
+//   RA#TOMAS.CRE/.DLG/.BCS  Tomas, Marianne's son (bg2/quest/tomas.d, tomas.baf); step 6 closes with him
+//   RA#LIE3.ITM       The Honest Lie +3, the reward (Voss's closing talk, bg2/quest/voss.d)
 //   AR0408.BCS        the Temple of Ilmater has no script in the game: created from
 //                     the block that creates Tomas (bg2/quest/ar0408.baf)
 //   RA#VANDR.CRE/.DLG/.BCS  Edric Vandermere (bg2/quest/vandr.d, vandr.baf), step 5
@@ -32,13 +33,21 @@
 // party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
 // lead, 3 the smugglers are on the Docks, 4 the party has the ledger (Tomas is
 // created in the Temple of Ilmater), 5 the talk with Tomas is done (or Tomas is
-// dead); RA#PoFTrust is 2, 1 or 0 from that talk (support, silence, rebuke); the
-// later steps add 6-9. RA#PoFTomasT is the real-time timer of his script. RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the
-// smugglers are created); RA#PoFFight is 1 once the Docks fight has begun. RA#PoFTimerOn and the timer RA#PoFStart
-// (game time, two days) start it; RA#PoFRetry and RA#PoFVossTimer (real time)
-// keep a broken-off talk from restarting at once; RA#PoFDay (the day-time remark
-// on the Docks), RA#PoFWareNote (the map note) and the timers RA#PoFDayT,
-// RA#PoFLedgerT and RA#PoFSmugT belong to step 3.
+// dead), 6 the talk with Vandermere is done (or he is dead), 7 the captives are
+// out and Vandermere is dead or gone, 8 Tomas's closing talk is done (or he is
+// dead), 9 Voss has given the reward: the quest is done. RA#PoFTrust is 2, 1 or 0
+// from the talk with Tomas (support, silence, rebuke). RA#PoFRedemption,
+// RA#PoFJustice, RA#PoFVengeance and RA#PoFUnforgiven are the outcome flags (0/1);
+// RA#PoFUnforgiven is set at PoF 8 when Vengeance is 1, Redemption is 0 or the
+// trust is 0.
+// RA#PoFTomasT is the real-time timer of Tomas's script.
+// RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the smugglers or
+// the house's guards are created); RA#PoFFight is 1 once the Docks fight has
+// begun. RA#PoFTimerOn and the timer RA#PoFStart (game time, two days) start it;
+// RA#PoFRetry and RA#PoFVossTimer (real time) keep a broken-off talk from
+// restarting at once; RA#PoFDay (the day-time remark on the Docks), RA#PoFWareNote
+// (the map note) and the timers RA#PoFDayT, RA#PoFLedgerT and RA#PoFSmugT belong
+// to step 3.
 
 // -----------------------------------------------------------------------------
 // Voss's note: a copy of the scroll SCRL2Z (a plain misc scroll with no effects
@@ -71,14 +80,37 @@ COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#LEDGR.ITM~
   BUT_ONLY
 
 // -----------------------------------------------------------------------------
+// The Honest Lie +3, the reward (bg2/quest/voss.d). Made from RA#LIE2 (lib/bg2.tpa,
+// which has run: that file builds the sword from SW1H09 and this one reuses its
+// whole structure, the equipped effects, the Luck ability header and the opcode 319
+// restriction to RA#ROD) with these changes: enchantment 3 (0x60), THAC0 and damage
+// +3 in the melee header (header offset 0x14 and 0x1a), +2 to saving throws vs.
+// spells (opcode 37 parameter 1), and Luck twice a day (charges of the second
+// header, offset 0x22). Open Locks stays +10.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~RA#LIE2.ITM~ ~override/RA#LIE3.ITM~
+  SAY NAME1 @1005                   // unidentified: the same plain blade as the +2
+  SAY UNIDENTIFIED_DESC @1006
+  SAY NAME2 @5700                   // identified name
+  SAY DESC @5701
+  WRITE_LONG 0x60 3                 // enchantment
+  READ_LONG  0x64 ra_hdr_off
+  WRITE_SHORT (ra_hdr_off + 0x14) 3 // THAC0 bonus of the melee header
+  WRITE_SHORT (ra_hdr_off + 0x1a) 3 // damage bonus of the melee header
+  WRITE_SHORT (ra_hdr_off + 0x38 + 0x22) 2   // Luck: two charges, recharged by rest
+  LPF ALTER_EFFECT INT_VAR match_opcode = 37 parameter1 = 2 END
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
 // Quest creatures. Built from an empty CRE (CREATE CRE) in the layout of
 // RA_DEBT_CRE (lib/bg2.tpa), and made with the same values the vanilla tables
 // give (XPLEVEL.2DA, THAC0.2DA, SAVEWAR.2DA, HPCONBON.2DA).
 //   INT_VAR  name_ref (a RESOLVE_STR_REF), level, xp (current XP), kill_xp (XP
 //            the party gets), hp, thac0, ac (natural and effective AC), saves
-//            s_*, abilities str..cha, colours (major minor skin hair), gold,
-//            anim (ANIMATE.IDS), class (CLASS.IDS), ea (EA.IDS: 128 neutral,
-//            255 enemy, 4 ally), align (ALIGNMEN.IDS), male (1) or female (2)
+//            s_*, abilities str..cha, colour bytes major, minor (default 160),
+//            skin and hair (palette indexes), gold, anim (ANIMATE.IDS), class
+//            (CLASS.IDS), ea (EA.IDS: 128 neutral, 255 enemy, 4 ally), align
+//            (ALIGNMEN.IDS), gender (1 male, 2 female: the SEX stat and GENDER)
 //   STR_VAR  stem (resref and script name, 8 characters at most), dlg_file,
 //            script (override script, resref), weapon, armor, shield (empty =
 //            none), items (resrefs separated by spaces: up to four extra items
@@ -250,9 +282,11 @@ END
 // tier-0 stem it follows (rounded down), plus a mage. These have their own 8-char
 // stems because a resref holds eight characters:
 //   RA#SMUB1  thief 11, 38 HP, THAC0 15      RA#SMUB2  thief 12, 43 HP, THAC0 15
-//   RA#SMUB3  fighter 13, 85 HP, THAC0 8     RA#SMUB4  mage 12, 22 HP (a quarter
-//   above the 18 of a level-8 mage: 4 + 7 x 2), THAC0 17, with Web, Stinking Cloud
-//   and Magic Missile (SPWI215, SPWI213, SPWI112) in two, two and four castings.
+//   RA#SMUB3  fighter 13, 85 HP, THAC0 8     RA#SMUB4  mage 12, 35 HP (the mage
+//   is the one new body, so it gets the HP of a hardened level-12 caster, not the
+//   22 a plain d4 mage would roll, which one blow would end), THAC0 17, with Web,
+//   Stinking Cloud and Magic Missile (SPWI215, SPWI213, SPWI112) in two, two and
+//   four castings.
 // -----------------------------------------------------------------------------
 LAF RA_QUEST_CRE
   INT_VAR name_ref = RESOLVE_STR_REF(@5001) level = 7 xp = 40000 kill_xp = 900 hp = 31 thac0 = 17
@@ -300,7 +334,7 @@ LAF RA_QUEST_CRE
   STR_VAR stem = ~RA#SMUB3~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
 END
 LAF RA_QUEST_CRE
-  INT_VAR name_ref = RESOLVE_STR_REF(@5004) level = 12 xp = 750000 kill_xp = 2000 hp = 22 thac0 = 17
+  INT_VAR name_ref = RESOLVE_STR_REF(@5004) level = 12 xp = 750000 kill_xp = 2000 hp = 35 thac0 = 17
           s_death = 11 s_wands = 7 s_poly = 9 s_breath = 11 s_spell = 8
           str = 9 dex = 14 con = 12 int = 17 wis = 10 cha = 9
           skin = 11 hair = 0 gold = 150 anim = 0x6200 class = 1 ea = 128 align = 0x23

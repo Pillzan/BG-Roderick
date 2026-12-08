@@ -233,7 +233,8 @@ END
 
 // Step 5: the captives have been freed (the area script of the cellar sets
 // RA#PoFCaptOut) and the talk with Vandermere is over, however it ended: the house is
-// done (RA#PoF 7), and only once Vandermere is dead or gone (after rescue-first he may still be alive). Tomas is waiting to hear of it.
+// done (RA#PoF 7). It waits for Vandermere to be dead or gone, because after
+// rescue-first he may still be alive. Tomas is waiting to hear of it.
 IF
   InParty(Myself)
   Global("RA#PoF","GLOBAL",6)
@@ -246,4 +247,42 @@ THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",7)
     AddJournalEntry(@5495,QUEST)
+END
+
+// Step 6: Tomas was killed before the closing talk (RA#PoF 7). The quest goes on as
+// if it were done, with no forgiveness to be had: RA#PoF 8 and RA#PoFUnforgiven.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",7)
+  Dead("RA#TOMAS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",8)
+    SetGlobal("RA#PoFUnforgiven","GLOBAL",1)
+    AddJournalEntry(@5622,QUEST)
+END
+
+// Step 6: Voss is dead when the reward is due (RA#PoF 8). The sword reward must not
+// dead-end, so the quest closes here the way his closing state would: Roderick gets
+// RA#LIE3, every RA#LIE2 in the party is destroyed, the party gets 24000 XP once, and
+// RA#PoF 9 closes the quest. (The same actions are in the last state of voss.d.)
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",8)
+  Dead("RA#VOSS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",9)
+    ActionOverride(Player1,DestroyItem("RA#LIE2"))
+    ActionOverride(Player2,DestroyItem("RA#LIE2"))
+    ActionOverride(Player3,DestroyItem("RA#LIE2"))
+    ActionOverride(Player4,DestroyItem("RA#LIE2"))
+    ActionOverride(Player5,DestroyItem("RA#LIE2"))
+    ActionOverride(Player6,DestroyItem("RA#LIE2"))
+    GiveItemCreate("RA#LIE3",Myself,1,0,0)
+    EquipMostDamagingMelee()
+    AddexperienceParty(24000)
+    AddJournalEntry(@5661,QUEST_DONE)
 END

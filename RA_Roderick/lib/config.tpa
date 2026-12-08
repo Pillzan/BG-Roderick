@@ -125,7 +125,9 @@ OUTER_SET    ra_q_voss_face  = 4
 // -----------------------------------------------------------------------------
 OUTER_SET    ra_q_ware_x      = 3342
 OUTER_SET    ra_q_ware_y      = 1121
-OUTER_SET    ra_q_ware_range  = 200
+// NearLocation counts in the engine's range units, about one search-map cell (16 x 12
+// px here), not in pixels: 25 is a party member within a street's width of the point.
+OUTER_SET    ra_q_ware_range  = 25
 OUTER_SET    ra_q_note_x      = 3358
 OUTER_SET    ra_q_note_y      = 1089
 OUTER_SET    ra_q_smug1_x     = 3310

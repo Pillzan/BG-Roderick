@@ -14,7 +14,7 @@ states match START_REGEX and exits 0.
 import re
 import sys
 
-STATE = re.compile(r"IF\s+~(?P<trig>[^~]*)~\s+THEN\s+BEGIN\s+(?P<label>\S+)", re.S)
+STATE = re.compile(r"IF\s+(?:WEIGHT\s+#-?\d+\s*)?~(?P<trig>[^~]*)~\s+THEN\s+BEGIN\s+(?P<label>\S+)", re.S)
 TRANS = re.compile(
     r"IF\s+~(?P<cond>[^~]*)~\s+THEN\s+"
     r"(?:REPLY\s+(?:~[^~]*~|#\d+)\s*(?:\[[^\]]*\]\s*)?)?"

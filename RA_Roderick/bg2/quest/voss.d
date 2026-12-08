@@ -11,9 +11,17 @@
 //                the collectors); the transition out of each sets RA#PoF 2 and
 //                opens the journal entry, then they share "truth" and "lead"
 //   first_0      the same for any other value of RA#Recruit, so no start is a dead end
+//   wait1        RA#PoF 1 in chapters 4 and 5 (the first meeting is paused): one line
+//   reward       RA#PoF 8 (Tomas's closing talk is done): step 6. Voss asks, Roderick
+//                tells him that the boy is alive and how it ended (rw_h, or rw_u after
+//                Unforgiven), Voss offers the sword (rw_forge), and rw_give gives
+//                RA#LIE3 to Roderick, destroys every RA#LIE2 the party carries,
+//                gives 24000 XP, sets RA#PoF 9 and closes the quest
+//   wait8        RA#PoF 8 in chapters 4 and 5: one line
 //   again        RA#PoF 2-7: the lead once more
-//   after        RA#PoF 8 and above (the later steps add their own states on top)
-// Voss never leaves the Sea's Bounty and is never hostile.
+//   after        RA#PoF 9 (the quest is done)
+// Voss never leaves the Sea's Bounty and is never hostile. The reward states sit
+// before again and after, which would otherwise answer first.
 
 BEGIN ~RA#VOSS~
 
@@ -23,42 +31,49 @@ IF ~!InParty("RA#ROD")~ THEN BEGIN no_rod
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",1)~ THEN BEGIN first_1
+Global("RA#Recruit","GLOBAL",1)
+%ra_q_pause_ok%~ THEN BEGIN first_1
   SAY @5110
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",2)~ THEN BEGIN first_2
+Global("RA#Recruit","GLOBAL",2)
+%ra_q_pause_ok%~ THEN BEGIN first_2
   SAY @5111
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",3)~ THEN BEGIN first_3
+Global("RA#Recruit","GLOBAL",3)
+%ra_q_pause_ok%~ THEN BEGIN first_3
   SAY @5112
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",4)~ THEN BEGIN first_4
+Global("RA#Recruit","GLOBAL",4)
+%ra_q_pause_ok%~ THEN BEGIN first_4
   SAY @5113
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",5)~ THEN BEGIN first_5
+Global("RA#Recruit","GLOBAL",5)
+%ra_q_pause_ok%~ THEN BEGIN first_5
   SAY @5114
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
 IF ~Global("RA#PoF","GLOBAL",1)
-Global("RA#Recruit","GLOBAL",6)~ THEN BEGIN first_6
+Global("RA#Recruit","GLOBAL",6)
+%ra_q_pause_ok%~ THEN BEGIN first_6
   SAY @5115
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
 
-IF ~Global("RA#PoF","GLOBAL",1)~ THEN BEGIN first_0
+IF ~Global("RA#PoF","GLOBAL",1)
+%ra_q_pause_ok%~ THEN BEGIN first_0
   SAY @5116
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",2)~ UNSOLVED_JOURNAL @5190 GOTO truth
 END
@@ -84,13 +99,63 @@ IF ~~ THEN BEGIN farewell
   IF ~~ THEN EXIT
 END
 
+IF ~Global("RA#PoF","GLOBAL",1)~ THEN BEGIN wait1
+  SAY @5105
+  IF ~~ THEN EXIT
+END
+
+IF ~Global("RA#PoF","GLOBAL",8)
+%ra_q_pause_ok%~ THEN BEGIN reward
+  SAY @5650
+  IF ~!Global("RA#PoFUnforgiven","GLOBAL",1)~ THEN EXTERN RA#RODJ rw_h
+  IF ~Global("RA#PoFUnforgiven","GLOBAL",1)~ THEN EXTERN RA#RODJ rw_u
+END
+
+IF ~Global("RA#PoF","GLOBAL",8)~ THEN BEGIN wait8
+  SAY @5659
+  IF ~~ THEN EXIT
+END
+
 IF ~GlobalGT("RA#PoF","GLOBAL",1)
 GlobalLT("RA#PoF","GLOBAL",8)~ THEN BEGIN again
   SAY @5150
   IF ~~ THEN EXIT
 END
 
-IF ~GlobalGT("RA#PoF","GLOBAL",7)~ THEN BEGIN after
+IF ~GlobalGT("RA#PoF","GLOBAL",8)~ THEN BEGIN after
   SAY @5160
   IF ~~ THEN EXIT
 END
+
+// The sword is given in the last state: it goes to Roderick, every RA#LIE2 in the
+// party is destroyed (Roderick's own among them: a sold or lost one cannot make the
+// reward fail), Roderick takes it in hand (EquipMostDamagingMelee), 24000 XP once,
+// RA#PoF 9 and the quest is done.
+IF ~~ THEN BEGIN rw_give
+  SAY @5658
+  IF ~~ THEN DO ~ActionOverride(Player1,DestroyItem("RA#LIE2"))
+ActionOverride(Player2,DestroyItem("RA#LIE2"))
+ActionOverride(Player3,DestroyItem("RA#LIE2"))
+ActionOverride(Player4,DestroyItem("RA#LIE2"))
+ActionOverride(Player5,DestroyItem("RA#LIE2"))
+ActionOverride(Player6,DestroyItem("RA#LIE2"))
+GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)
+ActionOverride("RA#ROD",EquipMostDamagingMelee())
+AddexperienceParty(24000)
+SetGlobal("RA#PoF","GLOBAL",9)
+AddJournalEntry(@5660,QUEST_DONE)~ EXIT
+END
+
+// Roderick tells it. After Unforgiven he has nothing to hide behind; both end on
+// the sword.
+CHAIN RA#RODJ rw_h @5651
+  == RA#VOSS @5652
+END RA#VOSS rw_forge_in
+
+CHAIN RA#RODJ rw_u @5653
+  == RA#VOSS @5654
+END RA#VOSS rw_forge_in
+
+CHAIN RA#VOSS rw_forge_in @5655
+  == RA#RODJ @5656
+END RA#VOSS rw_give

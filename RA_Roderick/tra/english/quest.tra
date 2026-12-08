@@ -6,8 +6,10 @@
 //   @5200-@5299  step 3, the smugglers' warehouse on the Docks (bg2/quest/smug.d, rod_quest.d), the ledger talk, its journal entry and map note
 //   @5300-@5399  step 4, Tomas in the Temple of Ilmater (bg2/quest/tomas.d) and its journal entries
 //   @5400-@5599  step 5, Vandermere's house in the Bridge District (bg2/quest/vandr.d, vandr.baf, ar0528.baf, RA#ROD.baf): his talk, the journal entries, the captives' words and the map note
+//   @5600-@5649  step 6, Tomas's closing talk (bg2/quest/tomas.d, RA#ROD.baf) and its journal entries
+//   @5650-@5699  step 6, Voss's closing talk and the reward (bg2/quest/voss.d, RA#ROD.baf) and its journal entries
+//   @5700-@5799  the reward item (RA#LIE3)
 //   @5800-@5899  items (RA#NOTE1, RA#LEDGR)
-//   the rest is for the later steps
 //
 // Gerrit Voss is a hard man who is ashamed of what he did and says so as
 // little as he can. Roderick is relaxed, warm and quick; when he stops joking
@@ -47,6 +49,7 @@ A boy gave Roderick a letter from Gerrit Voss, the moneylender he met on the Doc
 
 // --- Step 2: Gerrit Voss in the Sea's Bounty ---
 @5100 = ~Where is Ashford? What I have to say is for him, and I won't say it twice. Come back when he's with you.~
+@5105 = ~Not today. What I have to say is for Ashford's ears, and I'd sooner not do it hurried. Come back when there's time.~
 
 @5110 = ~Ashford. And the one who talked Hobb down on my own docks. Hobb told me you spoke well, and I told him that proved nothing. I've had time to change my mind.~
 @5111 = ~So you're the one who read my books. Yes. The Halloran ledger was crooked. They had paid, and I wrote down a debt that wasn't there, and I would have gone on writing it. I won't plead for that. Hobb says you put it plainly in front of him, and he hasn't looked me in the eye since.~
@@ -205,6 +208,78 @@ Edric Vandermere lies dead in the cellar of his house in the Bridge District, ki
 @5501 = ~Thank you. Thank you. Don't let them shut it again.~
 @5502 = ~I can't feel my legs. Please, don't leave me down here.~
 @5505 = ~Edric Vandermere's house. He keeps his captives in the cellar.~
+
+// --- Step 6: the weight of a promise, Tomas (Temple of Ilmater, Slums) ---
+// Roderick does not claim the rescue erases anything, and Tomas never forgives on
+// the spot: the best he gives is a door that is not locked from outside.
+@5600 = ~Ashford. You came through that door on your own feet, which I'll count for something. Are they out?~
+@5601 = ~All three, up the cellar stairs and into the street. I watched them go until I couldn't tell them from the crowd. I'm not telling you it settles anything, Tomas. I'm telling you what happened.~
+@5602 = ~Out. For two years I've said that word to myself in the dark, and it's smaller than I thought it would be. Thank you for not making a speech of it.~
+@5603 = ~I won't. And I won't ask you to weigh it against what I did, because it doesn't go on that scale. But if the temple has work that wants hands, a roof, a wall, the accounts nobody likes to read, I'll do it, and I won't ask what it earns me.~
+@5605 = ~Not now. Another day, when the city is quiet and you can stay long enough to tell me properly. I'm not going anywhere.~
+
+@5610 = ~Come back. Not tomorrow. When the street has sent the priests more people than they have hands for, come back and carry something. We'll see. I'm not saying yes. I'm saying the door isn't locked from the outside.~
+@5611 = ~That's more than I came for. I'll knock.~
+@5612 = ~No. Don't mistake me: I'm glad they're out, and I'll light a candle for every one of them. But I can't forgive you, not today and perhaps not ever. What you did and what you did afterwards are two things, and the second doesn't pay for the first. Please don't come back to ask.~
+@5613 = ~No. It doesn't, does it. I hoped, a little, and I'm ashamed of the hope. Good deeds aren't a coin I can spend on being forgiven. I'll do them anyway. Be well, Tomas.~
+@5614 = ~I heard what happened in that cellar: a man who had yielded, and you killed him all the same. I won't pretend I'm sorry he's dead, and I won't pretend that makes it right. It doesn't bring my mother back, and it doesn't make you someone I can forgive. Go.~
+@5615 = ~No. It didn't make me anyone. I thought it would feel like closing a door, and it feels like the door was never mine to close. I'll go.~
+
+@5620 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we told Tomas that the captives from Vandermere's cellar are free. He has not forgiven Roderick, but he said to come back and carry something, and then they will see: the door is not locked. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+@5621 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we told Tomas that the captives from Vandermere's cellar are free. He is glad of it and cannot forgive Roderick, and Roderick says good deeds do not buy absolution and that he will do them anyway. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+@5622 = ~The Price of Freedom
+
+Tomas lies dead in the Temple of Ilmater in the Slums, and he will never say whether he could have forgiven Roderick. The captives from Vandermere's cellar are free. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+
+// --- Step 6: Voss, the reward ---
+// Voss hears that his brother's son is alive, and keeps his promise to pay in iron.
+@5650 = ~Ashford. News gets to the Sea's Bounty faster than the tide: a house in the Bridge District, a cellar standing open, Edric Vandermere's name on every tongue. I'd rather hear it from you than from the street. Tell me all of it.~
+@5651 = ~They're out, Gerrit, all three. And there's something you never learned: the boy is alive. Tomas. He's twenty, he works for the priests of Ilmater, and he knows exactly who I am. He hasn't forgiven me. He told me to come back and we'd see, which is more than I came for. Where he is, is his to tell you, not mine.~
+@5652 = ~Alive. Twelve years of coin, and a thief tells me across my own table that he's alive. I won't ask you where. If he wants an old man who paid the wrong people for twelve years, he knows where the Sea's Bounty is. Thank you, Ashford. I'll say it once, because I'm no good at it.~
+@5653 = ~They're out, Gerrit, all three. And there's something you never learned: the boy is alive. Tomas. He's twenty, he works for the priests of Ilmater, and he can't forgive me. He's right not to. Where he is, is his to tell you, not mine.~
+@5654 = ~Alive. And he can't forgive you, and I can't name one man living who has earned the right to ask him to. I won't ask where. If he wants me, he knows the Sea's Bounty. You did what you could, Ashford. It wasn't enough, and it was more than I ever did.~
+@5655 = ~One thing more, and don't argue, because I've had it ready since I sent you to the Docks. I know a smith who owes me more than money. Give me the sword you carry, the short one with the writing on the guard, and he'll take the iron apart and set it again: a truer edge, a sweeter balance, and nothing in it that wasn't there before. It's an hour's work. I would sooner pay a debt in iron than in speeches.~
+@5656 = ~It's called the Honest Lie, Gerrit. Try not to make it too honest; I'd be out of work. Here. An hour.~
+@5658 = ~An hour, as I said. The old blade went into the smith's fire, and this came out of it. Take it, Ashford. The grip is the one you know and the rest is better. Go well, both of you. And Ashford: when you see the boy, say nothing from me that he hasn't asked for.~
+@5659 = ~Not today. The smith can wait, and so can I. Come back when you can stand here for an hour.~
+
+@5660 = ~The Price of Freedom
+
+In the Sea's Bounty on the Docks Gerrit Voss learned that his brother's son is alive, and Roderick would not say where: that is for Tomas to tell. Voss had his smith reforge the Honest Lie, and Roderick now carries it as the Honest Lie +3. The captives from Vandermere's cellar are free. Roderick says none of it settles what he owes Tomas, and he is right: that will take longer than an afternoon.~
+@5661 = ~The Price of Freedom
+
+Gerrit Voss lies dead in the Sea's Bounty on the Docks, and he never learned that his brother's son is alive. The Honest Lie was reforged all the same, by a smith of the Docks Roderick knew from the old days, and he now carries it as the Honest Lie +3. The captives from Vandermere's cellar are free. Roderick says it settles nothing he owes Tomas.~
+
+// --- The reward: The Honest Lie +3 ---
+@5700 = ~The Honest Lie +3~
+@5701 = ~The old blade has been taken apart and put together again, and it shows. The edge is truer, the balance sweeter, and the grip is the one Roderick Ashford has worn smooth over the years. Nothing was taken out that was in it before: the inscription on the guard is the one it always carried, "Fortune favours the honest. Sometimes." Under it, in smaller letters, someone has scratched: "Paid in iron. G.V."
+
+STATISTICS:
+
+Equipped abilities:
+– +10 to Open Locks
+– +2 to saving throws vs. spells
+
+Charge abilities:
+– Luck twice per day
+
+THAC0: +3
+Damage: 1d6+3
+Damage type: Piercing
+Speed Factor: 1
+Proficiency Type: Short Sword
+Type: One-handed
+Requires:
+ 5 Strength
+
+Weight: 2
+
+Usable only by:
+ Roderick~
 
 // --- Items ---
 @5800 = ~Voss's Note~
