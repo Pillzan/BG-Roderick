@@ -356,6 +356,7 @@ if decomp RA#ROD.BCS; then
   all=$($BLKQ count "$B" 'RA#PoF"')
   quiet=$($BLKQ count "$B" 'RA#PoF"' "$PAUSE1" "$PAUSE2")
   quiet=$((quiet + $($BLKQ count "$B" 'RA#PoFPauseNote')))  # the note that the search waits is meant to fire in chapter 4
+  quiet=$((quiet + $($BLKQ count "$B" 'RA#Friend' 'RA#PoF"')))  # friendship raise and skip blocks read RA#PoF and run in every chapter (no pause)
   [ "$all" = "$quiet" ] && [ "$all" -ge 3 ] || { echo "check: RA#ROD.BCS: a quest block (RA#PoF) is not paused in chapters 4 and 5 ($quiet of $all)"; FAILED=1; }
 fi
 
@@ -912,8 +913,8 @@ if decomp RA#VOSS.DLG && decomp RA#RODJ.DLG; then
     || { echo "check: RA#VOSS.d: the reward state does not reach CreateItem RA#LIE3"; FAILED=1; }
   sqv=$(squash_d "$V")
   case "$sqv" in
-    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
-    *) echo "check: RA#VOSS.d: the last transition must destroy RA#LIE2 on Player1-6, give RA#LIE3 to RA#ROD, give 24000 XP, set RA#PoF 9 and close the quest (QUEST_DONE)"; FAILED=1 ;;
+    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)RealSetGlobalTimer("RA#FrTimer","GLOBAL",NINE_HOURS)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
+    *) echo "check: RA#VOSS.d: the last transition must destroy RA#LIE2 on Player1-6, give RA#LIE3 to RA#ROD, give 24000 XP, set RA#PoF 9, restart RA#FrTimer and close the quest (QUEST_DONE)"; FAILED=1 ;;
   esac
   [ "$(/usr/bin/grep -c 'AddexperienceParty' "$V")" = 1 ] && [ "$(/usr/bin/grep -c 'CreateItem("RA#LIE3"' "$V")" = 1 ] \
     || { echo "check: RA#VOSS.d: the XP and the sword must be given in exactly one transition"; FAILED=1; }
@@ -950,7 +951,7 @@ for f in RA#ROD AR0313 AR0300 AR0408 AR0500 AR0527 AR0528; do
     all=$($BLKQ count "$B" 'RA#PoF')
     quiet=$($BLKQ count "$B" 'RA#PoF' "$PAUSE1" "$PAUSE2")
     # The one block that is allowed (and meant) to fire in a paused chapter: the note that the search waits.
-    [ "$f" != "RA#ROD" ] || quiet=$((quiet + $($BLKQ count "$B" 'RA#PoFPauseNote')))
+    [ "$f" != "RA#ROD" ] || quiet=$((quiet + $($BLKQ count "$B" 'RA#PoFPauseNote') + $($BLKQ count "$B" 'RA#Friend' 'RA#PoF"')))
     [ "$all" -ge 1 ] && [ "$all" = "$quiet" ] || { echo "check: $f.BCS: a quest block is not paused in chapters 4 and 5 ($quiet of $all)"; FAILED=1; }
     for act in 'CreateCreature(' 'AddMapNote' 'StartDialog'; do
       a=$($BLKQ count "$B" 'RA#PoF' "$act")
@@ -997,6 +998,270 @@ for n in $(cat "$REPO_DIR"/RA_Roderick/bg2/quest/* "$REPO_DIR"/RA_Roderick/bg2/b
 done
 ! /usr/bin/grep -rqE 'SAY ~|REPLY ~|JOURNAL ~|AddJournalEntry\("' "$REPO_DIR"/RA_Roderick/bg2/quest \
   || { echo "check: bg2/quest holds text outside quest.tra"; FAILED=1; }
+
+# ----------------------------------------------------------------------------
+# Friendship talks (lib/bg2.tpa ra_friend_next, bg2/dlg/friendship.d, the friendship
+# blocks of bg2/baf/RA#ROD.baf, tra/english/friendship.tra @6000-@6999).
+# ----------------------------------------------------------------------------
+FRQ="python3 -I $REPO_DIR/tools/tests/friend_checks.py"
+FR_DELAY=$(cfg ra_friend_delay)
+[ "$FR_DELAY" = 2700 ] || { echo "check: lib/config.tpa ra_friend_delay is not 2700 (got '$FR_DELAY')"; FAILED=1; }
+# The decompiler writes 2700 as NINE_HOURS and 300 as ONE_HOUR (TIME.IDS).
+FR_DELAY_D=NINE_HOURS
+FR_GAP_D=ONE_HOUR
+if decomp RA#RODJ.DLG; then
+  J="$WORK/out/RA#RODJ.d"
+  CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
+  # One opening state each for talks 1, 2 and 4; talk 3 has one per woman and the fallback (below).
+  for n in 1 3 7 9 11 19 21; do
+    a=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | wc -l | tr -d ' ')
+    b=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | grep -cF "$CH7G")
+    [ "$a" = 1 ] && [ "$b" = 1 ] || { echo "check: RA#RODJ.d: not exactly one opening state on RA#Friend $n with $CH7G ($b of $a)"; FAILED=1; }
+  done
+  out=$($FRQ replies "$J" "$FR_DELAY_D" "$Q_CH7") || { echo "check: RA#RODJ.d friendship states: $out"; FAILED=1; }
+  for n in 1 3 5 7 9 11 13 15 17 19 21 23; do
+    echo "$out" | grep -qx "$n" || { echo "check: RA#RODJ.d: no friendship opening state for RA#Friend $n found by friend_checks.py"; FAILED=1; }
+  done
+
+  # Talk 3 (RA#Friend 5): one variant per woman in the spec order (Elara, Isolde, Jaheira, Aerie,
+  # Viconia, Mazzy, Nalia, Neera, Hexxat), a "backed off" variant for five of them, and the
+  # none-in-party variant: 4 + 2 + 2 + 2 + 4 + 1 = 15 opening states with exclusive triggers.
+  T3=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",5)[^~]*~THEN')
+  t3c() { printf '%s\n' "$T3" | grep -ci -e "$1"; }
+  [ "$(printf '%s\n' "$T3" | grep -c .)" = 15 ] || { echo "check: RA#RODJ.d: talk 3 does not have 15 opening states ($(printf '%s\n' "$T3" | grep -c .))"; FAILED=1; }
+  [ "$(printf '%s\n' "$T3" | grep -cF "$CH7G")" = 15 ] || { echo "check: RA#RODJ.d: a talk 3 state lacks $CH7G"; FAILED=1; }
+  # Elara and Isolde play only after their refusal banter (RA#BElara / RA#BIsolde at least 3).
+  [ "$(t3c '[^!]GlobalGT("RA#BElara","GLOBAL",2)')" = 2 ] || { echo "check: RA#RODJ.d: Elara's talk 3 states are not exactly two, both on RA#BElara > 2"; FAILED=1; }
+  [ "$(t3c '[^!]GlobalGT("RA#BIsolde","GLOBAL",2)')" = 2 ] || { echo "check: RA#RODJ.d: Isolde's talk 3 states are not exactly two, both on RA#BIsolde > 2"; FAILED=1; }
+  # The "backed off" variants: only Elara, Isolde, Jaheira, Aerie and Viconia, each once, and their plain twin the negation.
+  [ "$(t3c 'Rom')" = 10 ] || { echo "check: RA#RODJ.d: talk 3 has $(t3c Rom) states that read a romance global (want 10: 5 women x variant and twin)"; FAILED=1; }
+  [ "$(t3c '[^!]Global("ED#E2RomActive","GLOBAL",1)')" = 1 ] && [ "$(t3c '!Global("ED#E2RomActive","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 3 Elara variants do not split on ED#E2RomActive 1"; FAILED=1; }
+  [ "$(t3c '[^!]Global("IS#I2RomActive","GLOBAL",1)')" = 1 ] && [ "$(t3c '!Global("IS#I2RomActive","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 3 Isolde variants do not split on IS#I2RomActive 1"; FAILED=1; }
+  for w in Jaheira Aerie Viconia; do
+    [ "$(t3c "[^!]GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",0)")" = 1 ] && [ "$(t3c "[^!]Global(\"${w}RomanceActive\",\"GLOBAL\",0)")" = 1 ] \
+      || { echo "check: RA#RODJ.d: talk 3 $w variants do not split on ${w}RomanceActive 1 or 2"; FAILED=1; }
+    [ "$(t3c "[^!]InParty(\"$w\")")" = 2 ] || { echo "check: RA#RODJ.d: talk 3 does not have two $w states"; FAILED=1; }
+  done
+  for w in Mazzy Nalia Neera Hexxat; do
+    [ "$(t3c "[^!]InParty(\"$w\")")" = 1 ] || { echo "check: RA#RODJ.d: talk 3 does not have exactly one $w state"; FAILED=1; }
+  done
+  # Mutually exclusive (random worlds), every state reachable, the fallback reaches the counter.
+  v=$($FRQ variants "$J" 5 "$Q_CH7") || { echo "check: RA#RODJ.d talk 3 variants: $v"; FAILED=1; }
+  fb='Global\("RA#Friend","GLOBAL",5\).*OR\(2\)!InParty\("Hexxat"\)!IsValidForPartyDialogue\("Hexxat"\)'
+  [ "$(python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" --count "$fb")" = 1 ] || { echo "check: RA#RODJ.d: talk 3 has no single fallback (none in party) state"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" "$fb" 'IncrementGlobal("RA#Friend","GLOBAL",1)' 'Global\("RA#Friend","GLOBAL",5\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.d: a talk 3 state does not reach the counter raise"; FAILED=1; }
+  # Talk 4 (RA#Friend 7): the mocking reply sets RA#FrMocked only while RA#FrSupport is 0 (two copies, exclusive triggers).
+  m=$($FRQ mock "$J" "$Q_CH7") || { echo "check: RA#RODJ.d talk 4 mocking reply: $m"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrMocked","GLOBAL",1)' 'SetGlobal("RA#FrSupport"' "$J" \
+    || { echo "check: RA#RODJ.d: talk 4 sets RA#FrSupport after RA#FrMocked"; FAILED=1; }
+
+  # Talk 5 (RA#Friend 9): hearing him out sets RA#FrFamily 1 (one reply), nothing else sets a flag.
+  m=$($FRQ setters "$J" 9 'SetGlobal("RA#FrFamily","GLOBAL",1)') || { echo "check: RA#RODJ.d talk 5 flags: $m"; FAILED=1; }
+  # Talk 6 (RA#Friend 11): one reply opens up (RA#FrHeritage 1), one shuts him out (2), never both on one path.
+  m=$($FRQ setters "$J" 11 'SetGlobal("RA#FrHeritage","GLOBAL",1)' 'SetGlobal("RA#FrHeritage","GLOBAL",2)') || { echo "check: RA#RODJ.d talk 6 flags: $m"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrHeritage","GLOBAL",1)' 'SetGlobal("RA#FrHeritage","GLOBAL",2)' "$J" \
+    || { echo "check: RA#RODJ.d: a path sets RA#FrHeritage 2 after 1"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrHeritage","GLOBAL",2)' 'SetGlobal("RA#FrHeritage","GLOBAL",1)' "$J" \
+    || { echo "check: RA#RODJ.d: a path sets RA#FrHeritage 1 after 2"; FAILED=1; }
+  # Talk 7 (RA#Friend 13): support sets RA#FrSupport 1; the mocking reply sets RA#FrMocked 1 only while RA#FrSupport is 0
+  # (two copies, exclusive triggers); no path sets one flag after the other.
+  m=$($FRQ mock "$J" "$Q_CH7" 13 support) || { echo "check: RA#RODJ.d talk 7 flags: $m"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrSupport","GLOBAL",1)' 'SetGlobal("RA#FrMocked"' "$J" \
+    || { echo "check: RA#RODJ.d: talk 7 sets RA#FrMocked after RA#FrSupport"; FAILED=1; }
+  # Talk 7 has two opening states, split on RA#PoFTomasLost 0 / 1 (the confession was made / Tomas died first), exclusive and exhaustive.
+  T7=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",13)[^~]*~THEN')
+  [ "$(printf '%s\n' "$T7" | grep -c .)" = 2 ] && [ "$(printf '%s\n' "$T7" | grep -cF "$CH7G")" = 2 ] \
+    && [ "$(printf '%s\n' "$T7" | grep -cF 'Global("RA#PoFTomasLost","GLOBAL",0)')" = 1 ] && [ "$(printf '%s\n' "$T7" | grep -cF 'Global("RA#PoFTomasLost","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 7 is not two opening states with $CH7G, split on RA#PoFTomasLost 0 / 1"; FAILED=1; }
+  v=$($FRQ variants "$J" 13 "$Q_CH7") || { echo "check: RA#RODJ.d talk 7 variants: $v"; FAILED=1; }
+  # Talk 8 (RA#Friend 15): Justice 1 (forgiven or not), Vengeance 1 (one state: the quest always gives Unforgiven 1 then),
+  # neither (forgiven or not): 5 opening states, exclusive and exhaustive over the flags (each 0 or 1).
+  T8=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",15)[^~]*~THEN')
+  t8c() { printf '%s\n' "$T8" | grep -cF -e "$1"; }
+  [ "$(printf '%s\n' "$T8" | grep -c .)" = 5 ] || { echo "check: RA#RODJ.d: talk 8 does not have 5 opening states ($(printf '%s\n' "$T8" | grep -c .))"; FAILED=1; }
+  [ "$(t8c "$CH7G")" = 5 ] || { echo "check: RA#RODJ.d: a talk 8 state lacks $CH7G"; FAILED=1; }
+  [ "$(t8c 'Global("RA#PoFUnforgiven","GLOBAL",0)')" = 2 ] && [ "$(t8c 'Global("RA#PoFUnforgiven","GLOBAL",1)')" = 2 ] \
+    || { echo "check: RA#RODJ.d: talk 8 does not split forgiven / not forgiven on RA#PoFUnforgiven 0 / 1 for Justice and for neither"; FAILED=1; }
+  [ "$(t8c 'Global("RA#PoFJustice","GLOBAL",1)')" = 2 ] && [ "$(t8c 'Global("RA#PoFVengeance","GLOBAL",1)')" = 1 ] \
+    && [ "$(t8c 'Global("RA#PoFJustice","GLOBAL",0)')" = 2 ] && [ "$(t8c 'Global("RA#PoFVengeance","GLOBAL",0)')" = 4 ] \
+    || { echo "check: RA#RODJ.d: talk 8 states do not split on RA#PoFJustice 1 (2), RA#PoFVengeance 1 (1) and neither (2)"; FAILED=1; }
+  v=$($FRQ variants "$J" 15 "$Q_CH7") || { echo "check: RA#RODJ.d talk 8 variants: $v"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" '^Global\("RA#Friend","GLOBAL",15\).*Global\("RA#PoFJustice","GLOBAL",1\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",15\).*Global\("RA#PoFVengeance","GLOBAL",1\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",15\).*Global\("RA#PoFJustice","GLOBAL",0\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.d: a talk 8 state does not reach the counter raise"; FAILED=1; }
+  # Talk 9 (RA#Friend 17): whose romance. Seven opening states in the order Elara, Isolde, Jaheira, Aerie, Viconia,
+  # Anomen, none, exclusive by negating every earlier one. Elara and Isolde need value 1; the vanilla romances 1 or 2.
+  T9=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",17)[^~]*~THEN')
+  t9c() { printf '%s\n' "$T9" | grep -cF -e "$1"; }
+  [ "$(printf '%s\n' "$T9" | grep -c .)" = 7 ] || { echo "check: RA#RODJ.d: talk 9 does not have 7 opening states ($(printf '%s\n' "$T9" | grep -c .))"; FAILED=1; }
+  [ "$(t9c "$CH7G")" = 7 ] || { echo "check: RA#RODJ.d: a talk 9 state lacks $CH7G"; FAILED=1; }
+  [ "$(t9c 'Global("ED#E2RomActive","GLOBAL",1)')" = 7 ] && [ "$(t9c '!Global("ED#E2RomActive","GLOBAL",1)')" = 6 ] \
+    || { echo "check: RA#RODJ.d: talk 9 does not split on ED#E2RomActive 1 (Elara first, negated in the other six)"; FAILED=1; }
+  [ "$(t9c 'Global("IS#I2RomActive","GLOBAL",1)')" = 6 ] && [ "$(t9c '!Global("IS#I2RomActive","GLOBAL",1)')" = 5 ] \
+    || { echo "check: RA#RODJ.d: talk 9 does not split on IS#I2RomActive 1 (Isolde second, negated in the other five)"; FAILED=1; }
+  for w in Jaheira Aerie Viconia Anomen; do
+    [ "$(t9c "GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",0)")" -ge 1 ] && [ "$(t9c "!GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",2)")" -ge 1 ] \
+      || { echo "check: RA#RODJ.d: talk 9 $w state does not read ${w}RomanceActive 1 or 2"; FAILED=1; }
+  done
+  v=$($FRQ variants "$J" 17 "$Q_CH7") || { echo "check: RA#RODJ.d talk 9 variants: $v"; FAILED=1; }
+  [ "$v" = 7 ] || { echo "check: RA#RODJ.d talk 9: friend_checks.py counts '$v' states, want 7"; FAILED=1; }
+  # Talk 10 (RA#Friend 19) and 11 (21): one opening state each; the gates are in the raise blocks.
+  # Talk 12 (RA#Friend 23): one opening state per line that varies on RA#FrSupport 1, RA#FrMocked 1, neither.
+  T12=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",23)[^~]*~THEN')
+  t12c() { printf '%s\n' "$T12" | grep -cF -e "$1"; }
+  [ "$(printf '%s\n' "$T12" | grep -c .)" = 3 ] && [ "$(t12c "$CH7G")" = 3 ] \
+    || { echo "check: RA#RODJ.d: talk 12 is not three opening states with $CH7G"; FAILED=1; }
+  [ "$(t12c 'Global("RA#FrSupport","GLOBAL",1)')" = 1 ] && [ "$(t12c 'Global("RA#FrMocked","GLOBAL",1)')" = 1 ] \
+    && [ "$(t12c 'Global("RA#FrSupport","GLOBAL",0)')" = 2 ] && [ "$(t12c 'Global("RA#FrMocked","GLOBAL",0)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 12 states do not split on RA#FrSupport 1 / RA#FrMocked 1 (with RA#FrSupport 0) / neither"; FAILED=1; }
+  v=$($FRQ variants "$J" 23 "$Q_CH7") || { echo "check: RA#RODJ.d talk 12 variants: $v"; FAILED=1; }
+  [ "$v" = 3 ] || { echo "check: RA#RODJ.d talk 12: friend_checks.py counts '$v' states, want 3"; FAILED=1; }
+  # Nothing in friendship.d sets RA#Friend except the counter reply, and talks 9-12 set no flag.
+  ! squash_d "$J" | grep -q 'SetGlobal("RA#Friend"' || { echo "check: RA#RODJ.d: a friendship reply sets RA#Friend directly"; FAILED=1; }
+  ! sed -n '/^\/\/ --- Talk 9/,$p' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" | /usr/bin/grep -q 'SetGlobal' || { echo "check: friendship.d: a reply of talks 9-12 sets a global"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" '^Global\("RA#Friend","GLOBAL",17\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",19\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",21\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",23\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.d: a talk 9-12 state does not reach the counter raise"; FAILED=1; }
+fi
+# The source with Elara's and Isolde's banter files present or missing (lib/bg2.tpa variables ra_fr_*):
+# exclusive, the Elara and Isolde states are False() when the mod is missing, no other state names
+# their globals except negated.
+for world in present missing; do
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 5) \
+    || { echo "check: friendship.d talk 3 with the banter files $world: $v"; FAILED=1; }
+  # Talks 9 and 12 likewise: the Elara and Isolde romance variants are False() with their mod missing, every
+  # other state has them negated (True()), no other state names an ED# or IS# global un-negated.
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 17) \
+    || { echo "check: friendship.d talk 9 with the banter files $world: $v"; FAILED=1; }
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 23) \
+    || { echo "check: friendship.d talk 12 with the banter files $world: $v"; FAILED=1; }
+done
+/usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" && /usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" \
+  || { echo "check: lib/bg2.tpa does not test for ED#E2B.DLG and IS#I2B.DLG"; FAILED=1; }
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  # First timer: once, the first time he is in the party in chapter 2 or later.
+  $BLKQ any "$B" 'InParty(Myself)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_GT')' 'Global("RA#Friend","GLOBAL",0)' 'Global("RA#FrTimerOn","GLOBAL",0)' 'SetGlobal("RA#FrTimerOn","GLOBAL",1)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS has no block that starts RA#FrTimer once (RA#FrTimerOn 0 to 1, chapter 2+)"; FAILED=1; }
+  # Raise blocks: 0 -> 1 only with the latch set (an unset real timer counts as expired); 2 -> 3.
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",0)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_GT')' 'Global("RA#FrTimerOn","GLOBAL",1)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 0 (chapter 2+, RA#FrTimerOn 1, timer expired)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",2)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 2"; FAILED=1; }
+  for n in 4 6; do
+    $BLKQ any "$B" 'InParty(Myself)' "Global(\"RA#Friend\",\"GLOBAL\",$n)" 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+      || { echo "check: RA#ROD.BCS has no raise block for RA#Friend $n"; FAILED=1; }
+  done
+  # Raise blocks of talks 5-8 (waiting values 8, 10, 12, 14): the timer and the talk's gate.
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_CH3M=14; else Q_CH3M=2; fi
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",8)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("RA#PoF","GLOBAL",0)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 8 (timer expired, RA#PoF above 0)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",10)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH3M')' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 10 (timer expired, chapter 3 or later)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",12)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("RA#PoF","GLOBAL",4)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 12 (timer expired, RA#PoF 5 or more)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",14)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'Global("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 14 (timer expired, RA#PoF 9)"; FAILED=1; }
+  # The quest block that moves RA#PoF 4 to 5 without a talk (Tomas dead) says so for talk 7.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",4)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",5)' 'SetGlobal("RA#PoFTomasLost","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block does not set RA#PoFTomasLost 1"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'SetGlobal("RA#PoFTomasLost"')" = 1 ] || { echo "check: RA#ROD.BCS: RA#PoFTomasLost is set in other than one block"; FAILED=1; }
+  # Chapter 6 skip: a waiting value whose talk gate fails is raised by 2 without a talk. The condition is the exact
+  # negation of the raise gate (8: RA#PoF 0, 12: RA#PoF below 5, 14: RA#PoF below 9); no timer is needed.
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",8)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'Global("RA#PoF","GLOBAL",0)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
+    || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 8 (RA#PoF 0)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",12)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'GlobalLT("RA#PoF","GLOBAL",5)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
+    || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 12 (RA#PoF below 5)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",14)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'GlobalLT("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
+    || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 14 (RA#PoF below 9)"; FAILED=1; }
+  # Raise blocks of talks 9-12 (waiting values 16, 18, 20, 22). Talk 10 needs chapter 4 or later and RA#PoF 9; talks 11 and 12
+  # need chapter 6 or later. There is no raise block for 24 (all done).
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_CH4M=15; else Q_CH4M=3; fi
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",16)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 16"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",18)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH4M')' 'Global("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 18 (timer expired, chapter 4 or later, RA#PoF 9)"; FAILED=1; }
+  for n in 20 22; do
+    $BLKQ any "$B" 'InParty(Myself)' "Global(\"RA#Friend\",\"GLOBAL\",$n)" 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+      || { echo "check: RA#ROD.BCS has no raise block for RA#Friend $n (timer expired, chapter 6 or later)"; FAILED=1; }
+  done
+  [ "$($BLKQ count "$B" 'Global("RA#Friend","GLOBAL",24)')" = 0 ] || { echo "check: RA#ROD.BCS: a block reads RA#Friend 24 (no raise block for 24)"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",1)' 'Global("RA#Friend","GLOBAL",23)')" = 0 ] || { echo "check: RA#ROD.BCS: a raise block for 23"; FAILED=1; }
+  # Skip of talk 10 (waiting value 18): chapter 6 or later and RA#PoF below 9 (the negation of chapter 4+ and RA#PoF 9 there).
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",18)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'GlobalLT("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
+    || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 18 (RA#PoF below 9)"; FAILED=1; }
+  # Exactly the skip blocks (talks 5, 7, 8, 10), none with a timer.
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)')" = 4 ] || { echo "check: RA#ROD.BCS: the chapter 6 skip blocks are not exactly 4"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)' 'RealGlobalTimerExpired')" = 0 ] || { echo "check: RA#ROD.BCS: a skip block reads the timer"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')')" = 4 ] || { echo "check: RA#ROD.BCS: a skip block does not wait for chapter 6"; FAILED=1; }
+  # Start block: every start condition, OR(12) over 1, 3, ..., 23.
+  odds=""; for n in 1 3 5 7 9 11 13 15 17 19 21 23; do odds="$odds Global(\"RA#Friend\",\"GLOBAL\",$n)"; done
+  [ "$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#Friend')" = 1 ] \
+    || { echo "check: RA#ROD.BCS must have exactly one friendship start block"; FAILED=1; }
+  # shellcheck disable=SC2086
+  $BLKQ any "$B" 'InParty(Myself)' 'OR(12)' $odds 'IsValidForPartyDialogue(Myself)' 'IsValidForPartyDialogue(Player1)' '!StateCheck(Myself,STATE_SLEEPING)' 'CombatCounter(0)' '!See([ENEMY])' \
+      'RealGlobalTimerExpired("RA#FrGap","GLOBAL")' '!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')' 'StartDialogNoSet(Player1)' \
+    || { echo "check: RA#ROD.BCS friendship start block lacks a start condition or the OR(12) over RA#Friend 1, 3, ..., 23"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'RA#Friend' 'RA#PoFRetry')" = 0 ] || { echo "check: RA#ROD.BCS: a friendship block reads RA#PoFRetry (ruling: RA#FrGap only)"; FAILED=1; }
+  # The friendship blocks sit below every quest block.
+  out=$($FRQ order "$B") || { echo "check: RA#ROD.BCS block order: $out"; FAILED=1; }
+  # Every quest start block sets the short gap.
+  qa=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"')
+  qb=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"' "RealSetGlobalTimer(\"RA#FrGap\",\"GLOBAL\",$FR_GAP_D)")
+  [ "$qa" -ge 3 ] && [ "$qa" = "$qb" ] || { echo "check: RA#ROD.BCS: a quest start block does not set RA#FrGap (300 s) ($qb of $qa)"; FAILED=1; }
+  # The friendship start block sets the gap too and excludes every quest state of RA#RODJ that would answer first
+  # (the letter talk, the Docks remark, the ledger talk): the exact negation of each trigger, one OR each.
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' "RealSetGlobalTimer(\"RA#FrGap\",\"GLOBAL\",$FR_GAP_D)" \
+    || { echo "check: RA#ROD.BCS friendship start block does not set RA#FrGap"; FAILED=1; }
+  # shellcheck disable=SC2086
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(6)' '!Global("RA#PoF","GLOBAL",0)' 'Global("RA#PoFTimerOn","GLOBAL",0)' '!GlobalTimerExpired("RA#PoFStart","GLOBAL")' \
+      '!GlobalGT("CHAPTER","GLOBAL",'$((Q_CH4 - 3))')' 'Global("CHAPTER","GLOBAL",'$Q_CH4')' 'Global("CHAPTER","GLOBAL",'$Q_CH5')' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the letter talk (negation of the q1 trigger)"; FAILED=1; }
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(6)' '!Global("RA#PoF","GLOBAL",2)' '!Global("RA#PoFDay","GLOBAL",0)' '!AreaCheck("AR0300")' 'TimeOfDay(NIGHT)' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the Docks remark (q3_day)"; FAILED=1; }
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(4)' '!Global("RA#PoF","GLOBAL",3)' '!PartyHasItem("RA#LEDGR")' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the ledger talk (q3_ledger)"; FAILED=1; }
+  # Talks 7 and 8 must not start right after the quest scene that unlocks them: each of the four places that
+  # set RA#PoF 5 (Tomas talk done, Tomas dead) or 9 (Voss reward, Voss dead) restarts RA#FrTimer.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",4)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",5)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block does not restart RA#FrTimer"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",8)' 'Dead("RA#VOSS")' 'SetGlobal("RA#PoF","GLOBAL",9)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS: the Voss-dead block does not restart RA#FrTimer"; FAILED=1; }
+fi
+# The two dialogue places that set RA#PoF 5 (Tomas talk done) and 9 (Voss reward) restart RA#FrTimer in the same action.
+pof_timer() { # FILE VALUE: some DO ~...~ action holding SetGlobal RA#PoF VALUE also holds the timer
+  python3 -I - "$1" "$2" "$FR_DELAY_D" <<'PYEOF'
+import re, sys
+t = open(sys.argv[1], encoding="latin-1").read()
+want = 'SetGlobal("RA#PoF","GLOBAL",%s)' % sys.argv[2]
+timer = 'RealSetGlobalTimer("RA#FrTimer","GLOBAL",%s)' % sys.argv[3]
+acts = [re.sub(r"\s+", "", a) for a in re.findall(r"DO ~(.*?)~", t, re.S)]
+sys.exit(0 if any(want in a and timer in a for a in acts) else 1)
+PYEOF
+}
+if decomp RA#TOMAS.DLG; then
+  pof_timer "$WORK/out/RA#TOMAS.d" 5 || { echo "check: RA#TOMAS.d: the talk's end (RA#PoF 5) does not restart RA#FrTimer"; FAILED=1; }
+fi
+if decomp RA#VOSS.DLG; then
+  pof_timer "$WORK/out/RA#VOSS.d" 9 || { echo "check: RA#VOSS.d: the reward (RA#PoF 9) does not restart RA#FrTimer"; FAILED=1; }
+fi
+# Text: friendship.tra holds @6000-@6999, every number used by friendship.d is defined, and the source holds no text.
+FRT="$REPO_DIR/RA_Roderick/tra/english/friendship.tra"
+[ -s "$FRT" ] || { echo "check: friendship.tra is missing"; FAILED=1; }
+bad=$(/usr/bin/grep -oE '^@[0-9]+' "$FRT" 2>/dev/null | tr -d '@' | awk '$1 < 6000 || $1 > 6999' | tr '\n' ' ')
+[ -z "$bad" ] || { echo "check: friendship.tra has numbers outside @6000-@6999: $bad"; FAILED=1; }
+for n in $(/usr/bin/grep -v '^[[:space:]]*//' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" 2>/dev/null | /usr/bin/grep -oE '@[0-9]+' | sort -u); do
+  /usr/bin/grep -qE "^$n " "$FRT" || { echo "check: $n is used by friendship.d but not defined in friendship.tra"; FAILED=1; }
+done
+! /usr/bin/grep -qE 'SAY ~|REPLY ~|JOURNAL ~' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" 2>/dev/null \
+  || { echo "check: friendship.d holds text outside friendship.tra"; FAILED=1; }
+[ -f "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" ] || { echo "check: bg2/dlg/friendship.d is missing"; FAILED=1; }
 
 # No @number is defined in two tra files (WeiDU keeps only one of them).
 dups=$(cat "$REPO_DIR"/RA_Roderick/tra/english/*.tra | /usr/bin/grep -oE '^@[0-9]+' | sort | uniq -d | tr '\n' ' ')

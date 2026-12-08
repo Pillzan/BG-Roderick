@@ -127,6 +127,7 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFRetry","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
@@ -164,6 +165,7 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFDayT","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
@@ -187,11 +189,14 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFLedgerT","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
 // Step 4: Tomas was killed before the talk. The ledger names Vandermere's house,
 // so the quest goes on as if the talk were done (RA#PoF 5; RA#PoFTrust stays 0).
+// RA#PoFTomasLost 1 says the confession was never made: friendship talk 7 has its
+// own state for it.
 IF
   InParty(Myself)
   Global("RA#PoF","GLOBAL",4)
@@ -200,6 +205,8 @@ IF
 THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",5)
+    SetGlobal("RA#PoFTomasLost","GLOBAL",1)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
     AddJournalEntry(@5391,QUEST)
 END
 
@@ -295,6 +302,7 @@ IF
 THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",9)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
     ActionOverride(Player1,DestroyItem("RA#LIE2"))
     ActionOverride(Player2,DestroyItem("RA#LIE2"))
     ActionOverride(Player3,DestroyItem("RA#LIE2"))
@@ -320,4 +328,264 @@ THEN
   RESPONSE #100
     SetGlobal("RA#PoFPauseNote","GLOBAL",1)
     AddJournalEntry(@5498,QUEST)
+END
+
+// =============================================================================
+// FRIENDSHIP TALKS (bg2/dlg/friendship.d, appended to RA#RODJ). RA#Friend: even =
+// waiting for the real-time timer RA#FrTimer, odd = talk ready (talk n at 2n-1),
+// 24 = done. Every reply of a talk's opening state makes it even again and
+// restarts the timer (%ra_friend_next%, lib/bg2.tpa). These blocks sit below
+// every quest block, so a quest talk wins a round in which both are ready.
+// =============================================================================
+
+// The first time he is in the party in chapter 2 or later: the first delay
+// starts. RA#FrTimerOn guards it (and the raise block below), because a timer
+// nobody set counts as expired.
+IF
+  InParty(Myself)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  Global("RA#Friend","GLOBAL",0)
+  Global("RA#FrTimerOn","GLOBAL",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#FrTimerOn","GLOBAL",1)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
+END
+
+// Talk 1 (chapter 2 or later): the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",0)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  Global("RA#FrTimerOn","GLOBAL",1)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 2: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",2)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 3: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",4)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 4: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",6)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 5: the timer has run out and the quest's letter has come (RA#PoF 1 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",8)
+  GlobalGT("RA#PoF","GLOBAL",0)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 6: the timer has run out and the party is in chapter 3 or later.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",10)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_3_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 7: the timer has run out and the Tomas scene is behind them (RA#PoF 5 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",12)
+  GlobalGT("RA#PoF","GLOBAL",4)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 8: the timer has run out and the quest is closed (RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",14)
+  Global("RA#PoF","GLOBAL",9)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 9: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",16)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 10: the timer has run out, the party is in chapter 4 or later and the quest is closed (RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",18)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_4_less%)
+  Global("RA#PoF","GLOBAL",9)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 11: the timer has run out and the party is in chapter 6 or later.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",20)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 12: the timer has run out and the party is in chapter 6 or later (talk 11 is done: the counter says so).
+// There is no block for 24: the chain ends there.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",22)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// The chapter 6 skip. From chapter 6 on, a talk whose gate is not met does not wait:
+// the counter moves past it, so the chain is never blocked by a gate (a player
+// who never took the quest on gets no talk 5, 7 or 8). Each condition is the exact
+// negation of the talk's raise block above, so a raise and a skip never both fire.
+// No timer: nothing is said, so there is nothing to space out. The counter goes from
+// the waiting value of the skipped talk to the waiting value of the next.
+// Talk 5 (needs RA#PoF 1 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",8)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  Global("RA#PoF","GLOBAL",0)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 7 (needs RA#PoF 5 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",12)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",5)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 8 (needs RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",14)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",9)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 10 (needs chapter 4 or later and RA#PoF 9: in chapter 6 or later that is RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",18)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",9)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// A talk is ready (RA#Friend odd): start it once it is safe to talk. Both can
+// talk, nobody sleeps, no combat, no enemy in sight, and no quest talk has
+// started in the last RA#FrGap seconds (every quest start block sets it; this one
+// sets it too, so a start the engine dropped is retried after the gap, not every
+// round). StartDialogueNoSet opens RA#RODJ, whose first true state wins, and the
+// quest's states (bg2/quest/rod_quest.d: the letter talk q1, the Docks remark q3_day,
+// the ledger talk q3_ledger) come before the friendship ones. Each OR(n) below is the
+// exact negation of one such state's trigger (the chapter 7 stop is already above), so
+// this block never opens a quest talk; the quest's own start block does that. The hard stop is above
+// chapter 7: nothing here fires in Throne of Bhaal.
+IF
+  InParty(Myself)
+  !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+  OR(12)
+    Global("RA#Friend","GLOBAL",1)
+    Global("RA#Friend","GLOBAL",3)
+    Global("RA#Friend","GLOBAL",5)
+    Global("RA#Friend","GLOBAL",7)
+    Global("RA#Friend","GLOBAL",9)
+    Global("RA#Friend","GLOBAL",11)
+    Global("RA#Friend","GLOBAL",13)
+    Global("RA#Friend","GLOBAL",15)
+    Global("RA#Friend","GLOBAL",17)
+    Global("RA#Friend","GLOBAL",19)
+    Global("RA#Friend","GLOBAL",21)
+    Global("RA#Friend","GLOBAL",23)
+  IsValidForPartyDialogue(Myself)
+  IsValidForPartyDialogue(Player1)
+  !StateCheck(Myself,STATE_SLEEPING)
+  CombatCounter(0)
+  !See([ENEMY])
+  RealGlobalTimerExpired("RA#FrGap","GLOBAL")
+  OR(6)
+    !Global("RA#PoF","GLOBAL",0)
+    Global("RA#PoFTimerOn","GLOBAL",0)
+    !GlobalTimerExpired("RA#PoFStart","GLOBAL")
+    !GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
+  OR(6)
+    !Global("RA#PoF","GLOBAL",2)
+    !Global("RA#PoFDay","GLOBAL",0)
+    !AreaCheck("AR0300")
+    TimeOfDay(NIGHT)
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
+  OR(4)
+    !Global("RA#PoF","GLOBAL",3)
+    !PartyHasItem("RA#LEDGR")
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
+    StartDialogueNoSet(Player1)
 END

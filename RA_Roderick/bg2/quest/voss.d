@@ -143,6 +143,7 @@ ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))
 ActionOverride("RA#ROD",EquipMostDamagingMelee())
 AddexperienceParty(24000)
 SetGlobal("RA#PoF","GLOBAL",9)
+RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
 AddJournalEntry(@5660,QUEST_DONE)~ EXIT
 END
 

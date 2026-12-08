@@ -150,6 +150,10 @@ OUTER_SET    ra_persuade_min = 14
 // (1200 = 20 minutes of real time).
 OUTER_SET    ra_banter_delay = 1200
 
+// Real-time seconds between his friendship talks with the protagonist
+// (2700 = 45 minutes of real time; bg2/dlg/friendship.d, RA#Friend, RA#FrTimer).
+OUTER_SET    ra_friend_delay = 2700
+
 // Voice: a vanilla player voice column from CHARSND.2DA. BG2:EE has the male
 // columns MALE, MALE1-MALE5; MALE2 is the one chosen for a warm, wry man in
 // his thirties. It is a BG2 column, so it is the same on EET (his creature is

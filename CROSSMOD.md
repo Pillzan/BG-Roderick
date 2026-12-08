@@ -72,12 +72,27 @@ The quest *The Price of Freedom* (Shadows of Amn, Athkatla) leaves these, all 0/
 | `RA#PoFUnforgiven` | 1 if Tomas could not forgive Roderick (vengeance, no rescue-first, a rebuke, or Tomas dead); set when `RA#PoF` reaches 8 |
 | `RA#PoFTrust` | 0, 1 or 2: how the player answered Roderick's confession to Tomas (rebuke, silence, support) |
 | `RA#PoFTier` | 0 if the quest's fights were set up before Chapter 6, 1 from Chapter 6 on (stronger enemies, one more) |
+| `RA#PoFTomasLost` | 1 if Tomas died before Roderick's talk with him (no confession was made), else 0; stable, may be read |
 
-The four outcome flags (`RA#PoFRedemption`, `RA#PoFJustice`, `RA#PoFVengeance`, `RA#PoFUnforgiven`) and `RA#PoFTrust` are stable and may be read by other mods: they are the quest's results. Read `RA#PoF` 9 first (the quest is done); `RA#PoFUnforgiven` is set when `RA#PoF` reaches 8. `RA#PoFTier` and `RA#PoF` itself are stable too. Do not write any of them.
+The four outcome flags (`RA#PoFRedemption`, `RA#PoFJustice`, `RA#PoFVengeance`, `RA#PoFUnforgiven`) and `RA#PoFTrust` are stable and may be read by other mods: they are the quest's results. Read `RA#PoF` 9 first (the quest is done); `RA#PoFUnforgiven` is set when `RA#PoF` reaches 8. `RA#PoFTier`, `RA#PoFTomasLost` and `RA#PoF` itself are stable too. Do not write any of them.
 
 The quest has more globals; they are internal and may change: `RA#PoFStart` (a game-time timer, two days), `RA#PoFTimerOn`, `RA#PoFRetry`, `RA#PoFVossTimer`, `RA#PoFTomasT`, `RA#PoFVandT`, `RA#PoFSmugT`, `RA#PoFLedgerT`, `RA#PoFDayT` (real-time timers), `RA#PoFDay` (the daylight remark at the Docks was made), `RA#PoFFight` (the smugglers' fight has begun), `RA#PoFHouse`, `RA#PoFCellar` (the house actors were created), `RA#PoFFreed` (the captives were ordered out), `RA#PoFCaptOut` (they have left), `RA#PoFBribed` (the bribe was insisted on; a marker only), `RA#PoFWareNote`, `RA#PoFHouseNote` (map notes placed), `RA#PoFVengLine` (Roderick's line after a killing was said), `RA#PoFPauseNote` (the journal entry that the search waits, written once when the party reaches Chapter 4 with the quest under way).
 
 Redemption can combine with Justice or Vengeance; Justice and Vengeance never both. `RA#LIE3` (The Honest Lie +3) replaces `RA#LIE2` when the quest is done.
+
+The friendship talks with the protagonist (Shadows of Amn) leave these. Other mods may read them and must not write any of them:
+
+| Global | Meaning |
+|---|---|
+| `RA#Friend` | The talk counter. Talk n is ready at 2n-1 (1, 3, ... 23), and the even value after it means that talk is done and the next one waits for the timer. 24 means all twelve talks are done |
+| `RA#FrSupport` | 0 or 1: 1 if the protagonist backed Roderick in talk 7 (the confession to Tomas, or what he says in its place if Tomas died) |
+| `RA#FrFamily` | 0 or 1: 1 if the protagonist heard him out about his family in talk 5 |
+| `RA#FrMocked` | 0 or 1: 1 if the protagonist mocked him in talk 4 or talk 7. Talk 4 comes first, so both `RA#FrMocked` and `RA#FrSupport` can be 1 (mocked in talk 4, backed him in talk 7); talk 7 sets `RA#FrMocked` only while `RA#FrSupport` is 0 |
+| `RA#FrHeritage` | 0, 1 or 2: 0 not answered yet; in talk 6, 1 the protagonist opened up (open), 2 the protagonist shut him out |
+
+`RA#Friend` is stable. To follow his talks, test it with `Global` or `GlobalGT`; do not start a conversation with him from your own script while it is odd, since his own script starts the talk. Read the four flags after the talk that sets them (talks 4, 5, 6 and 7, so `RA#Friend` above 7, 9, 11 and 13 respectively). Roderick never writes an `ED#` or `IS#` global in these talks.
+
+The talks also use these internal globals, which may change: `RA#FrTimer` (a real-time timer of `ra_friend_delay`, 2700 seconds, between the talks), `RA#FrTimerOn` (a latch that starts the first timer) and `RA#FrGap` (a real-time timer of 300 seconds that every quest talk start and every friendship start sets). A friendship talk never follows a quest talk at once: it waits for `RA#FrGap`; talks 7 and 8, which the quest unlocks (`RA#PoF` 5 and 9), also restart `RA#FrTimer` when they unlock; and the friendship start block never opens the quest's letter, Docks or ledger talks (it carries the negation of their triggers).
 
 Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
 
@@ -85,7 +100,7 @@ To check whether he is in the party, use `InParty("RA#ROD")` and for death `Dead
 
 ## What Roderick reads from other mods
 
-Roderick reads these globals and never writes any `ED#` or `IS#` global:
+Roderick reads these globals and never writes any `ED#` or `IS#` global (the friendship talks also read the romance globals of the vanilla companions, `JaheiraRomanceActive`, `AerieRomanceActive`, `ViconiaRomanceActive` and `AnomenRomanceActive`, and `RA#BElara` and `RA#BIsolde` of his own banters):
 
 | Global | Mod | Use |
 |---|---|---|
