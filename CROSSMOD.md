@@ -60,7 +60,7 @@ All globals use the `GLOBAL` scope. Read them, do not write them.
 
 Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
 
-To test whether he is in the party, use `InParty("RA#ROD")` and for death `Dead("RA#ROD")`. Both work in every campaign.
+To check whether he is in the party, use `InParty("RA#ROD")` and for death `Dead("RA#ROD")`. Both work in every campaign.
 
 ## What Roderick reads from other mods
 
