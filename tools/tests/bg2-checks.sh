@@ -336,7 +336,7 @@ fi
 # start blocks), Gerrit Voss in the Sea's Bounty (AR0313). Chapter numbers: 2 is
 # CHAPTER 2 on BG2:EE and 14 on EET, so the start tests GlobalGT 1 / 13.
 # ----------------------------------------------------------------------------
-if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_GT=13; Q_CH4=16; Q_CH5=17; else Q_GT=1; Q_CH4=4; Q_CH5=5; fi
+if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_GT=13; Q_CH4=16; Q_CH5=17; Q_CH7=19; else Q_GT=1; Q_CH4=4; Q_CH5=5; Q_CH7=7; fi
 BLKQ="python3 -I $REPO_DIR/tools/tests/baf_blocks.py"
 REACH="python3 -I $REPO_DIR/tools/tests/dlg_reach.py"
 PAUSE1="!Global(\"CHAPTER\",\"GLOBAL\",$Q_CH4)"
@@ -355,6 +355,7 @@ if decomp RA#ROD.BCS; then
   # Pause: every quest block of his script is quiet in chapters 4 and 5.
   all=$($BLKQ count "$B" 'RA#PoF"')
   quiet=$($BLKQ count "$B" 'RA#PoF"' "$PAUSE1" "$PAUSE2")
+  quiet=$((quiet + $($BLKQ count "$B" 'RA#PoFPauseNote')))  # the note that the search waits is meant to fire in chapter 4
   [ "$all" = "$quiet" ] && [ "$all" -ge 3 ] || { echo "check: RA#ROD.BCS: a quest block (RA#PoF) is not paused in chapters 4 and 5 ($quiet of $all)"; FAILED=1; }
 fi
 
@@ -406,7 +407,7 @@ sys.exit(0 if flags & 0x1 == 0 and flags & 0x4 else 1)
 PYEOF
 if decomp RA#VOSS.DLG; then
   V="$WORK/out/RA#VOSS.d"
-  /usr/bin/grep -q '^IF ~[[:space:]]*!InParty("RA#ROD")' "$V" || { echo "check: RA#VOSS.d has no state for a party without Roderick"; FAILED=1; }
+  /usr/bin/grep -q '^IF ~[[:space:]]*!IsValidForPartyDialogue("RA#ROD")' "$V" || { echo "check: RA#VOSS.d has no state for a party without Roderick"; FAILED=1; }
   for n in 1 2 3 4 5 6; do
     [ "$($REACH "$V" --count 'Global\("RA#PoF","GLOBAL",1\)Global\("RA#Recruit","GLOBAL",'$n'\)')" = 1 ] \
       || { echo "check: RA#VOSS.d needs exactly one first-meeting state for RA#Recruit $n"; FAILED=1; }
@@ -420,8 +421,9 @@ if decomp RA#VOSS.DLG; then
 fi
 if decomp RA#VOSS.BCS; then
   B="$WORK/out/RA#VOSS.baf"
-  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",1)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' "$PAUSE1" "$PAUSE2" \
-    || { echo "check: RA#VOSS.BCS does not start the talk only at RA#PoF 1 with Roderick in the party"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",1)' 'IsValidForPartyDialogue("RA#ROD")' 'StartDialogNoSet([PC])' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#VOSS.BCS does not start the talk only at RA#PoF 1 with Roderick valid for party dialogue"; FAILED=1; }
+  ! /usr/bin/grep -q 'InParty' "$B" || { echo "check: RA#VOSS.BCS tests InParty: his talks CHAIN Roderick's lines, so it must be IsValidForPartyDialogue"; FAILED=1; }
 fi
 
 # ----------------------------------------------------------------------------
@@ -628,10 +630,12 @@ if decomp AR0500.BCS; then
       "AddMapNoteColor([$(cfg ra_q_house_note_x).$(cfg ra_q_house_note_y)]" "$PAUSE1" "$PAUSE2" \
     || { echo "check: AR0500.BCS has no once-only map note block for Vandermere's house"; FAILED=1; }
 fi
-# The ARE headers of both house areas name their (new) scripts; AR0528's Chest 1 holds the gold.
-python3 -I - "$OV" "$(cfg ra_q_chest_idx)" "$(cfg ra_q_chest_gold)" <<'PYEOFB' || { echo "check: the house areas are wrong (see above)"; FAILED=1; }
+# The ARE headers of both house areas name their (new) scripts; AR0528 holds no gold (Ruling 8: the gold is paid by script).
+(cd "$WORK" && "$WEIDU" --game . --out out --biff-get AR0528.ARE) >"$WORK/biff2.log" 2>&1
+[ -s "$WORK/out/AR0528.ARE" ] || { echo "check: could not extract the vanilla AR0528.ARE"; FAILED=1; }
+python3 -I - "$OV" "$WORK/out/AR0528.ARE" <<'PYEOFB' || { echo "check: the house areas are wrong (see above)"; FAILED=1; }
 import struct, sys, os
-ov, idx, gold = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+ov, vanilla = sys.argv[1], sys.argv[2]
 bad = []
 for a in ("AR0527", "AR0528"):
     d = open(os.path.join(ov, a + ".ARE"), "rb").read()
@@ -640,25 +644,14 @@ for a in ("AR0527", "AR0528"):
         bad.append("%s.ARE header names the script %r, expected %r" % (a, name, a))
     if not os.path.exists(os.path.join(ov, a + ".BCS")):
         bad.append("%s.BCS is missing" % a)
-d = open(os.path.join(ov, "AR0528.ARE"), "rb").read()
-u = lambda o, f: struct.unpack_from(f, d, o)[0]
-cont, n = u(0x70, "<I"), u(0x74, "<H")
-if not 1 <= idx <= n:
-    bad.append("container %d does not exist in AR0528.ARE" % idx)
-else:
-    b = cont + (idx - 1) * 0xc0
-    cname = d[b:b + 32].split(b"\0", 1)[0].decode()
-    first, count = u(b + 0x40, "<I"), u(b + 0x44, "<I")
-    items = u(0x78, "<I")
-    total = 0
-    for i in range(first, first + count):
-        o = items + i * 0x14
-        if d[o:o + 8].split(b"\0", 1)[0].decode().upper() == "MISC07":
-            total += struct.unpack_from("<H", d, o + 0x0a)[0]
-    if cname != "Chest 1":
-        bad.append("container %d is %r, expected 'Chest 1'" % (idx, cname))
-    if total != gold:
-        bad.append("Chest 1 holds %d gold, expected %d" % (total, gold))
+def gold(path):
+    d = open(path, "rb").read()
+    items = struct.unpack_from("<I", d, 0x78)[0]
+    n = struct.unpack_from("<H", d, 0x76)[0]
+    return sorted((i, struct.unpack_from("<H", d, items + i * 0x14 + 0x0a)[0]) for i in range(n)
+                  if d[items + i * 0x14:items + i * 0x14 + 8].split(b"\0", 1)[0].decode().upper() == "MISC07")
+if gold(os.path.join(ov, "AR0528.ARE")) != gold(vanilla):
+    bad.append("AR0528.ARE gold (MISC07) differs from the game's own: the quest adds none (Ruling 8)")
 for b in bad:
     print(b)
 sys.exit(1 if bad else 0)
@@ -692,7 +685,7 @@ if decomp AR0528.BCS; then
   [ "$($BLKQ count "$B" 'CreateCreature(')" = 1 ] || { echo "check: AR0528.BCS must create the cellar's creatures in exactly one block"; FAILED=1; }
   $BLKQ any "$B" 'Global("RA#PoFFreed","GLOBAL",1)' 'Global("RA#PoFCaptOut","GLOBAL",0)' 'SetGlobal("RA#PoFCaptOut","GLOBAL",1)' 'ActionOverride("RA#CAPT1",EscapeAreaDestroy(' 'ActionOverride("RA#CAPT3",EscapeAreaDestroy(' \
     || { echo "check: AR0528.BCS: no block frees the captives when the rescue reply is chosen (RA#PoFFreed 1)"; FAILED=1; }
-  $BLKQ any "$B" 'GlobalGT("RA#PoF","GLOBAL",5)' 'Global("RA#PoFCaptOut","GLOBAL",0)' 'OR(2)' '!Exists("RA#VANDR")' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFCaptOut","GLOBAL",1)' 'ActionOverride("RA#CAPT2",EscapeAreaDestroy(' \
+  $BLKQ any "$B" 'GlobalGT("RA#PoF","GLOBAL",5)' 'Global("RA#PoFCaptOut","GLOBAL",0)' 'OR(3)' '!Exists("RA#VANDR")' 'Dead("RA#VANDR")' 'Global("RA#PoFJustice","GLOBAL",1)' 'SetGlobal("RA#PoFCaptOut","GLOBAL",1)' 'ActionOverride("RA#CAPT2",EscapeAreaDestroy(' \
     || { echo "check: AR0528.BCS: no block frees the captives once Vandermere is gone or dead (RA#PoF 6 or later)"; FAILED=1; }
 fi
 # The creatures: fields, and tier 1 is four levels up and a quarter more HP than the tier-0 stem it follows.
@@ -739,8 +732,9 @@ PYEOFC
 # Vandermere's script: starts the talk at RA#PoF 5 only, with Roderick in the party; turns on a party that hits him.
 if decomp RA#VANDR.BCS; then
   B="$WORK/out/RA#VANDR.baf"
-  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFVandT","GLOBAL")' "$PAUSE1" "$PAUSE2" \
-    || { echo "check: RA#VANDR.BCS does not start the talk only at RA#PoF 5 with Roderick in the party"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'IsValidForPartyDialogue("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFVandT","GLOBAL")' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#VANDR.BCS does not start the talk only at RA#PoF 5 with Roderick valid for party dialogue"; FAILED=1; }
+  ! /usr/bin/grep -q 'InParty' "$B" || { echo "check: RA#VANDR.BCS tests InParty: his talk CHAINs Roderick's lines, so it must be IsValidForPartyDialogue"; FAILED=1; }
   $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'AttackedBy([PC],DEFAULT)' 'ChangeEnemyAlly(Myself,ENEMY)' \
     || { echo "check: RA#VANDR.BCS: a blow before the talk does not turn him hostile"; FAILED=1; }
 fi
@@ -751,10 +745,10 @@ if decomp RA#VANDR.DLG && decomp RA#RODJ.DLG; then
   T="$WORK/out/RA#VANDR.d"
   J="$WORK/out/RA#RODJ.d"
   EXC="python3 -I $REPO_DIR/tools/tests/dlg_exclude.py"
-  /usr/bin/grep -q '^IF ~[[:space:]]*!InParty("RA#ROD")' "$T" || { echo "check: RA#VANDR.d has no state for a party without Roderick"; FAILED=1; }
+  /usr/bin/grep -q '^IF ~[[:space:]]*!IsValidForPartyDialogue("RA#ROD")' "$T" || { echo "check: RA#VANDR.d has no state for a party without Roderick"; FAILED=1; }
   [ "$(/usr/bin/grep -cE 'THEN REPLY #[0-9]+ /\* ~(Open those cells first|This ledger carries|You sold Marianne|Fifteen hundred\. Hand)' "$T")" -ge 4 ] \
     || { echo "check: RA#VANDR.d: the first choice does not offer the four replies (rescue, justice, vengeance, bribe)"; FAILED=1; }
-  $FLOW --from '^Global\("RA#PoF","GLOBAL",5\)!Global\("RA#PoFFreed","GLOBAL",1\)InParty\("RA#ROD"\)!Global\("CHAPTER","GLOBAL",'$Q_CH4'\)!Global\("CHAPTER","GLOBAL",'$Q_CH5'\)$' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
+  $FLOW --from '^Global\("RA#PoF","GLOBAL",5\)!Global\("RA#PoFFreed","GLOBAL",1\)IsValidForPartyDialogue\("RA#ROD"\)!Global\("CHAPTER","GLOBAL",'$Q_CH4'\)!Global\("CHAPTER","GLOBAL",'$Q_CH5'\)$' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
     || { echo "check: RA#VANDR.d: the first meeting (RA#PoF 5, Roderick in the party, paused in chapters 4 and 5) does not reach RA#PoF 6"; FAILED=1; }
   # The reply that offers justice needs the ledger.
   /usr/bin/grep -qE 'PartyHasItem\("RA#LEDGR"\)' "$T" && awk '/PartyHasItem\("RA#LEDGR"\)/ {getline x; if (x ~ /This ledger carries/) f = 1} END {exit !f}' "$T" \
@@ -798,17 +792,30 @@ if decomp RA#ROD.BCS; then
   ! /usr/bin/grep -q 'Attack("RA#VANDR")' "$B" || { echo "check: RA#ROD.BCS still has an Attack block against Vandermere"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoFVengeance","GLOBAL",1)' 'Global("RA#PoFVengLine","GLOBAL",0)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFVengLine","GLOBAL",1)' 'DisplayStringHead(Myself,' \
     || { echo "check: RA#ROD.BCS has no once-only line for Roderick after the killing"; FAILED=1; }
-  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' 'AddJournalEntry(' 'OR(2)' 'Dead("RA#VANDR")' '!Exists("RA#VANDR")' "$PAUSE1" "$PAUSE2" \
-    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 7 once the captives are free and Vandermere is dead or gone"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' 'GiveGoldForce(2500)' 'AddJournalEntry(' 'OR(3)' 'Dead("RA#VANDR")' '!Exists("RA#VANDR")' 'Global("RA#PoFVengeance","GLOBAL",1)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 7 (and pays 2500 gold) once the captives are free and Vandermere is dead, gone or killed by vengeance"; FAILED=1; }
+  # The reward gold is paid in exactly one place, by script, in the block that moves RA#PoF 6 to 7 (every path goes through it).
+  [ "$($BLKQ count "$B" 'GiveGoldForce(')" = 1 ] && [ "$($BLKQ count "$B" 'GiveGoldForce(2500)' 'Global("RA#PoF","GLOBAL",6)' 'SetGlobal("RA#PoF","GLOBAL",7)')" = 1 ] \
+    || { echo "check: RA#ROD.BCS must pay GiveGoldForce(2500) exactly once, in the RA#PoF 6 to 7 block"; FAILED=1; }
+  ! /usr/bin/grep -rqE 'GiveGold|MISC07' "$REPO_DIR"/RA_Roderick/bg2/quest "$REPO_DIR"/RA_Roderick/lib/quest.tpa \
+    || { echo "check: the quest's sources pay gold or use MISC07 somewhere else than RA#ROD.baf (Ruling 8)"; FAILED=1; }
+  # The dead-Vandermere fallback: one block while the captives are not yet freed, one (its own entry) after the rescue.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' '!Global("RA#PoFFreed","GLOBAL",1)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoF","GLOBAL",6)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS: the dead-Vandermere fallback (RA#PoFFreed not 1) is wrong"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'Global("RA#PoFFreed","GLOBAL",1)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoF","GLOBAL",6)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS: the dead-Vandermere fallback after the rescue (RA#PoFFreed 1, entry @5497) is missing"; FAILED=1; }
 fi
 # The journal entries name the house, the Bridge District, and (for the next step) the Temple of Ilmater in the Slums.
-for n in 5490 5491 5492 5495 5496; do
+for n in 5490 5491 5492 5495 5496 5497; do
   qtext $n | /usr/bin/grep -q 'Bridge District' || { echo "check: the step 5 journal entry @$n does not name the Bridge District"; FAILED=1; }
   qtext $n | /usr/bin/grep -q 'cellar' || { echo "check: the step 5 journal entry @$n does not name the cellar"; FAILED=1; }
 done
-for n in 5495 5496; do
+for n in 5495 5496 5497; do
   qtext $n | /usr/bin/grep -q 'Temple of Ilmater' || { echo "check: the step 5 journal entry @$n does not name the Temple of Ilmater"; FAILED=1; }
 done
+qtext 5495 | /usr/bin/grep -q 'strongbox' || { echo "check: the journal entry @5495 (the house is done, the gold is paid) does not mention the strongbox"; FAILED=1; }
+qtext 5497 | /usr/bin/grep -q 'after the captives had been freed' || { echo "check: @5497 (Vandermere dead after the rescue) does not say the captives were freed first"; FAILED=1; }
+qtext 5498 | /usr/bin/grep -q 'back in Athkatla' || { echo "check: the pause journal entry @5498 does not say the search waits until the party is back in Athkatla"; FAILED=1; }
 qtext 5505 | /usr/bin/grep -q 'Bridge District\|Vandermere' || { echo "check: the map note @5505 does not name Vandermere's house"; FAILED=1; }
 # Only the Tomas talk of step 4 sets RA#PoF 5; nothing in the house's scripts or talk writes the Elara or Isolde globals.
 ! /usr/bin/grep -rqE 'ED#|IS#' "$REPO_DIR"/RA_Roderick/bg2/quest/vandr.* "$REPO_DIR"/RA_Roderick/bg2/quest/ar052[78].baf "$REPO_DIR"/RA_Roderick/bg2/quest/vgrd.baf \
@@ -901,22 +908,22 @@ if decomp RA#VOSS.DLG && decomp RA#RODJ.DLG; then
   $FLOW --from '^Global\("RA#PoF","GLOBAL",8\)'"$PAUSE_RX"'$' 'SetGlobal("RA#PoF","GLOBAL",9)' "$V" "$J" \
     || { echo "check: RA#VOSS.d: the reward state does not reach RA#PoF 9"; FAILED=1; }
   # Both Roderick answers (after Unforgiven or not) reach the reward.
-  $FLOW --from '^Global\("RA#PoF","GLOBAL",8\)'"$PAUSE_RX"'$' 'GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)' "$V" "$J" \
-    || { echo "check: RA#VOSS.d: the reward state does not reach GiveItemCreate RA#LIE3"; FAILED=1; }
+  $FLOW --from '^Global\("RA#PoF","GLOBAL",8\)'"$PAUSE_RX"'$' 'CreateItem("RA#LIE3",0,0,0)' "$V" "$J" \
+    || { echo "check: RA#VOSS.d: the reward state does not reach CreateItem RA#LIE3"; FAILED=1; }
   sqv=$(squash_d "$V")
   case "$sqv" in
-    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
+    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
     *) echo "check: RA#VOSS.d: the last transition must destroy RA#LIE2 on Player1-6, give RA#LIE3 to RA#ROD, give 24000 XP, set RA#PoF 9 and close the quest (QUEST_DONE)"; FAILED=1 ;;
   esac
-  [ "$(/usr/bin/grep -c 'AddexperienceParty' "$V")" = 1 ] && [ "$(/usr/bin/grep -c 'GiveItemCreate' "$V")" = 1 ] \
+  [ "$(/usr/bin/grep -c 'AddexperienceParty' "$V")" = 1 ] && [ "$(/usr/bin/grep -c 'CreateItem("RA#LIE3"' "$V")" = 1 ] \
     || { echo "check: RA#VOSS.d: the XP and the sword must be given in exactly one transition"; FAILED=1; }
   # Roderick answers Voss in his own voice (the two answers and the sword line are RA#RODJ's).
   [ "$(/usr/bin/grep -c 'EXTERN ~RA#RODJ~' "$V")" -ge 3 ] || { echo "check: RA#VOSS.d has too few Roderick interjections (EXTERN RA#RODJ)"; FAILED=1; }
 fi
 # Voss's script starts the reward talk at RA#PoF 8 like the first one.
 if decomp RA#VOSS.BCS; then
-  $BLKQ any "$WORK/out/RA#VOSS.baf" 'Global("RA#PoF","GLOBAL",8)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFVossTimer","GLOBAL")' "$PAUSE1" "$PAUSE2" \
-    || { echo "check: RA#VOSS.BCS does not start the reward talk at RA#PoF 8 with Roderick in the party"; FAILED=1; }
+  $BLKQ any "$WORK/out/RA#VOSS.baf" 'Global("RA#PoF","GLOBAL",8)' 'IsValidForPartyDialogue("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFVossTimer","GLOBAL")' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#VOSS.BCS does not start the reward talk at RA#PoF 8 with Roderick valid for party dialogue"; FAILED=1; }
   # Quiet while the party lacks RA#NOTE1: Voss's death block in Roderick's script (below) holds it.
 fi
 # Roderick's script: Tomas dead at RA#PoF 7 and Voss dead at RA#PoF 8 each move the quest on; Voss's death
@@ -926,7 +933,7 @@ if decomp RA#ROD.BCS; then
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",7)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",8)' 'SetGlobal("RA#PoFUnforgiven","GLOBAL",1)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
     || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 8 and RA#PoFUnforgiven when Tomas is dead at RA#PoF 7"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",8)' 'Dead("RA#VOSS")' 'SetGlobal("RA#PoF","GLOBAL",9)' \
-      'ActionOverride(Player1,DestroyItem("RA#LIE2"))' 'ActionOverride(Player6,DestroyItem("RA#LIE2"))' 'GiveItemCreate("RA#LIE3",Myself,1,0,0)' 'AddexperienceParty(24000)' ',QUEST_DONE)' "$PAUSE1" "$PAUSE2" \
+      'ActionOverride(Player1,DestroyItem("RA#LIE2"))' 'ActionOverride(Player6,DestroyItem("RA#LIE2"))' 'ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))' 'ActionOverride("RA#ROD",EquipMostDamagingMelee())' 'AddexperienceParty(24000)' ',QUEST_DONE)' "$PAUSE1" "$PAUSE2" \
     || { echo "check: RA#ROD.BCS has no block that closes the quest (RA#LIE3, XP, RA#PoF 9) when Voss is dead at RA#PoF 8"; FAILED=1; }
   all=$($BLKQ count "$B" 'Global("RA#PoF","GLOBAL",1)' 'Dead("RA#VOSS")')
   quiet=$($BLKQ count "$B" 'Global("RA#PoF","GLOBAL",1)' 'Dead("RA#VOSS")' 'PartyHasItem("RA#NOTE1")')
@@ -942,6 +949,8 @@ for f in RA#ROD AR0313 AR0300 AR0408 AR0500 AR0527 AR0528; do
     B="$WORK/out/$f.baf"
     all=$($BLKQ count "$B" 'RA#PoF')
     quiet=$($BLKQ count "$B" 'RA#PoF' "$PAUSE1" "$PAUSE2")
+    # The one block that is allowed (and meant) to fire in a paused chapter: the note that the search waits.
+    [ "$f" != "RA#ROD" ] || quiet=$((quiet + $($BLKQ count "$B" 'RA#PoFPauseNote')))
     [ "$all" -ge 1 ] && [ "$all" = "$quiet" ] || { echo "check: $f.BCS: a quest block is not paused in chapters 4 and 5 ($quiet of $all)"; FAILED=1; }
     for act in 'CreateCreature(' 'AddMapNote' 'StartDialog'; do
       a=$($BLKQ count "$B" 'RA#PoF' "$act")
@@ -959,6 +968,23 @@ for f in RA#VOSS RA#TOMAS RA#VANDR; do
     [ "$a" = "$b" ] || { echo "check: $f.BCS: a block that starts a talk is not paused or does not name Roderick ($b of $a)"; FAILED=1; }
   fi
 done
+# Ruling 10: one once-only journal entry when the quest is under way (RA#PoF 1-8) and the chapter is 4, in no other chapter.
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  [ "$($BLKQ count "$B" 'RA#PoFPauseNote')" = 1 ] && \
+  $BLKQ any "$B" 'InParty(Myself)' 'GlobalGT("RA#PoF","GLOBAL",0)' 'GlobalLT("RA#PoF","GLOBAL",9)' 'Global("RA#PoFPauseNote","GLOBAL",0)' "Global(\"CHAPTER\",\"GLOBAL\",$Q_CH4)" 'SetGlobal("RA#PoFPauseNote","GLOBAL",1)' 'AddJournalEntry(' \
+    || { echo "check: RA#ROD.BCS has no once-only block that writes the pause journal entry at RA#PoF 1-8 in chapter $Q_CH4"; FAILED=1; }
+fi
+# The quest's states in RA#RODJ never fire in Throne of Bhaal (EET merges RA#R25J into RA#RODJ).
+if decomp RA#RODJ.DLG; then
+  J="$WORK/out/RA#RODJ.d"
+  CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
+  for st in 'Global("RA#PoF","GLOBAL",0)Global("RA#PoFTimerOn"' 'Global("RA#PoF","GLOBAL",2)Global("RA#PoFDay"' 'Global("RA#PoF","GLOBAL",3)PartyHasItem("RA#LEDGR")'; do
+    a=$(squash_d "$J" | grep -o "IF~$(printf '%s' "$st" | sed 's/[][\.*^$/]/\\&/g')[^~]*~" | wc -l | tr -d ' ')
+    b=$(squash_d "$J" | grep -o "IF~$(printf '%s' "$st" | sed 's/[][\.*^$/]/\\&/g')[^~]*~" | grep -cF "$CH7G")
+    [ "$a" -ge 1 ] && [ "$a" = "$b" ] || { echo "check: RA#RODJ.d: a quest state ($st) does not carry $CH7G ($b of $a)"; FAILED=1; }
+  done
+fi
 # The reward is only given where RA#PoF says so.
 ! /usr/bin/grep -rq 'RA#LIE3' "$REPO_DIR"/RA_Roderick/bg2/quest/rod_quest.d "$REPO_DIR"/RA_Roderick/bg2/quest/tomas.d "$REPO_DIR"/RA_Roderick/bg2/quest/vandr.d \
   || { echo "check: a dialogue other than Voss's gives RA#LIE3"; FAILED=1; }

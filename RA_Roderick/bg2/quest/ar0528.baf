@@ -56,15 +56,17 @@ END
 
 // 2. The talk is over (RA#PoF 6 or later) and Vandermere is gone (he walked out after
 //    Justice) or dead (Vengeance, a fight, or before the talk): the captives are
-//    freed after the fight, never before it.
+//    freed after the fight, never before it. Justice (RA#PoFJustice) frees them while
+//    he is still walking out of the cellar.
 IF
   GlobalGT("RA#PoF","GLOBAL",5)
   Global("RA#PoFCaptOut","GLOBAL",0)
   InParty("RA#ROD")
   %ra_q_pause_ok%
-  OR(2)
+  OR(3)
     !Exists("RA#VANDR")
     Dead("RA#VANDR")
+    Global("RA#PoFJustice","GLOBAL",1)
 THEN
   RESPONSE #100
     SetGlobal("RA#PoFCaptOut","GLOBAL",1)

@@ -1,11 +1,12 @@
 // Edric Vandermere's script (RA#VANDR.BCS): he starts the first talk himself when
-// Roderick is in the party and the party is near. Without Roderick he waits for the
+// Roderick is in the party and can talk (IsValidForPartyDialogue, because his lines
+// are CHAINed into the talk) and the party is near. Without Roderick he waits for the
 // player to click him (the dialogue says Roderick should be there). The real-time
 // timer keeps a talk the player broke off from restarting at once. Chapters 4 and 5
 // pause the quest (%ra_q_pause_ok% from lib/platform.tpa).
 IF
   Global("RA#PoF","GLOBAL",5)
-  InParty("RA#ROD")
+  IsValidForPartyDialogue("RA#ROD")
   %ra_q_pause_ok%
   !Allegiance(Myself,ENEMY)
   See([PC])

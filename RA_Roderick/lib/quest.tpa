@@ -26,8 +26,7 @@
 //   RA#CAPT1-3.CRE    the three captives in the cellar (no dialogue; they are freed by script)
 //   AR0527.BCS, AR0528.BCS  the house has no scripts in the game: created from the blocks
 //                     that create the guards and Vandermere (bg2/quest/ar0527.baf, ar0528.baf);
-//                     the ARE headers get the script name. AR0528.ARE also gets the gold in
-//                     Chest 1. AR0500.BCS gets the map note (bg2/quest/ar0500q.baf).
+//                     the ARE headers get the script name. AR0500.BCS gets the map note (bg2/quest/ar0500q.baf).
 //
 // Globals (all GLOBAL): RA#PoF is the progress, 0 not begun, 1 Roderick told the
 // party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
@@ -511,14 +510,3 @@ LAF RA_AREA_BLOCK STR_VAR area = ~AR0408~ baf = ~RA_Roderick/bg2/quest/ar0408.ba
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0500~ baf = ~RA_Roderick/bg2/quest/ar0500q.baf~ END
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0527~ baf = ~RA_Roderick/bg2/quest/ar0527.baf~ END
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0528~ baf = ~RA_Roderick/bg2/quest/ar0528.baf~ END
-
-// The reward gold: Chest 1 of the cellar (container ra_q_chest_idx) gets ra_q_chest_gold
-// in stacks of ra_q_chest_stack at most (the gold item, MISC07, holds 999).
-COPY_EXISTING ~AR0528.ARE~ ~override~
-  SET ra_q_left = ra_q_chest_gold
-  WHILE (ra_q_left > 0) BEGIN
-    SET ra_q_n = (ra_q_left > ra_q_chest_stack) ? ra_q_chest_stack : ra_q_left
-    LPF ADD_AREA_ITEM INT_VAR container_to_add_to = ra_q_chest_idx charges1 = ra_q_n STR_VAR item_to_add = ~MISC07~ END
-    SET ra_q_left -= ra_q_n
-  END
-  BUT_ONLY

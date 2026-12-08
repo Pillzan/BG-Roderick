@@ -233,11 +233,3 @@ OUTER_SET    ra_q_capt2_y      = 344
 OUTER_SET    ra_q_capt3_x      = 640
 OUTER_SET    ra_q_capt3_y      = 320
 OUTER_SET    ra_q_capt_face    = 0
-
-// Vandermere's chest: the container "Chest 1" of AR0528, the sixth in the area's
-// container list (ADD_AREA_ITEM counts from 1; it is the one unlocked chest
-// there and holds one miscellaneous item). The gold is the game's gold item MISC07, three stacks
-// because a stack holds 999 at most; the three add up to ra_q_chest_gold.
-OUTER_SET    ra_q_chest_idx    = 6
-OUTER_SET    ra_q_chest_gold   = 2500
-OUTER_SET    ra_q_chest_stack  = 999

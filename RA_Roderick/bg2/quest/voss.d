@@ -4,7 +4,7 @@
 // tra/english/quest.tra (@5100-@5199). Compiled with EVALUATE_BUFFER.
 //
 // States, in the order the engine tests them:
-//   no_rod       Roderick is not in the party: one line asking for him, then
+//   no_rod       Roderick is not in the party or cannot talk: one line asking for him, then
 //                the talk ends (the quest pauses without him)
 //   first_1..6   the first meeting, one state per RA#Recruit outcome (1 mediated,
 //                2 investigated, 3 paid, 4 fought, 5 walked away, 6 sided with
@@ -25,7 +25,7 @@
 
 BEGIN ~RA#VOSS~
 
-IF ~!InParty("RA#ROD")~ THEN BEGIN no_rod
+IF ~!IsValidForPartyDialogue("RA#ROD")~ THEN BEGIN no_rod
   SAY @5100
   IF ~~ THEN EXIT
 END
@@ -127,7 +127,7 @@ IF ~GlobalGT("RA#PoF","GLOBAL",8)~ THEN BEGIN after
   IF ~~ THEN EXIT
 END
 
-// The sword is given in the last state: it goes to Roderick, every RA#LIE2 in the
+// The sword is given in the last state: Roderick creates it in his own queue, every RA#LIE2 in the
 // party is destroyed (Roderick's own among them: a sold or lost one cannot make the
 // reward fail), Roderick takes it in hand (EquipMostDamagingMelee), 24000 XP once,
 // RA#PoF 9 and the quest is done.
@@ -139,7 +139,7 @@ ActionOverride(Player3,DestroyItem("RA#LIE2"))
 ActionOverride(Player4,DestroyItem("RA#LIE2"))
 ActionOverride(Player5,DestroyItem("RA#LIE2"))
 ActionOverride(Player6,DestroyItem("RA#LIE2"))
-GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)
+ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))
 ActionOverride("RA#ROD",EquipMostDamagingMelee())
 AddexperienceParty(24000)
 SetGlobal("RA#PoF","GLOBAL",9)

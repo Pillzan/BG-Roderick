@@ -226,7 +226,7 @@ fi
 if decomp RA#VOSS.DLG; then
   /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#VOSS.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#VOSS.d" \
     || { echo "check: RA#VOSS.d: the first meeting and the reward do not use the EET chapters 16/17"; FAILED=1; }
-  [ "$(/usr/bin/grep -c 'GiveItemCreate("RA#LIE3","RA#ROD",1,0,0)' "$WORK/out/RA#VOSS.d")" = 1 ] \
+  [ "$(/usr/bin/grep -c 'CreateItem("RA#LIE3",0,0,0)' "$WORK/out/RA#VOSS.d")" = 1 ] \
     || { echo "check: RA#VOSS.d: the reward does not give RA#LIE3 to RA#ROD exactly once"; FAILED=1; }
 fi
 

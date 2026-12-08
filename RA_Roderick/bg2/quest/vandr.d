@@ -6,7 +6,7 @@
 // nothing else from lib/config.tpa).
 //
 // States of RA#VANDR, in the order the engine tests them:
-//   no_rod       Roderick is not in the party: one line asking for him, then the
+//   no_rod       Roderick is not in the party or cannot talk: one line asking for him, then the
 //                talk ends (the quest pauses without him)
 //   after        RA#PoF 6 and above: one line (he is hostile, or on his way out)
 //   after_rescue RA#PoF 5 with the captives already freed: the second round, so a
@@ -28,7 +28,7 @@
 
 BEGIN ~RA#VANDR~
 
-IF ~!InParty("RA#ROD")~ THEN BEGIN no_rod
+IF ~!IsValidForPartyDialogue("RA#ROD")~ THEN BEGIN no_rod
   SAY @5400
   IF ~~ THEN EXIT
 END
@@ -90,7 +90,7 @@ END
 // The meeting: Vandermere knows the name, Roderick answers once, then the bargain.
 CHAIN IF ~Global("RA#PoF","GLOBAL",5)
 !Global("RA#PoFFreed","GLOBAL",1)
-InParty("RA#ROD")
+IsValidForPartyDialogue("RA#ROD")
 %ra_q_pause_ok%~ THEN RA#VANDR first @5410
   == RA#RODJ @5411
   == RA#VANDR @5412

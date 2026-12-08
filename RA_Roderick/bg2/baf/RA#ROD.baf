@@ -210,12 +210,27 @@ END
 IF
   InParty(Myself)
   Global("RA#PoF","GLOBAL",5)
+  !Global("RA#PoFFreed","GLOBAL",1)
   Dead("RA#VANDR")
   %ra_q_pause_ok%
 THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",6)
     AddJournalEntry(@5496,QUEST)
+END
+
+// The same, but the captives had been freed (the rescue reply) before he died: the
+// entry says so, and does not claim they are still in the cellar.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",5)
+  Global("RA#PoFFreed","GLOBAL",1)
+  Dead("RA#VANDR")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",6)
+    AddJournalEntry(@5497,QUEST)
 END
 
 // Step 5, vengeance: when it is done he says one thing, once, over his own head.
@@ -234,18 +249,23 @@ END
 // Step 5: the captives have been freed (the area script of the cellar sets
 // RA#PoFCaptOut) and the talk with Vandermere is over, however it ended: the house is
 // done (RA#PoF 7). It waits for Vandermere to be dead or gone, because after
-// rescue-first he may still be alive. Tomas is waiting to hear of it.
+// rescue-first he may still be alive. Tomas is waiting to hear of it. The reward gold,
+// 2500 from his strongbox, is paid here, once: every path to RA#PoF 7 goes through
+// this block, and its value guard (RA#PoF 6) makes it fire once. Vengeance (he
+// surrendered and was killed) is listed too, whatever the Dead/!Exists test sees.
 IF
   InParty(Myself)
   Global("RA#PoF","GLOBAL",6)
   Global("RA#PoFCaptOut","GLOBAL",1)
   %ra_q_pause_ok%
-  OR(2)
+  OR(3)
     Dead("RA#VANDR")
     !Exists("RA#VANDR")
+    Global("RA#PoFVengeance","GLOBAL",1)
 THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",7)
+    GiveGoldForce(2500)
     AddJournalEntry(@5495,QUEST)
 END
 
@@ -281,8 +301,23 @@ THEN
     ActionOverride(Player4,DestroyItem("RA#LIE2"))
     ActionOverride(Player5,DestroyItem("RA#LIE2"))
     ActionOverride(Player6,DestroyItem("RA#LIE2"))
-    GiveItemCreate("RA#LIE3",Myself,1,0,0)
-    EquipMostDamagingMelee()
+    ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))
+    ActionOverride("RA#ROD",EquipMostDamagingMelee())
     AddexperienceParty(24000)
     AddJournalEntry(@5661,QUEST_DONE)
+END
+
+// The quest is under way (RA#PoF 1-8) and the party is in Chapter 4 (Brynnlaw and
+// Spellhold, where the quest is paused): one journal entry says the search waits,
+// once (RA#PoFPauseNote).
+IF
+  InParty(Myself)
+  GlobalGT("RA#PoF","GLOBAL",0)
+  GlobalLT("RA#PoF","GLOBAL",9)
+  Global("RA#PoFPauseNote","GLOBAL",0)
+  Global("CHAPTER","GLOBAL",%ra_ch_4%)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFPauseNote","GLOBAL",1)
+    AddJournalEntry(@5498,QUEST)
 END

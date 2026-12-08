@@ -2,7 +2,9 @@
 // dialogue). Added to RA#RODJ with APPEND; text in tra/english/quest.tra
 // (@5010-@5099). Compiled with EVALUATE_BUFFER: %ra_ch_2_less% comes from
 // lib/platform.tpa and %ra_q_pause_ok% is the trigger text that keeps the quest
-// quiet in chapters 4 and 5.
+// quiet in chapters 4 and 5. Every quest state of RA#RODJ also carries
+// !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%): EET merges Throne of Bhaal's RA#R25J
+// into RODJ, so the quest states must never fire there.
 //
 // RA#PoF 0 -> 1: at least two game days after he first joined (RA#PoFStart,
 // started by bg2/baf/RA#ROD.baf), chapter 2 or later, his script opens the talk.
@@ -24,6 +26,7 @@ Global("RA#PoFTimerOn","GLOBAL",1)
 GlobalTimerExpired("RA#PoFStart","GLOBAL")
 GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
 %ra_q_pause_ok%
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
 OR(2)
 Global("RA#Recruit","GLOBAL",4)
 Global("RA#Recruit","GLOBAL",6)~ THEN BEGIN q1_cold
@@ -35,7 +38,8 @@ IF ~Global("RA#PoF","GLOBAL",0)
 Global("RA#PoFTimerOn","GLOBAL",1)
 GlobalTimerExpired("RA#PoFStart","GLOBAL")
 GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
-%ra_q_pause_ok%~ THEN BEGIN q1_warm
+%ra_q_pause_ok%
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN q1_warm
   SAY @5010
   IF ~~ THEN GOTO q1_marianne
 END
@@ -76,6 +80,7 @@ END
 IF ~Global("RA#PoF","GLOBAL",2)
 Global("RA#PoFDay","GLOBAL",0)
 %ra_q_pause_ok%
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
 AreaCheck("AR0300")
 !TimeOfDay(NIGHT)~ THEN BEGIN q3_day
   SAY @5210
@@ -85,7 +90,8 @@ END
 // Step 3: the ledger is in the pack.
 IF ~Global("RA#PoF","GLOBAL",3)
 PartyHasItem("RA#LEDGR")
-%ra_q_pause_ok%~ THEN BEGIN q3_ledger
+%ra_q_pause_ok%
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN q3_ledger
   SAY @5220
   IF ~~ THEN GOTO q3_names
 END
