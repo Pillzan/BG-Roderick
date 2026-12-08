@@ -44,3 +44,8 @@ OUTER_SET ra_ch_1 = is_eet ? 13 : 1
 OUTER_SET ra_ch_4 = is_eet ? 16 : 4
 OUTER_SET ra_ch_5 = is_eet ? 17 : 5
 OUTER_SET ra_ch_7 = is_eet ? 19 : 7
+
+// Where he stands in the pocket plane (AR4500): the vanilla summoning point on
+// BG2:EE, his own point on EET (lib/config.tpa ra_plane_x, ra_plane_y).
+OUTER_SET ra_pocket_x = is_eet ? ra_plane_x : 1999
+OUTER_SET ra_pocket_y = is_eet ? ra_plane_y : 1218

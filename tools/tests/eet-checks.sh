@@ -116,25 +116,30 @@ summon = any('SetGlobal("RA#Summoned","GLOBAL",1)' in a and g == "8" and '!InPar
              and '!Dead("RA#ROD")' in t and '!InMyArea("RA#ROD")' in t and 'Global("RA#Summoned","GLOBAL",0)' in t
              for t, a, g in reps)
 dead = any(g == "10" and 'Dead("RA#ROD")' in t and '!Dead' not in t and 'Global("RA#Summoned","GLOBAL",0)' in t and not a for t, a, g in reps)
-move = any('MoveGlobal("AR4500","RA#ROD",[1999.1218])' in a and 'Global("RA#Summoned","GLOBAL",2)' in t
+move = any('MoveGlobal("AR4500","RA#ROD",[1939.1218])' in a and 'Global("RA#Summoned","GLOBAL",2)' in t
            and 'Global("RA#KickedOut","GLOBAL",1)' in t and '!Dead("RA#ROD")' in t and '!InParty("RA#ROD")' in t for t, a, g in reps)
 sys.exit(0 if summon and dead and move else 1)
 PY
 fi
 
+# Dismissed ToB Roderick's "pocket plane" choice goes to his EET point too.
+if decomp RA#R25P.DLG; then
+  has "$WORK/out/RA#R25P.d" 'MoveBetweenAreas("AR4500",[1939.1218],S)' "RA#R25P.d: the way to the pocket plane is not his EET point"
+fi
+
 # The pocket plane, on EET. [1939.1218] is 60 px west of Elara's point (1999) and
 # 120 px west of Isolde's (2059): open ground, 2 actors in the area, none near.
-#   moved:     asked for, he exists (RA#Spawned 1 or BeenInParty), alive, not in
+#   moved:     asked for, he was in the party once (BeenInParty), alive, not in
 #              the party: MoveGlobal from wherever he is, once (RA#SpawnPlane)
-#   stranger:  asked for, never created: RA#RODT is created, once
+#   stranger:  asked for, never joined (a never-recruited Docks spawn is not global): RA#RODT is created, once
 #   lost:      moved but never arrived within 15 s: RA#RODT is created instead
 if decomp AR4500.BCS; then
   B="$WORK/out/AR4500.baf"
   P='[1939.1218]'
-  $BLK any "$B" 'Global("RA#Summoned","GLOBAL",1)' 'Global("RA#SpawnPlane","GLOBAL",0)' 'Global("RA#Spawned","GLOBAL",1)' 'BeenInParty("RA#ROD")' '!Dead("RA#ROD")' '!InParty("RA#ROD")' \
+  $BLK any "$B" 'Global("RA#Summoned","GLOBAL",1)' 'Global("RA#SpawnPlane","GLOBAL",0)' 'BeenInParty("RA#ROD")' '!Dead("RA#ROD")' '!InParty("RA#ROD")' \
       'SetGlobal("RA#SpawnPlane","GLOBAL",1)' 'SetGlobal("RA#EETTobMoved","GLOBAL",1)' "MoveGlobal(\"AR4500\",\"RA#ROD\",$P)" 'RealSetGlobalTimer("RA#EETTobLostTimer","GLOBAL",' \
     || { echo "check: AR4500.BCS has no block that moves an existing RA#ROD here (once, with a lost timer)"; FAILED=1; }
-  $BLK any "$B" 'Global("RA#Summoned","GLOBAL",1)' 'Global("RA#SpawnPlane","GLOBAL",0)' 'Global("RA#Spawned","GLOBAL",0)' '!BeenInParty("RA#ROD")' '!Dead("RA#ROD")' \
+  $BLK any "$B" 'Global("RA#Summoned","GLOBAL",1)' 'Global("RA#SpawnPlane","GLOBAL",0)' '!BeenInParty("RA#ROD")' '!Dead("RA#ROD")' \
       'SetGlobal("RA#SpawnPlane","GLOBAL",1)' "CreateCreature(\"RA#RODT\",$P,S)" \
     || { echo "check: AR4500.BCS has no block that creates RA#RODT for a Roderick who was never created"; FAILED=1; }
   $BLK any "$B" 'Global("RA#EETTobMoved","GLOBAL",1)' 'RealGlobalTimerExpired("RA#EETTobLostTimer","GLOBAL")' '!AreaCheckObject("AR4500","RA#ROD")' '!Dead("RA#ROD")' '!InParty("RA#ROD")' \

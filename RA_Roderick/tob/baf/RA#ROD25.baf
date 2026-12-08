@@ -13,6 +13,7 @@
 IF
   Global("RA#Summoned","GLOBAL",1)
   !InParty(Myself)
+  HasItem("RA#LIE2",Myself)
   PartyHasItem("RA#LIE2")
 THEN
   RESPONSE #100

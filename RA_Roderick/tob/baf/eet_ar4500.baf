@@ -3,14 +3,15 @@
 // Spirit has been asked for him (tob/dlg/eet_fatesp.d). On EET he is always
 // summonable, as on BG2:EE:
 //
-//   creature case  he exists: the Docks spawn created him (RA#Spawned 1; he
-//                  may be recruited, dismissed and waiting anywhere, or never
-//                  met), or he was in the party (BeenInParty). The same
-//                  creature is moved here from wherever he is (MoveGlobal),
-//                  as EET moves its own NPCs in AR4500. RA#EETTobMoved 1.
-//   stranger case  he was never created (RA#Spawned 0) and never joined, for
-//                  example a game started in ToB: RA#RODT (script name RA#ROD)
-//                  is created, as on BG2:EE.
+//   creature case  he was in the party once (BeenInParty), so he is a global
+//                  object, dismissed and waiting anywhere: the same creature
+//                  is moved here from wherever he is (MoveGlobal), as EET
+//                  moves its own NPCs in AR4500. RA#EETTobMoved 1.
+//   stranger case  he never joined: a Roderick spawned at the Docks and never
+//                  recruited is not a global object (the spawn does not make
+//                  him one), so MoveGlobal could not reach him in an unloaded
+//                  area. RA#RODT (script name RA#ROD) is created, as on
+//                  BG2:EE, also for a game started in ToB.
 //
 // His point is lib/config.tpa ra_plane_x, ra_plane_y: 60 px west of Elara's
 // [1999.1218] and 120 px west of Isolde's [2059.1218], so three summoned
@@ -41,9 +42,7 @@
 IF
   Global("RA#Summoned","GLOBAL",1)
   Global("RA#SpawnPlane","GLOBAL",0)
-  OR(2)
-    Global("RA#Spawned","GLOBAL",1)
-    BeenInParty("RA#ROD")
+  BeenInParty("RA#ROD")
   !Dead("RA#ROD")
   !InParty("RA#ROD")
 THEN
@@ -84,7 +83,6 @@ END
 IF
   Global("RA#Summoned","GLOBAL",1)
   Global("RA#SpawnPlane","GLOBAL",0)
-  Global("RA#Spawned","GLOBAL",0)
   !BeenInParty("RA#ROD")
   !Dead("RA#ROD")
 THEN

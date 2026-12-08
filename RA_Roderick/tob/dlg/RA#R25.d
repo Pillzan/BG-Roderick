@@ -80,7 +80,7 @@ IF ~~ THEN BEGIN to_pocket_plane
   IF ~~ THEN DO ~SetGlobal("RA#KickedOut","GLOBAL",1)
 CreateVisualEffectObject("SPDIMNDR",Myself)
 Wait(2)
-MoveBetweenAreas("AR4500",[1999.1218],0)~ EXIT
+MoveBetweenAreas("AR4500",[%ra_pocket_x%.%ra_pocket_y%],0)~ EXIT
 END
 
 // --- Rejoining ---------------------------------------------------------------

@@ -9,7 +9,8 @@
 //   - dead: state 10, the vanilla answer that the one sought is dead. Nothing
 //     is set, as nothing can change;
 //   - dismissed in ToB and waiting (RA#Summoned 2, RA#KickedOut 1): moved at
-//     once to the vanilla summoning point, as on BG2:EE.
+//     once to his point in the pocket plane (lib/config.tpa ra_plane_x, ra_plane_y;
+//     the vanilla point is Elara's on EET).
 // RA#Summoned keeps its meanings (0 never, 1 asked, 2 met in ToB or in a ToB
 // party), which RA#R25P and RA#ROD25 rely on.
 EXTEND_BOTTOM ~FATESP~ 6
@@ -24,5 +25,5 @@ Global("RA#Summoned","GLOBAL",0)~ THEN REPLY @3050 DO ~SetGlobal("RA#Summoned","
 Global("RA#KickedOut","GLOBAL",1)
 !Dead("RA#ROD")
 !InMyArea("RA#ROD")
-!InParty("RA#ROD")~ THEN REPLY @3051 DO ~MoveGlobal("AR4500","RA#ROD",[1999.1218])~ GOTO 8
+!InParty("RA#ROD")~ THEN REPLY @3051 DO ~MoveGlobal("AR4500","RA#ROD",[%ra_plane_x%.%ra_plane_y%])~ GOTO 8
 END
