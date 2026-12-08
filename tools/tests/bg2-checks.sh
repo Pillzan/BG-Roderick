@@ -242,7 +242,8 @@ if [ -f "$OV/ED#E2B.DLG" ]; then
     python3 -I "$REPO_DIR/tools/tests/banter_states.py" "$ELARA_DV" "$CH3" 1200 \
       "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
     # Banter 12 branches on her romance: variant for 1 and for every other value.
-    pos=$(/usr/bin/grep -cF 'Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    pos=$(/usr/bin/grep -cE '(^|[^!])Global\("ED#E2RomActive","GLOBAL",1\)' "$WORK/out/RA#RODB.d")
     neg=$(/usr/bin/grep -cF '!Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
     [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no ED#E2RomActive 1 / not 1 branch"; FAILED=1; }
   }
@@ -251,9 +252,13 @@ if [ -f "$OV/ED#E2B.DLG" ]; then
     echo "check: Roderick's sources write an ED# or IS# global"; FAILED=1
   fi
   ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal)\("(ED|IS)#' "$WORK/out/RA#RODB.d" || { echo "check: RA#RODB.DLG writes an ED# or IS# global"; FAILED=1; }
-  /usr/bin/grep -qE '^@3000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @3000"; FAILED=1; }
+  /usr/bin/grep -qE '^@4000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @4000"; FAILED=1; }
 else
   echo "note: ED#E2B.DLG not in override: Elara banter checks skipped"
 fi
+
+# No @number is defined in two tra files (WeiDU keeps only one of them).
+dups=$(cat "$REPO_DIR"/RA_Roderick/tra/english/*.tra | /usr/bin/grep -oE '^@[0-9]+' | sort | uniq -d | tr '\n' ' ')
+[ -z "$dups" ] || { echo "check: tra strings defined twice: $dups"; FAILED=1; }
 
 exit $FAILED
