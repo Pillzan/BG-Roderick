@@ -1,6 +1,6 @@
 // Roderick Ashford in Shadows of Amn - banter file (INTERDIA.2DA). Created
-// here so the table row is valid; the banters with Elara and Isolde append to
-// it in later tasks. The single state can never be entered.
+// here so the table row is valid; the banters with Elara (elara.d) and Isolde
+// are appended to it with CHAIN. The first state can never be entered.
 
 BEGIN ~RA#RODB~
 

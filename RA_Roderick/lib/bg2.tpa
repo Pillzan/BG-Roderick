@@ -9,7 +9,8 @@
 //                creates RA#DEBT.DLG); text in tra/english/bg2_recruit.tra
 //   RA#RODP.DLG  post dialogue (wait here, go back to the Sea's Bounty, rejoin)
 //   RA#RODJ.DLG  joined dialogue (no talks in version 1; created for the table)
-//   RA#RODB.DLG  banter file (created for the table; banters come later)
+//   RA#RODB.DLG  banter file (created for the table; the banters with Elara
+//                are added to it and to ED#E2B by bg2/dlg/elara.d)
 //   RA#ROD.BCS   his override script (the end of the scene)
 //   RA#DEBT.BCS  the collectors' script (bg2/baf/debt.baf)
 //   RA#RODD.BCS  dream script (empty in version 1)
@@ -352,6 +353,22 @@ COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#ROD.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODP.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODJ.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODB.d~
+
+// Banters with Elara (bg2/dlg/elara.d, text tra/english/bg2_elara.tra).
+// RA#BElara counts the banters played (0-12); RA#BElaraTimer is the real-time
+// delay between them (lib/config.tpa ra_banter_delay), restarted by every
+// opening line. An unset timer counts as expired, so the first one needs no
+// start in the override script. ra_belara_when is the trigger every opening
+// line carries (both in the party, valid for party dialogue, awake, no combat,
+// no enemy in sight, timer expired); ra_belara_next is its action.
+// Roderick reads Elara's globals and never writes them.
+OUTER_SPRINT ra_belara_when ~InParty("%ra_elara_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_elara_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_elara_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BElaraTimer","GLOBAL")~
+OUTER_SPRINT ra_belara_next ~IncrementGlobal("RA#BElara","GLOBAL",1) RealSetGlobalTimer("RA#BElaraTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/elara.d~
+END ELSE BEGIN
+  PRINT @8
+END
 
 COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~
   COMPILE_BAF_TO_BCS

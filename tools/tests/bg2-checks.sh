@@ -232,4 +232,28 @@ python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT2.CRE" script_name=RA#DEBT
 [ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT1.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT1.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
 [ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT2.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT2.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
 
+# ----------------------------------------------------------------------------
+# Task 6: the twelve banters with Elara (bg2/dlg/elara.d), only when Elara's
+# banter file exists. They never write an ED# global; Roderick reads them only.
+# ----------------------------------------------------------------------------
+if [ -f "$OV/ED#E2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ELARA_DV='ED#ELARA'; CH3=15; else ELARA_DV='ED#E2'; CH3=3; fi
+  decomp ED#E2B.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/banter_states.py" "$ELARA_DV" "$CH3" 1200 \
+      "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    # Banter 12 branches on her romance: variant for 1 and for every other value.
+    pos=$(/usr/bin/grep -cF 'Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    neg=$(/usr/bin/grep -cF '!Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no ED#E2RomActive 1 / not 1 branch"; FAILED=1; }
+  }
+  # Read-only: nothing of Roderick's sets or raises a global of Elara's or Isolde's.
+  if /usr/bin/grep -rEq '(SetGlobal|IncrementGlobal|RealSetGlobalTimer)\("(ED|IS)#' "$REPO_DIR/RA_Roderick" --include='*.d' --include='*.baf' --include='*.tpa'; then
+    echo "check: Roderick's sources write an ED# or IS# global"; FAILED=1
+  fi
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal)\("(ED|IS)#' "$WORK/out/RA#RODB.d" || { echo "check: RA#RODB.DLG writes an ED# or IS# global"; FAILED=1; }
+  /usr/bin/grep -qE '^@3000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @3000"; FAILED=1; }
+else
+  echo "note: ED#E2B.DLG not in override: Elara banter checks skipped"
+fi
+
 exit $FAILED

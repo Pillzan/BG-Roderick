@@ -1,0 +1,124 @@
+// Roderick's banters with Elara Dawnshield in Shadows of Amn (bg2/dlg/elara.d).
+// Range @3000-@3299 is reserved for this file: banter N uses @3000 + 20*(N-1).
+// Text only. Roderick opens 1, 3, 7, 9, 11 and 12; Elara opens 2, 4, 5, 6, 8
+// and 10. Banters 4, 7, 9 and 11 are the quiet ones.
+
+// --- 1. A humble admirer (Roderick opens) ---
+@3000 = ~My lady Dawnshield. The inn is a short walk from here, the stew is only mildly suspicious, and I find myself in want of company. Might I persuade you to share supper with a humble admirer?~
+@3001 = ~A humble admirer? Have we acquired another companion? I did not see him join.~
+@3002 = ~A cruel blow, delivered with perfect knightly precision.~
+@3003 = ~Then consider yourself fortunate that I used words. (She smiles, but her voice is firm.) Thank you, Roderick, but no. I eat with the others, as I always do. You may sit with us, if you behave.~
+@3004 = ~Behave. Such a hard word. Very well: the supper is withdrawn, and I shall be a humble admirer from three seats away.~
+@3005 = ~Bring your own spoon, and you may sit wherever you like.~
+
+// --- 2. The Sergeant (Elara opens) ---
+@3020 = ~Roderick. Why is the whole camp calling me "the Sergeant" this evening?~
+@3021 = ~I cannot imagine. Perhaps because the camp has never been so tidy. Boots in a row. The fire doused on the stroke of the hour. Even the dice were put away in order of size.~
+@3022 = ~They were your dice. You left them lying about.~
+@3023 = ~Under a blanket, with tender care. A lock has more sense of fun than you do, Elara, and I say that with the greatest respect for locks.~
+@3024 = ~(She folds her arms, and the corner of her mouth twitches.) A lock keeps what is put in it and never answers back. Perhaps that is why you find me so hard to manage.~
+@3025 = ~...Ah. That one went in under the ribs.~
+@3026 = ~I have been practising. Squire Melvin was a poor opponent. He only ever blushed.~
+@3027 = ~Then I shall endeavour not to blush. Sergeant.~
+
+// --- 3. The declaration (Roderick opens; the flirt ends here) ---
+@3040 = ~(He sweeps an imaginary hat from his head and drops to one knee in the grass.) Fair lady of the shield! I, Roderick Ashford, brave in the dark, peerless among padlocks, do declare before the gods and this unimpressed company that my heart is yours, for the keeping, the guarding and, should it come to it, the polishing!~
+@3041 = ~(She is trying very hard not to laugh.) Get up, Roderick. You are kneeling in something.~
+@3042 = ~I am aware. It adds to the gravity of the occasion.~
+@3043 = ~(Gently, and no longer laughing.) I mean this kindly, and I mean it plainly, so that there is no mistaking it. No. Not now, and not later. You are good company and a good friend, and I do not feel that way about you. I would sooner tell you so than let you wonder.~
+@3044 = ~(He stays on one knee a moment longer, then rises and brushes off his hose.) Plainly said, and kindly. I have been refused by duchesses with less courtesy and by innkeepers with more volume. Thank you, Elara. The matter is closed. You have my word, and I am told it is worth something.~
+@3045 = ~It is worth a great deal. I think you know that. (She holds out her hand.) Friends?~
+@3046 = ~Friends. (He takes it and shakes it with great solemnity.) And if I am ever tempted to kneel again, I shall look at the grass first.~
+
+// --- 4. The widow's coins (Elara opens; serious) ---
+@3060 = ~Roderick, may I ask you something? Not a jest. I want your answer. At the market, the merchant who shorted the widow. His purse came off his belt, and a moment later her coins were back in her hand, and she never knew whose they were. I saw it.~
+@3061 = ~Then you saw a thief at work, and I shall not insult you by denying it. Put it in the ledger. I know you keep one.~
+@3062 = ~I keep no ledger of you. I am trying to decide what to write in it. In Elturel there was a magistrate and a watch, and a wrong had a place to go. Was it truly so hopeless here that it had to go to you?~
+@3063 = ~Here the magistrate drinks with the merchant, and the watch is paid by the same guild. I tried the front door first, Elara. I stood in the queue half a day. Then I went round the back, because someone had to.~
+@3064 = ~(Slowly.) A law that cannot protect a widow is still a law. I believe that. But I am less certain than I was that it is the whole of what is right.~
+@3065 = ~It is not the whole. It is a good tool, mostly. I only want it pointed at the right people. I try to answer for what I take, and if I could not look her in the eye afterwards, I would put it back. There was a time I did not ask. I ask now.~
+@3066 = ~Then I think you are more honourable than many who wear a seal and a crest. I would not say so before the Prelate. But I say it here.~
+
+// --- 5. The marked deck (Elara opens) ---
+@3080 = ~Roderick, you have wagered your boots. Again. I should like it noted that I counted: that is eleven hands without a win.~
+@3081 = ~Twelve, but who is counting? Ah. You are. A pity, I was having such a fine run of ill fortune. Tymora loves a man who loses with style.~
+@3082 = ~Tymora loves a man who stops. Never wager what you cannot bear to lose. That is all I ask you to learn.~
+@3083 = ~A noble rule, from a woman who has never lost at cards because she has never held any. Sit. I shall teach you the game, and then I shall teach you how it is cheated. A woman who cannot spot a marked deck will lose her boots with a clear conscience.~
+@3084 = ~I will not learn to cheat. (She sits.) I will learn to see it. That is different. Show me.~
+@3085 = ~(He deals, very fast.) Now. Where is the ace?~
+@3086 = ~In your sleeve. (He looks pained.) No, wait. It was in your sleeve. Now it is... I do not know where it is.~
+@3087 = ~Gone, like all my money. You see? You are a natural at being cheated. I cannot teach that out of you.~
+@3088 = ~And you cannot be taught to keep your boots. We are a sorry pair of pupils.~
+
+// --- 6. The humble admirer, returned (Elara opens) ---
+@3100 = ~(She sweeps off an imaginary hat and bows, with great seriousness.) Master Ashford. Might I persuade you to share supper with a humble admirer?~
+@3101 = ~Dawnshield! That is my line. You have stolen my line, and with such accuracy.~
+@3102 = ~Squire Melvin taught me that a good knight returns what she borrows. I did add the bow.~
+@3103 = ~The bow was excellent. A little stiff in the left knee, but I can show you how it is done...~
+@3104 = ~The answer is yes, with the others, and you are carrying the water.~
+@3105 = ~A lady of infinite kindness, who gives with one hand and hands me a bucket with the other. I accept.~
+
+// --- 7. An unlawful command (Roderick opens; serious) ---
+@3120 = ~Elara, may I ask you something? Without a jest, if you can bear it. If your order commanded you to do something you knew was wrong. A real wrong, not a matter of taste. What would you do?~
+@3121 = ~That is not a small question. (She is quiet for a moment.) The fourth Tenet says to obey. But the first says to protect the innocent, and the first stands above the fourth. If I were told to harm those I swore to guard, I would refuse.~
+@3122 = ~And pay for it?~
+@3123 = ~At whatever price they set. A vow that costs nothing is not a vow.~
+@3124 = ~I have had to answer that for real, as it happens. The order set a price, and I paid it. I would pay it again.~
+@3125 = ~I once took orders I did not examine. I told myself they were not mine to question. It is a very comfortable thing to believe. (He stops.) Forgive me. I had not meant to say that aloud.~
+@3126 = ~You need not say more. But I am glad you said that much.~
+
+// --- 8. Torm, grant me patience (Elara opens) ---
+@3140 = ~(She looks up at the sky and speaks quietly, but not quite quietly enough.) Torm, grant me patience. I do not ask for the song to stop. I ask only that I stop hearing it.~
+@3141 = ~(Mid-chorus.) I heard that. It is a traditional ballad: "The Miller's Daughter and the Seven Wooden Spoons." The spoons are the best part.~
+@3142 = ~We have walked six miles, and the miller's daughter has not yet found the second spoon.~
+@3143 = ~Tension. The art of a ballad is tension.~
+@3144 = ~The art of a ballad is a tune. (Kindly.) You carry it like a sack of turnips: with great cheer and no regard for where it lands.~
+@3145 = ~A critic at last. I have waited years for one. My mother called it spirited. My father called it a reason to keep the shop door shut.~
+@3146 = ~(She laughs in spite of herself.) Sing the one about the spoons, then. But only as far as the next bend in the road.~
+@3147 = ~(Delighted, and louder.) "Seven wooden spoons had she, and one was for the miller..."~
+@3148 = ~(Quietly, looking up again.) Torm. Patience. I shall need a great deal of it.~
+
+// --- 9. Forges and locks (Roderick opens; quiet) ---
+@3160 = ~I was thinking of my father's shop today. It smelled of oil and cold iron. The sign said "Ashford, Locks and Keys," and under it, in smaller letters, "Honest." He had that painted after the third time someone assumed otherwise. He made me wait a year before he let me touch a pick. I was furious.~
+@3161 = ~My father's forge is the same. I was not let near the hammer until I was ten. I used to sit by the bellows and watch the iron change colour. Orange, then yellow, then white. He said you could tell when it was ready by the colour, but I think he could tell by the sound.~
+@3162 = ~Patient men, both of them. I wonder whether either would approve of what we have become.~
+@3163 = ~Mine would worry. He would send a parcel of dried apples and a letter reminding me to eat. (Softly.) I think yours would be proud, Roderick, even if he would not say it aloud.~
+@3164 = ~He would say it was a waste of a good locksmith, and then he would tell every customer in the shop. (He is quiet a moment.) Thank you for listening to all of that.~
+@3165 = ~Thank you for telling it.~
+
+// --- 10. Sir Crumbs (Elara opens) ---
+@3180 = ~Roderick. There is a dog behind you.~
+@3181 = ~(Without turning.) There has been a dog behind me since the last milestone. He is brown, one ear does not agree with the other, and he has the dignity of a bishop. I have named him Sir Crumbs.~
+@3182 = ~We cannot keep him. We agreed, after the last stray: nothing that follows us gets fed. Where we are going, an animal underfoot is trodden on, or worse.~
+@3183 = ~I agreed under duress. You had a very stern face.~
+@3184 = ~I have a stern face. It is why I am usually right.~
+@3185 = ~(Looking back at the dog.) Sir Crumbs. I am afraid the lady of the shield has ruled against us. I shall find you a farm.~
+@3186 = ~(After a moment.) He is looking at me. Roderick, do not let him look at me.~
+@3187 = ~He does it to everyone. It is a gift. (A pause.) ...He has gone after a rabbit. I think he has made up his own mind.~
+@3188 = ~Then Torm has settled it for us, and I find I am sorry.~
+@3189 = ~As am I. Do not tell the others I said so.~
+
+// --- 11. Plainly said (Roderick opens; serious) ---
+@3200 = ~Elara, I am going to say something once, without the bow or the flourish, so I would take it as a kindness if you did not laugh. I have known knights who talked of honour, and poor men who lived it. You are the only one I know who does both. I respect you. I wanted you to hear it plainly.~
+@3201 = ~(After a pause, a little unsteadily.) I... thank you, Roderick. Nobody puts it plainly, in the order. I do not quite know what to say.~
+@3202 = ~Then I shall say the same, and plainly. You tell the world it is hard, and then you hand a stranger your last coin, every time, as though it were nothing. You call it luck. It is not luck. It is kindness, and it takes more courage than anything I do with a sword.~
+@3203 = ~(Quietly.) I am not sure anyone has said that to me before. I am not sure I could manage a joke now if I tried.~
+@3204 = ~Then do not try. (She smiles.) You may make one tomorrow.~
+@3205 = ~Tomorrow, then.~
+
+// --- 12. The one about <CHARNAME> (Roderick opens) ---
+// The opening line is common. Variant 1: her romance with <CHARNAME> is active
+// (ED#E2RomActive 1). Variant 2: any other value; nothing is assumed.
+@3220 = ~Elara, may I say something, and will you not take it for a flourish? I have been watching the company <CHARNAME> keeps, and I find I have opinions.~
+@3221 = ~(She raises an eyebrow, already wary.) What opinions?~
+@3222 = ~That I have not ridden at your side this long without noticing where your eyes go when <CHARNAME> walks into the firelight.~
+@3223 = ~(She flushes.) Is it so plain?~
+@3224 = ~To a thief, yes. Noticing what people think they are hiding is my trade. To anyone else, no. I shall say nothing to anyone, and I shall give no advice unless it is asked for, and it will be dreadful if it is. I did not say this to tease. I said it because I am glad. You deserve to be looked at the way you look at them.~
+@3225 = ~You are a kind man, Roderick Ashford, and I shall tell you so as often as you let me.~
+@3226 = ~Then I shall try not to let you. A man has his dignity. Whatever comes of it, you have a friend at your back with a sharp blade and no good judgement. Use us both freely.~
+@3231 = ~That of everyone who has fallen into <CHARNAME>'s company, you and I were the least likely pair. A thief and a squire. I would not have wagered a copper on it. And yet here we are.~
+@3232 = ~I would have wagered a great deal against it, and lost. (She smiles.) You were not the thief I imagined.~
+@3233 = ~And you are no squire of the tales. The tales never mention that you laugh at your own cooking.~
+@3234 = ~(Laughing.) The tales never tasted it.~
+@3235 = ~I count you among the friends worth having, Elara. I do not say it of many, and I have been wrong about several.~
+@3236 = ~Then I shall count you in the same company, and take care not to be wrong.~
