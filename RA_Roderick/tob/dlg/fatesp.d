@@ -12,9 +12,12 @@ Global("RA#Summoned","GLOBAL",0)~ THEN REPLY @3050 DO ~SetGlobal("RA#Summoned","
 
   // A Roderick dismissed in ToB and left waiting somewhere (RA#Summoned is
   // already 2, so the reply above is hidden) is moved to the pocket plane, the
-  // vanilla summoning point, where he can be taken back.
+  // vanilla summoning point, where he can be taken back. Not once RA#RODT
+  // exists (RA#SpawnPlane 1): a copy dismissed in SoA could still exist, and
+  // the engine might move the wrong one.
   IF ~Global("RA#Summoned","GLOBAL",2)
 Global("RA#KickedOut","GLOBAL",1)
+Global("RA#SpawnPlane","GLOBAL",0)
 !Dead("RA#ROD")
 !InMyArea("RA#ROD")
 !InParty("RA#ROD")~ THEN REPLY @3051 DO ~MoveGlobal("AR4500","RA#ROD",[1999.1218])~ GOTO 8

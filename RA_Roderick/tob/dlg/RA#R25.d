@@ -53,13 +53,15 @@ SetGlobal("RA#KickedOut","GLOBAL",1)~ EXIT
 END
 
 // --- Dismissal ---------------------------------------------------------------
-// The pocket plane is not offered where he already is in it, in Hell (AR4000)
+// "Wait here" is withheld on BG2:EE once RA#RODT exists (RA#SpawnPlane 1; see
+// tob/dlg/fatesp.d), so only the pocket plane remains (lib/tob.tpa sets
+// ra_wait_trigger). The pocket plane is not offered where he already is in it, in Hell (AR4000)
 // or at the Throne (AR6200).
 IF ~!Global("RA#Summoned","GLOBAL",1)
 Global("RA#KickedOut","GLOBAL",0)~ THEN BEGIN dismissed
   SAY @3020
   IF ~~ THEN REPLY @3021 GOTO stay_in_party
-  IF ~~ THEN REPLY @3022 GOTO wait_here
+  IF ~%ra_wait_trigger%~ THEN REPLY @3022 GOTO wait_here
   IF ~!AreaCheck("AR4500")
 !AreaCheck("AR4000")
 !AreaCheck("AR6200")~ THEN REPLY @3023 GOTO to_pocket_plane

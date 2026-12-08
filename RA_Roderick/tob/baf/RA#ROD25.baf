@@ -1,6 +1,7 @@
-// Roderick's override script in Throne of Bhaal (RA#ROD25). Set by the engine
-// from PDIALOG.2DA (25OVERRIDE) when the game moves to ToB, and written into
-// the summoned creature RA#RODT. Version 1 has no talks.
+// Roderick's override script in Throne of Bhaal (RA#ROD25). On BG2:EE it is set
+// by the engine from PDIALOG.2DA (25OVERRIDE) when the game moves to ToB; on
+// EET it is set by rod_switch (tob/baf/rod_switch.baf), not by PDIALOG. It is
+// also written into the summoned creature RA#RODT. Version 1 has no talks.
 //
 // Globals (all GLOBAL):
 //   RA#Summoned    0 never, 1 asked of the Fate Spirit, 2 met in ToB or already

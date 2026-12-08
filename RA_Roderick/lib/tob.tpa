@@ -19,6 +19,11 @@
 // -----------------------------------------------------------------------------
 // Dialogue and scripts
 // -----------------------------------------------------------------------------
+ACTION_IF is_eet BEGIN
+  OUTER_TEXT_SPRINT ra_wait_trigger ~~
+END ELSE BEGIN
+  OUTER_TEXT_SPRINT ra_wait_trigger ~!Global("RA#SpawnPlane","GLOBAL",1)~
+END
 COMPILE EVALUATE_BUFFER ~RA_Roderick/tob/dlg/RA#R25.d~    // RA#R25P, RA#R25J, RA#R25B
 COPY ~RA_Roderick/tob/baf/RA#ROD25.baf~ ~override/RA#ROD25.BCS~
   COMPILE_BAF_TO_BCS

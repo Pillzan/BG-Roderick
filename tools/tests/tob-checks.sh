@@ -106,6 +106,7 @@ for m in re.finditer(r'IF ~([^~]*)~ THEN REPLY[^~]*?(?:~[^~]*~|#\d+|@\d+)?\s*(?:
     trig, act = m.group(1), m.group(2)
     if 'MoveGlobal("AR4500","RA#ROD",[1999.1218])' in act and 'Global("RA#Summoned","GLOBAL",2)' in trig \
        and 'Global("RA#KickedOut","GLOBAL",1)' in trig and '!Dead("RA#ROD")' in trig \
+       and 'Global("RA#SpawnPlane","GLOBAL",0)' in trig \
        and '!InMyArea("RA#ROD")' in trig and '!InParty("RA#ROD")' in trig:
         ok = True
 sys.exit(0 if ok else 1)
@@ -139,6 +140,7 @@ has "$D/RA#R25P.d" 'Global("RA#Met","GLOBAL",0)' "RA#R25P.d: greeting has no str
 has "$D/RA#R25P.d" 'SetGlobal("RA#Summoned","GLOBAL",2)' "RA#R25P.d: meeting him does not set RA#Summoned 2"
 has "$D/RA#R25P.d" 'SetGlobal("RA#Met","GLOBAL",1)' "RA#R25P.d: meeting him does not set RA#Met"
 has "$D/RA#R25P.d" 'JoinParty()' "RA#R25P.d: no JoinParty()"
+has "$D/RA#R25P.d" '!Global("RA#SpawnPlane","GLOBAL",1)' "RA#R25P.d: Wait here is not withheld once RA#RODT exists"
 has "$D/RA#R25P.d" 'SetGlobal("RA#KickedOut","GLOBAL",1)' "RA#R25P.d: waiting does not set RA#KickedOut"
 has "$D/RA#R25P.d" 'SetGlobal("RA#KickedOut","GLOBAL",0)' "RA#R25P.d: joining does not clear RA#KickedOut"
 has "$D/RA#R25P.d" 'MoveBetweenAreas("AR4500",[1999.1218],S)' "RA#R25P.d: no way to the pocket plane"
