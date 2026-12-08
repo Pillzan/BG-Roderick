@@ -194,6 +194,10 @@ done
 has "$D/RA#DEBT.d" 'CheckStatGT(Player1,' "RA#DEBT.d: mediation has no Charisma check"
 /usr/bin/grep -qE 'CheckStatGT\(Player1,[0-9]+,CHR\)' "$D/RA#DEBT.d" || { echo "check: mediation check is not Charisma"; FAILED=1; }
 has "$D/RA#DEBT.d" 'PartyGoldGT(' "RA#DEBT.d: the bribe reply has no PartyGoldGT"
+# Hobb at RA#Scene 1 (talk broken off): a starting state with the Scene 1 trigger offers the choice.
+tr '\n' ' ' < "$D/RA#DEBT.d" | /usr/bin/grep -qE 'IF ~[[:space:]]*Global\("RA#Scene","GLOBAL",1\)[[:space:]]*~ THEN BEGIN' \
+  || { echo "check: RA#DEBT.d has no starting state for RA#Scene 1 (debt_hub)"; FAILED=1; }
+has "$D/RA#DEBT.d" 'DestroyGold(' "RA#DEBT.d: the payment does not DestroyGold"
 has "$D/RA#DEBT.d" 'TakePartyGold(300)' "RA#DEBT.d: the bribe reply does not take the bribe (config: ra_bribe 300)"
 has "$D/RA#DEBT.d" 'SetGlobal("RA#Exposed","GLOBAL",1)' "RA#DEBT.d: exposing the cheat does not set RA#Exposed"
 has "$D/RA#ROD.d" 'SetGlobal("RA#Met","GLOBAL",1)' "RA#ROD.d: first talk does not set RA#Met"

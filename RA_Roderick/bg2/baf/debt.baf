@@ -8,11 +8,25 @@
 IF
   Name("RA#DEBT1",Myself)
   Global("RA#Scene","GLOBAL",0)
+  !Dead("RA#ROD")
   See([PC])
   Range([PC],10)
 THEN
   RESPONSE #100
     StartDialogueNoSet([PC])
+END
+
+// Roderick died before the scene was settled (killed by others, or the party
+// came to him dead): there is nothing left to collect, so they leave by the
+// Scene 2 path below.
+IF
+  Dead("RA#ROD")
+  OR(2)
+    Global("RA#Scene","GLOBAL",0)
+    Global("RA#Scene","GLOBAL",1)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Scene","GLOBAL",2)
 END
 
 // Settled without a fight (mediated, investigated, paid, or sided with them):
@@ -23,6 +37,19 @@ IF
 THEN
   RESPONSE #100
     SetGlobal("RA#Leaving","LOCALS",1)
+    EscapeArea()
+END
+
+// Action queues are not saved: a collector already leaving whose queue is
+// empty (a game saved and loaded on the way out) is sent off again.
+IF
+  Global("RA#Leaving","LOCALS",1)
+  ActionListEmpty()
+  OR(2)
+    Global("RA#Scene","GLOBAL",2)
+    Global("RA#Scene","GLOBAL",4)
+THEN
+  RESPONSE #100
     EscapeArea()
 END
 
@@ -80,4 +107,14 @@ IF
 THEN
   RESPONSE #100
     AttackReevaluate(NearestEnemyOf(Myself),30)
+END
+
+// The same for a collector who gave up a fight that lasted too long.
+IF
+  Global("RA#Scene","GLOBAL",3)
+  Global("RA#Leaving","LOCALS",1)
+  ActionListEmpty()
+THEN
+  RESPONSE #100
+    EscapeArea()
 END

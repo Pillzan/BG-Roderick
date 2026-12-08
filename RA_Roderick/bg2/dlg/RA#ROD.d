@@ -142,8 +142,10 @@ IF ~Global("RA#Scene","GLOBAL",4)~ THEN BEGIN debt_walking
 END
 
 // The choice. Mediation closes after a failed check, the investigation after
-// it has run (it ends the scene).
-IF ~~ THEN BEGIN debt_hub
+// it has run (it ends the scene). The trigger makes it a starting state too:
+// if the first conversation was broken off after RA#Scene became 1, clicking
+// Hobb again resumes at the choice.
+IF ~Global("RA#Scene","GLOBAL",1)~ THEN BEGIN debt_hub
   SAY @2020
   IF ~Global("RA#MedFailed","GLOBAL",0)~ THEN REPLY @2030 GOTO debt_mediate
   IF ~Global("RA#Exposed","GLOBAL",0)~ THEN REPLY @2031 GOTO debt_investigate
@@ -203,6 +205,7 @@ CHAIN RA#DEBT debt_pay
   @2060
   == RA#ROD @2061
   == RA#DEBT @2062 DO ~TakePartyGold(%ra_bribe%)
+DestroyGold(%ra_bribe%)
 SetGlobal("RA#Recruit","GLOBAL",3)
 SetGlobal("RA#Scene","GLOBAL",2)~
 EXTERN RA#ROD first_3
