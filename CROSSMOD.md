@@ -20,7 +20,7 @@ Roderick has one script name on every platform, since he has no BG1 counterpart.
 |---|---|
 | Script name (BG2:EE and EET, every campaign) | `RA#ROD` |
 | SoA creature | `RA#ROD.CRE` |
-| ToB creature (made by the Fate Spirit, if he was never created) | `RA#RODT.CRE`, same script name `RA#ROD` |
+| ToB creature (made by the Fate Spirit: on BG2:EE every time he is summoned, since the SoA Roderick is not carried over; on EET only if no Roderick who joined before exists to move) | `RA#RODT.CRE`, same script name `RA#ROD` |
 | Pre-join dialogue (first meeting) | `RA#ROD` |
 | Post (dismissed) / joined / banter, SoA | `RA#RODP`, `RA#RODJ`, `RA#RODB` |
 | Post (dismissed) / joined / banter, ToB | `RA#R25P`, `RA#R25J`, `RA#R25B` |
@@ -29,7 +29,7 @@ Roderick has one script name on every platform, since he has no BG1 counterpart.
 | Debt collectors | `RA#DEBT1.CRE` (Hobb Tarrow), `RA#DEBT2.CRE` (Dunstan Pike), dialogue `RA#DEBT.DLG`, script `RA#DEBT.BCS` |
 | Portraits | `RA#RODL`, `RA#RODM`, `RA#RODS` (BMP) |
 
-The `RA#` prefix is on every new resource and global. `RA#RODJ` and `RA#R25J` hold only what dismissal needs in version 1; `RA#R25B` is empty. The banters with Elara and Isolde live in `RA#RODB` and are appended to `ED#E2B` and `IS#I2B`.
+The `RA#` prefix is on every new resource and global. `RA#RODJ`, `RA#R25J` and `RA#R25B` each hold one state that cannot be entered in version 1; dismissal and rejoining are in `RA#RODP` and `RA#R25P`. The banters with Elara and Isolde live in `RA#RODB` and are appended to `ED#E2B` and `IS#I2B`.
 
 On BG2:EE the dialogue tables carry his row (`PDIALOG.2DA`, `INTERDIA.2DA`, and their ToB columns). On EET the rows are in `PDIALOG.2DA`, `25DIALOG.2DA`, `INTERDIA.2DA` and `25BANTER.2DA`, with one row key `RA#ROD`.
 

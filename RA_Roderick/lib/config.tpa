@@ -79,8 +79,8 @@ OUTER_SET    ra_bribe        = 300
 // Minimum Charisma for the persuade option in the recruitment dialogue.
 OUTER_SET    ra_persuade_min = 14
 
-// Game-time seconds between his banters with other companions
-// (1200 = 20 minutes of play).
+// Real-time seconds between his banters with other companions
+// (1200 = 20 minutes of real time).
 OUTER_SET    ra_banter_delay = 1200
 
 // Voice: a vanilla player voice column from CHARSND.2DA. BG2:EE has the male

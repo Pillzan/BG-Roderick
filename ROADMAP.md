@@ -18,7 +18,7 @@ Not in version 1: friendship talks, the quest, banters with other companions, in
 
 ## Next
 
-- [ ] **The quest "The Price of Freedom"** in Shadows of Amn, with a `WALKTHROUGH.md` that comes with it. Five acts in Athkatla (a familiar name, debts of the past, the boy who remembered, a thief's redemption, the weight of a promise), with four outcomes (redemption, justice, vengeance, unforgiven) that later dialogue remembers. The exact local cast and interiors are still open; existing areas will be used.
+- [ ] **The quest "The Price of Freedom"** in Shadows of Amn, with a `WALKTHROUGH.md` that comes with it. Five acts in Athkatla (a familiar name, debts of the past, the boy who remembered, a thief's redemption, the weight of a promise), with four possible outcomes (redemption, justice, vengeance, unforgiven; they do not exclude each other) that later dialogue remembers. The exact local cast and interiors are still open; existing areas will be used.
 - [ ] **Friendship talks with the player** in Shadows of Amn: a believable close friendship, regardless of the player's gender, class or romance choices. Roderick has no romance with the player.
 
 ## Later

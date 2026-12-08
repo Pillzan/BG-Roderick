@@ -32,14 +32,14 @@ You decide how it ends:
 
 - **Talk them down.** A persuasive protagonist (Charisma 14 or more) can calm the collectors. If the talking fails, the other ways stay open.
 - **Look at the ledger.** Ask what the debt really is, and see what the books say.
-- **Pay.** Settle the debt yourself, for 300 gold.
+- **Pay.** If you have the gold, settle the debt yourself, for 300 gold.
 - **Fight.** Take Roderick's side against the two collectors. He fights beside you.
 - **Side with the collectors.** Roderick takes it with more good humor than you might expect.
 - **Walk away.** It is not your quarrel. Come back later if you change your mind.
 
 Whichever way it goes, Roderick introduces himself afterwards and offers to travel with you, with a different first line for each outcome. If you decline, speak to him again and ask whenever you like.
 
-If you part ways later, you can tell him to wait where he is (not in Chapters 4 and 5, where you could not come back for him) or to go back to the Sea's Bounty, and recruit him again at any time.
+If you part ways later, you can tell him to wait where he is (not in Chapters 4 and 5, where you could not come back for him) or to go back to the Sea's Bounty, and recruit him again at any time. In Throne of Bhaal, dismissing him offers the pocket plane instead of the Sea's Bounty.
 
 **Installing it.** Install the Shadows of Amn component (see *Installation*). Start a new game, or load a save from Chapter 2 or later, from before you first visit the Docks. A game that is already past the start of Chapter 2 gets him on its first visit to the Docks.
 
@@ -47,8 +47,8 @@ If you part ways later, you can tell him to wait where he is (not in Chapters 4 
 
 The second component follows him into the last act of the story. It needs the Shadows of Amn component.
 
-- **Baldur's Gate II: Enhanced Edition.** If Roderick has not joined you, or you left him behind, ask the Fate Spirit in the pocket plane to bring him. If you dismissed him in Throne of Bhaal and left him waiting, the Fate Spirit can bring him from there. He greets old friends as friends and strangers as strangers. He is a Thief at level 21 with The Honest Lie.
-- **EET.** One installation carries him through the whole campaign. If he is in your party at the end of Shadows of Amn, he comes along. If he is not, the Fate Spirit brings the Roderick who exists, wherever he waits, to his own place in the pocket plane. It is the same Roderick, not a second one.
+- **Baldur's Gate II: Enhanced Edition.** If Roderick has not joined you, or you left him behind, ask the Fate Spirit in the pocket plane to bring him. If you dismissed him in Throne of Bhaal and left him waiting, the Fate Spirit can bring him from there. He greets old friends as friends and strangers as strangers. The Roderick the Fate Spirit brings is a level 21 Thief with The Honest Lie; one carried over from Shadows of Amn keeps his own level.
+- **EET.** One installation carries him through the whole campaign. If he is in your party at the end of Shadows of Amn, he comes along. If he is not, the Fate Spirit brings the Roderick who exists, wherever he waits, to his own place in the pocket plane. If he has joined you before, it is that same Roderick; if not, the Fate Spirit brings a new one.
 - **What he does there.** In version 1 he dismisses and rejoins, and he can be summoned. He has no new talks or banters in Throne of Bhaal yet. See [ROADMAP.md](ROADMAP.md).
 
 ## Roderick, Elara and Isolde
@@ -59,9 +59,9 @@ Roderick is a friend to both women, and a flirt to both, hopelessly. Neither of 
 - **Isolde Ashveil.** Twelve banters in Shadows of Amn: his cooking, a graveyard proposal that ends the flirting for good, cards that she wins, Tymora and Jergal, what he carries and why he jokes when something comes near.
 - **All three.** Four banters among the three of them, when Roderick, Elara and Isolde travel together.
 
-A banter plays when the two are in the party together, with no fight under way and no enemy in sight, and they come in a fixed order, a few minutes apart.
+A banter plays when the two are in the party together, with no fight under way and no enemy in sight, and they come in a fixed order, about twenty minutes of real time apart.
 
-Install Elara and Isolde **first**, then Roderick. If Roderick is installed first, the banters with the mod you add later are left out. To add them, install the other mod and then reinstall Roderick. This holds for each component, and on EET too. The installer tells you when it skips them. The banters play without the other two mods, but they need both of the women for the three-way ones.
+Install Elara and Isolde **first**, then Roderick. If Roderick is installed first, the banters with the mod you add later are left out. To add them, install the other mod and then reinstall Roderick. This holds for each component, and on EET too. The installer tells you when it skips them. Roderick works without the other two mods. The banters with each woman need her mod, installed before Roderick, and the three-way ones need both.
 
 Roderick only reads what Elara's and Isolde's mods store. He changes nothing in them, and installing him changes nothing about how either woman behaves when he is not in the party.
 
