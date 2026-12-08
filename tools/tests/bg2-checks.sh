@@ -1011,16 +1011,61 @@ FR_GAP_D=ONE_HOUR
 if decomp RA#RODJ.DLG; then
   J="$WORK/out/RA#RODJ.d"
   CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
-  for n in 1 3; do
+  # One opening state each for talks 1, 2 and 4; talk 3 has one per woman and the fallback (below).
+  for n in 1 3 7; do
     a=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | wc -l | tr -d ' ')
     b=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | grep -cF "$CH7G")
     [ "$a" = 1 ] && [ "$b" = 1 ] || { echo "check: RA#RODJ.d: not exactly one opening state on RA#Friend $n with $CH7G ($b of $a)"; FAILED=1; }
   done
   out=$($FRQ replies "$J" "$FR_DELAY_D" "$Q_CH7") || { echo "check: RA#RODJ.d friendship states: $out"; FAILED=1; }
-  for n in 1 3; do
+  for n in 1 3 5 7; do
     echo "$out" | grep -qx "$n" || { echo "check: RA#RODJ.d: no friendship opening state for RA#Friend $n found by friend_checks.py"; FAILED=1; }
   done
+
+  # Talk 3 (RA#Friend 5): one variant per woman in the spec order (Elara, Isolde, Jaheira, Aerie,
+  # Viconia, Mazzy, Nalia, Neera, Hexxat), a "backed off" variant for five of them, and the
+  # none-in-party variant: 4 + 2 + 2 + 2 + 4 + 1 = 15 opening states with exclusive triggers.
+  T3=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",5)[^~]*~THEN')
+  t3c() { printf '%s\n' "$T3" | grep -ci -e "$1"; }
+  [ "$(printf '%s\n' "$T3" | grep -c .)" = 15 ] || { echo "check: RA#RODJ.d: talk 3 does not have 15 opening states ($(printf '%s\n' "$T3" | grep -c .))"; FAILED=1; }
+  [ "$(printf '%s\n' "$T3" | grep -cF "$CH7G")" = 15 ] || { echo "check: RA#RODJ.d: a talk 3 state lacks $CH7G"; FAILED=1; }
+  # Elara and Isolde play only after their refusal banter (RA#BElara / RA#BIsolde at least 3).
+  [ "$(t3c '[^!]GlobalGT("RA#BElara","GLOBAL",2)')" = 2 ] || { echo "check: RA#RODJ.d: Elara's talk 3 states are not exactly two, both on RA#BElara > 2"; FAILED=1; }
+  [ "$(t3c '[^!]GlobalGT("RA#BIsolde","GLOBAL",2)')" = 2 ] || { echo "check: RA#RODJ.d: Isolde's talk 3 states are not exactly two, both on RA#BIsolde > 2"; FAILED=1; }
+  # The "backed off" variants: only Elara, Isolde, Jaheira, Aerie and Viconia, each once, and their plain twin the negation.
+  [ "$(t3c 'Rom')" = 10 ] || { echo "check: RA#RODJ.d: talk 3 has $(t3c Rom) states that read a romance global (want 10: 5 women x variant and twin)"; FAILED=1; }
+  [ "$(t3c '[^!]Global("ED#E2RomActive","GLOBAL",1)')" = 1 ] && [ "$(t3c '!Global("ED#E2RomActive","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 3 Elara variants do not split on ED#E2RomActive 1"; FAILED=1; }
+  [ "$(t3c '[^!]Global("IS#I2RomActive","GLOBAL",1)')" = 1 ] && [ "$(t3c '!Global("IS#I2RomActive","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 3 Isolde variants do not split on IS#I2RomActive 1"; FAILED=1; }
+  for w in Jaheira Aerie Viconia; do
+    [ "$(t3c "[^!]GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",0)")" = 1 ] && [ "$(t3c "[^!]Global(\"${w}RomanceActive\",\"GLOBAL\",0)")" = 1 ] \
+      || { echo "check: RA#RODJ.d: talk 3 $w variants do not split on ${w}RomanceActive 1 or 2"; FAILED=1; }
+    [ "$(t3c "[^!]InParty(\"$w\")")" = 2 ] || { echo "check: RA#RODJ.d: talk 3 does not have two $w states"; FAILED=1; }
+  done
+  for w in Mazzy Nalia Neera Hexxat; do
+    [ "$(t3c "[^!]InParty(\"$w\")")" = 1 ] || { echo "check: RA#RODJ.d: talk 3 does not have exactly one $w state"; FAILED=1; }
+  done
+  # Mutually exclusive (random worlds), every state reachable, the fallback reaches the counter.
+  v=$($FRQ variants "$J" 5 "$Q_CH7") || { echo "check: RA#RODJ.d talk 3 variants: $v"; FAILED=1; }
+  fb='Global\("RA#Friend","GLOBAL",5\).*OR\(2\)!InParty\("Hexxat"\)!IsValidForPartyDialogue\("Hexxat"\)'
+  [ "$(python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" --count "$fb")" = 1 ] || { echo "check: RA#RODJ.d: talk 3 has no single fallback (none in party) state"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" "$fb" 'IncrementGlobal("RA#Friend","GLOBAL",1)' 'Global\("RA#Friend","GLOBAL",5\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.d: a talk 3 state does not reach the counter raise"; FAILED=1; }
+  # Talk 4 (RA#Friend 7): the mocking reply sets RA#FrMocked only while RA#FrSupport is 0 (two copies, exclusive triggers).
+  m=$($FRQ mock "$J" "$Q_CH7") || { echo "check: RA#RODJ.d talk 4 mocking reply: $m"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrMocked","GLOBAL",1)' 'SetGlobal("RA#FrSupport"' "$J" \
+    || { echo "check: RA#RODJ.d: talk 4 sets RA#FrSupport after RA#FrMocked"; FAILED=1; }
 fi
+# The source with Elara's and Isolde's banter files present or missing (lib/bg2.tpa variables ra_fr_*):
+# exclusive, the Elara and Isolde states are False() when the mod is missing, no other state names
+# their globals except negated.
+for world in present missing; do
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 5) \
+    || { echo "check: friendship.d talk 3 with the banter files $world: $v"; FAILED=1; }
+done
+/usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" && /usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" \
+  || { echo "check: lib/bg2.tpa does not test for ED#E2B.DLG and IS#I2B.DLG"; FAILED=1; }
 if decomp RA#ROD.BCS; then
   B="$WORK/out/RA#ROD.baf"
   # First timer: once, the first time he is in the party in chapter 2 or later.
@@ -1031,6 +1076,10 @@ if decomp RA#ROD.BCS; then
     || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 0 (chapter 2+, RA#FrTimerOn 1, timer expired)"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",2)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
     || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 2"; FAILED=1; }
+  for n in 4 6; do
+    $BLKQ any "$B" 'InParty(Myself)' "Global(\"RA#Friend\",\"GLOBAL\",$n)" 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+      || { echo "check: RA#ROD.BCS has no raise block for RA#Friend $n"; FAILED=1; }
+  done
   # Start block: every start condition, OR(12) over 1, 3, ..., 23.
   odds=""; for n in 1 3 5 7 9 11 13 15 17 19 21 23; do odds="$odds Global(\"RA#Friend\",\"GLOBAL\",$n)"; done
   [ "$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#Friend')" = 1 ] \

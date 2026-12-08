@@ -131,6 +131,28 @@ Banters with Elara, with Isolde and the three-way ones are `CHAIN`s opened from 
 
 They compile only if `ED#E2B.DLG` and `IS#I2B.DLG` exist at install time (`FILE_EXISTS_IN_GAME`); otherwise the installer prints a note (`@8`, `@9`, `@10`). The installer must run after the other mods' installers for this reason, and a reinstall adds them later.
 
+## Friendship talks 3 and 4
+
+Talk 3 (`RA#Friend` 5, `bg2/dlg/friendship.d`) has 15 opening states with mutually exclusive triggers: one per woman in the party (Elara, Isolde, Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat; the first one in that order wins), a second "backed off when he saw where her eyes went" state for five of them, and the none-in-party state. Each state carries the negation of every earlier woman's selection. The selections are the `ra_fr_<name>_sel` / `_not` / `_rom` / `_norom` variables in `lib/bg2.tpa`; `_not` is one `OR(n)` so that a later state can carry it. Elara's and Isolde's selection also needs `RA#BElara` / `RA#BIsolde` above 2 (each refused him in banter 3, which sets the counter to 3) and their banter file; without the file their variables are `False()` and the negations `True()`, so no `ED#` or `IS#` trigger is compiled outside the two women's own states. Replies and follow-ups are shared between the variants; only the opening line differs. `tools/tests/friend_checks.py variants` samples random worlds on the decompiled dialogue and `variants-src` does the same on the source with the banter files present and missing.
+
+Talk 4 (`RA#Friend` 7): the mocking reply exists twice with the same text. Under `Global("RA#FrSupport","GLOBAL",0)` it sets `RA#FrMocked` 1; under the negation it sets nothing. The check `friend_checks.py mock` pins this, and `dlg_exclude.py` shows no path of it sets `RA#FrSupport`.
+
+### Verified against the game files (the Steam BG2:EE install)
+
+Read from the CRE script-name field (0x280) of every creature in the key file, and from the decompiled `BALDUR`, `AERIE`, `JAHEIRA`, `VICONIA` scripts. All hold, so none was dropped:
+
+| In `friendship.d` | Script name in the CRE | CRE files |
+|---|---|---|
+| `Jaheira` | `jaheira` | JAHEIR7, 8, 11, 12 |
+| `Aerie` | `Aerie` | AERIE6, 7, 9, 10, 11 |
+| `Viconia` | `Viconia` | VICONI6, 8, 9, 11, 13 |
+| `Mazzy` | `Mazzy` | MAZZY8, 9, 11, 12 |
+| `Nalia` | `nalia` | NALIA8, 10, 11, 13, 15 |
+| `Neera` | `NEERA` | neera8, 10-13 |
+| `Hexxat` | `hexxat` / `HEXXAT` | ohhex8-13, 15 |
+
+Script names compare without regard to case. Romance globals `JaheiraRomanceActive`, `AerieRomanceActive`, `ViconiaRomanceActive` are set to 1, 2 and 3 by the vanilla scripts: 1 and 2 are active (as the spec says), 3 is a romance that ended, 0 is none. `AnomenRomanceActive` exists with the same values (talk 9). Elara's and Isolde's romance globals (`ED#E2RomActive`, `IS#I2RomActive`) are read with value 1 only. Neera and Hexxat are in the base BG2:EE game; on a game without them `InParty("Neera")` is simply false.
+
 ## Throne of Bhaal
 
 - **BG2:EE (component 1).** `fatesp.d` adds his name to the Fate Spirit's list, and, for a Roderick dismissed in ToB (`RA#Summoned 2`, `RA#KickedOut 1`), moves him to the pocket plane. `ar4500.baf` creates `RA#RODT` at the vanilla point `[1999.1218]` once `RA#Summoned` is 1. `RA#RODT` has the same script name, so every global and `Dead()` check carries on. `PDIALOG`/`INTERDIA` rows from component 0 are rewritten with the 25-columns.

@@ -369,6 +369,26 @@ THEN
     IncrementGlobal("RA#Friend","GLOBAL",1)
 END
 
+// Talk 3: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",4)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 4: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",6)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
 // A talk is ready (RA#Friend odd): start it once it is safe to talk. Both can
 // talk, nobody sleeps, no combat, no enemy in sight, and no quest talk has
 // started in the last RA#FrGap seconds (every quest start block sets it). The

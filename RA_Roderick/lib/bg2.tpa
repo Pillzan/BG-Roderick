@@ -443,4 +443,57 @@ INCLUDE ~RA_Roderick/lib/quest.tpa~
 // opening state carries: the next even value and a fresh timer.
 // -----------------------------------------------------------------------------
 OUTER_SPRINT ra_friend_next ~IncrementGlobal("RA#Friend","GLOBAL",1) RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)~
+// Talk 3 picks one variant by the first woman in the party (Elara, Isolde,
+// Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat). Per woman three
+// variables: _sel (she is in the party and valid for dialogue), _not (the
+// negation of _sel, written as one OR so a later state can carry it) and, for
+// the five whose romance with the protagonist can run (_rom: active, _norom:
+// not), the split between the "backed off" variant and the plain one. Names
+// and romance globals checked against the game files (DEVELOPMENT.md).
+// Elara and Isolde count only after their refusal banter (RA#BElara and
+// RA#BIsolde above 2); with their banter files missing they are False() and
+// their negation True(), so no ED# or IS# trigger is compiled. Roderick reads
+// ED#E2RomActive and IS#I2RomActive (1 = active) and never writes them.
+OUTER_SPRINT ra_fr_elara_sel   ~False()~
+OUTER_SPRINT ra_fr_elara_not   ~True()~
+OUTER_SPRINT ra_fr_elara_rom   ~False()~
+OUTER_SPRINT ra_fr_elara_norom ~False()~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~) BEGIN
+  OUTER_SPRINT ra_fr_elara_sel   ~InParty("%ra_elara_dv%") IsValidForPartyDialogue("%ra_elara_dv%") GlobalGT("RA#BElara","GLOBAL",2)~
+  OUTER_SPRINT ra_fr_elara_not   ~OR(3) !InParty("%ra_elara_dv%") !IsValidForPartyDialogue("%ra_elara_dv%") !GlobalGT("RA#BElara","GLOBAL",2)~
+  OUTER_SPRINT ra_fr_elara_rom   ~Global("ED#E2RomActive","GLOBAL",1)~
+  OUTER_SPRINT ra_fr_elara_norom ~!Global("ED#E2RomActive","GLOBAL",1)~
+END
+OUTER_SPRINT ra_fr_isolde_sel   ~False()~
+OUTER_SPRINT ra_fr_isolde_not   ~True()~
+OUTER_SPRINT ra_fr_isolde_rom   ~False()~
+OUTER_SPRINT ra_fr_isolde_norom ~False()~
+ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  OUTER_SPRINT ra_fr_isolde_sel   ~InParty("%ra_isolde_dv%") IsValidForPartyDialogue("%ra_isolde_dv%") GlobalGT("RA#BIsolde","GLOBAL",2)~
+  OUTER_SPRINT ra_fr_isolde_not   ~OR(3) !InParty("%ra_isolde_dv%") !IsValidForPartyDialogue("%ra_isolde_dv%") !GlobalGT("RA#BIsolde","GLOBAL",2)~
+  OUTER_SPRINT ra_fr_isolde_rom   ~Global("IS#I2RomActive","GLOBAL",1)~
+  OUTER_SPRINT ra_fr_isolde_norom ~!Global("IS#I2RomActive","GLOBAL",1)~
+END
+// Vanilla romance globals: 1 and 2 = active, 3 = ended, 0 = never started.
+OUTER_SPRINT ra_fr_jaheira_sel   ~InParty("Jaheira") IsValidForPartyDialogue("Jaheira")~
+OUTER_SPRINT ra_fr_jaheira_not   ~OR(2) !InParty("Jaheira") !IsValidForPartyDialogue("Jaheira")~
+OUTER_SPRINT ra_fr_jaheira_rom   ~GlobalGT("JaheiraRomanceActive","GLOBAL",0) !GlobalGT("JaheiraRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_jaheira_norom ~OR(2) Global("JaheiraRomanceActive","GLOBAL",0) GlobalGT("JaheiraRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_aerie_sel     ~InParty("Aerie") IsValidForPartyDialogue("Aerie")~
+OUTER_SPRINT ra_fr_aerie_not     ~OR(2) !InParty("Aerie") !IsValidForPartyDialogue("Aerie")~
+OUTER_SPRINT ra_fr_aerie_rom     ~GlobalGT("AerieRomanceActive","GLOBAL",0) !GlobalGT("AerieRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_aerie_norom   ~OR(2) Global("AerieRomanceActive","GLOBAL",0) GlobalGT("AerieRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_viconia_sel   ~InParty("Viconia") IsValidForPartyDialogue("Viconia")~
+OUTER_SPRINT ra_fr_viconia_not   ~OR(2) !InParty("Viconia") !IsValidForPartyDialogue("Viconia")~
+OUTER_SPRINT ra_fr_viconia_rom   ~GlobalGT("ViconiaRomanceActive","GLOBAL",0) !GlobalGT("ViconiaRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_viconia_norom ~OR(2) Global("ViconiaRomanceActive","GLOBAL",0) GlobalGT("ViconiaRomanceActive","GLOBAL",2)~
+// The others get the plain variant only.
+OUTER_SPRINT ra_fr_mazzy_sel     ~InParty("Mazzy") IsValidForPartyDialogue("Mazzy")~
+OUTER_SPRINT ra_fr_mazzy_not     ~OR(2) !InParty("Mazzy") !IsValidForPartyDialogue("Mazzy")~
+OUTER_SPRINT ra_fr_nalia_sel     ~InParty("Nalia") IsValidForPartyDialogue("Nalia")~
+OUTER_SPRINT ra_fr_nalia_not     ~OR(2) !InParty("Nalia") !IsValidForPartyDialogue("Nalia")~
+OUTER_SPRINT ra_fr_neera_sel     ~InParty("Neera") IsValidForPartyDialogue("Neera")~
+OUTER_SPRINT ra_fr_neera_not     ~OR(2) !InParty("Neera") !IsValidForPartyDialogue("Neera")~
+OUTER_SPRINT ra_fr_hexxat_sel    ~InParty("Hexxat") IsValidForPartyDialogue("Hexxat")~
+OUTER_SPRINT ra_fr_hexxat_not    ~OR(2) !InParty("Hexxat") !IsValidForPartyDialogue("Hexxat")~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/friendship.d~
