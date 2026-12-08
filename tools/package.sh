@@ -1,10 +1,13 @@
 #!/bin/sh
-# Build the two distributable zips in dist/, each with the mod folder (README,
-# WALKTHROUGH and CROSSMOD inside it) and the setup launcher for its system:
-#   RA_Roderick-VERSION-windows.zip  setup-RA_Roderick.exe (Windows WeiDU binary)
-#   RA_Roderick-VERSION-macos.zip    setup-RA_Roderick (macOS WeiDU binary) and
-#                                  setup-RA_Roderick.command (double-click)
-# The binaries are copies of those in tools/weidu/.
+# Build the distributable zip in dist/: the mod folder (with README, CROSSMOD and
+# the portrait inside it) and the setup launchers for every system:
+#   RA_Roderick-VERSION.zip
+#     RA_Roderick/                 the mod
+#     setup-RA_Roderick            macOS WeiDU binary
+#     setup-RA_Roderick.command    macOS launcher (double-click)
+#     setup-RA_Roderick.exe        Windows WeiDU binary
+#     WeiDU-COPYING                WeiDU's GPL
+# The binaries are copies of those in tools/weidu/. VERSION is read from the tp2.
 #
 # Linux players use their own WeiDU, renamed to setup-RA_Roderick. See README.md.
 set -eu
@@ -20,25 +23,20 @@ trap 'rm -rf "$STAGE"' EXIT
 
 # Committed files only (git archive), so nothing untracked such as .DS_Store
 # ships. Commit before packaging.
-(cd "$REPO_DIR" && git archive --format=tar HEAD RA_Roderick README.md WALKTHROUGH.md CROSSMOD.md Roderick.png) | tar -x -C "$STAGE"
-mv "$STAGE/README.md" "$STAGE/WALKTHROUGH.md" "$STAGE/CROSSMOD.md" "$STAGE/Roderick.png" "$STAGE/RA_Roderick/"
+(cd "$REPO_DIR" && git archive --format=tar HEAD RA_Roderick README.md CROSSMOD.md Roderick.png) | tar -x -C "$STAGE"
+mv "$STAGE/README.md" "$STAGE/CROSSMOD.md" "$STAGE/Roderick.png" "$STAGE/RA_Roderick/"
 cp "$REPO_DIR/tools/weidu/weidu" "$STAGE/setup-RA_Roderick"
 cp "$REPO_DIR/tools/weidu/weidu.exe" "$STAGE/setup-RA_Roderick.exe"
 cp "$REPO_DIR/tools/weidu/COPYING" "$STAGE/WeiDU-COPYING"
-cat > "$STAGE/setup-RA_Roderick.command" <<'EOF'
+cat > "$STAGE/setup-RA_Roderick.command" <<'CMD'
 #!/bin/sh
 cd "$(dirname "$0")"
 ./setup-RA_Roderick
-EOF
+CMD
 chmod +x "$STAGE/setup-RA_Roderick" "$STAGE/setup-RA_Roderick.command"
 
 mkdir -p "$REPO_DIR/dist"
-build() { # SYSTEM LAUNCHER...
-  OUT="$REPO_DIR/dist/RA_Roderick-$VERSION-$1.zip"
-  shift
-  rm -f "$OUT"
-  (cd "$STAGE" && zip -qr -X "$OUT" RA_Roderick WeiDU-COPYING "$@")
-  echo "$OUT"
-}
-build windows setup-RA_Roderick.exe
-build macos setup-RA_Roderick setup-RA_Roderick.command
+OUT="$REPO_DIR/dist/RA_Roderick-$VERSION.zip"
+rm -f "$OUT"
+(cd "$STAGE" && zip -qr -X "$OUT" RA_Roderick setup-RA_Roderick setup-RA_Roderick.command setup-RA_Roderick.exe WeiDU-COPYING)
+echo "$OUT"

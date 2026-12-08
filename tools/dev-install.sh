@@ -18,7 +18,7 @@
 # WeiDU.log at the end.
 #
 # Test hook: RA_TEST_BAD_COMPONENT=N makes the mod install step ask for
-# component N instead (used by tools/tests/eet-tooling-test.sh).
+# component N instead (to check that a failed install is reported).
 # Test hook: RA_TEST_SKIP_EET_END=1 leaves EET_end uninstalled at the end (to
 # check the mod in the state it has before EET_end). Any later run without it
 # reinstalls EET_end.

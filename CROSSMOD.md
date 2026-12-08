@@ -1,0 +1,81 @@
+# Roderick Ashford: notes for other mods (crossmod)
+
+This file is for modders who want to write content that involves Roderick, for example a banter, an interjection or a quest scene from another companion. It describes the names you can rely on. The names are stable: a later version of Roderick will not rename them.
+
+## Components
+
+| # | Name | Needs |
+|---|---|---|
+| 0 | Roderick Ashford for BG2:EE (Shadows of Amn) | BG2:EE |
+| 1 | Roderick Ashford for BG2:EE (Throne of Bhaal) | component 0 |
+| 2 | Roderick Ashford for EET (Shadows of Amn and Throne of Bhaal) | EET; refuses to install if `EET_end` is installed |
+
+Roderick has no Baldur's Gate or Siege of Dragonspear content, so there is no BG:EE component.
+
+## Names
+
+Roderick has one script name on every platform, since he has no BG1 counterpart.
+
+| What | Name |
+|---|---|
+| Script name (BG2:EE and EET, every campaign) | `RA#ROD` |
+| SoA creature | `RA#ROD.CRE` |
+| ToB creature (made by the Fate Spirit, if he was never created) | `RA#RODT.CRE`, same script name `RA#ROD` |
+| Pre-join dialogue (first meeting) | `RA#ROD` |
+| Post (dismissed) / joined / banter, SoA | `RA#RODP`, `RA#RODJ`, `RA#RODB` |
+| Post (dismissed) / joined / banter, ToB | `RA#R25P`, `RA#R25J`, `RA#R25B` |
+| Override script SoA, ToB; dream script | `RA#ROD.BCS`, `RA#ROD25.BCS`, `RA#RODD.BCS` |
+| The Honest Lie +2 | `RA#LIE2.ITM` |
+| Debt collectors | `RA#DEBT1.CRE` (Hobb Tarrow), `RA#DEBT2.CRE` (Dunstan Pike), dialogue `RA#DEBT.DLG`, script `RA#DEBT.BCS` |
+| Portraits | `RA#RODL`, `RA#RODM`, `RA#RODS` (BMP) |
+
+The `RA#` prefix is on every new resource and global. `RA#RODJ` and `RA#R25J` hold only what dismissal needs in version 1; `RA#R25B` is empty. The banters with Elara and Isolde live in `RA#RODB` and are appended to `ED#E2B` and `IS#I2B`.
+
+On BG2:EE the dialogue tables carry his row (`PDIALOG.2DA`, `INTERDIA.2DA`, and their ToB columns). On EET the rows are in `PDIALOG.2DA`, `25DIALOG.2DA`, `INTERDIA.2DA` and `25BANTER.2DA`, with one row key `RA#ROD`.
+
+## What `EET_end` does to the dialogue names
+
+`EET_end` reads `CAMPAIGN.2DA` and merges the join dialogues that share a script name into the first one it finds, which for Roderick is `RA#RODJ`:
+
+- `RA#R25J` is appended to `RA#RODJ`.
+- The join column of `25DIALOG` and every transfer into the merged file are rewritten to point at `RA#RODJ`.
+- The banter tables are not rewritten: `EET_end` only adds a row for a script name that a table lacks. Roderick has his own row in `INTERDIA` and `25BANTER` (`RA#RODB` and `RA#R25B`), so his banter files keep their names.
+
+So the names above are valid before `EET_end` runs, and only then. Your mod must install **before `EET_end`**. Then your `EXTERN`, `I_C_T`, `CHAIN` and `ADD_TRANS_TARGET` references to `RA#RODJ` and `RA#R25J` are rewritten together with ours. Roderick's own component 2 refuses to install if `EET_end` is already installed.
+
+## Globals you can read
+
+All globals use the `GLOBAL` scope. Read them, do not write them.
+
+| Global | Meaning |
+|---|---|
+| `RA#Spawned` | 1 once the Docks (`AR0300`) spawn block has placed Roderick and the two collectors |
+| `RA#Met` | 1 once he has introduced himself (set in his first conversation, after the scene) |
+| `RA#Recruit` | How the scene at the Docks ended: 0 not decided, 1 mediated, 2 investigated (the cheat was exposed), 3 paid, 4 fought, 5 walked away, 6 sided with the collectors |
+| `RA#KickedOut` | 1 while he is dismissed and waiting (SoA and ToB); 0 when he is in the party or never joined |
+| `RA#Summoned` | ToB: 0 never, 1 once the Fate Spirit has been asked to bring him, 2 met in ToB or in a ToB party (he can no longer be summoned as a new creature) |
+| `RA#BElara` | Banters played with Elara in SoA, 0-12 |
+| `RA#BIsolde` | Banters played with Isolde in SoA, 0-12 |
+| `RA#BTrio` | Three-way banters played with Elara and Isolde in SoA, 0-4 |
+
+Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
+
+To test whether he is in the party, use `InParty("RA#ROD")` and for death `Dead("RA#ROD")`. Both work in every campaign.
+
+## What Roderick reads from other mods
+
+Roderick reads these globals and never writes any `ED#` or `IS#` global:
+
+| Global | Mod | Use |
+|---|---|---|
+| `ED#E2RomActive` | Elara Dawnshield | Selects the variant of the last Elara banter (the player's romance with her is active or not) |
+| `ED#E2Quest` | Elara Dawnshield | Reads whether she fell at her hearing (3), for the tone of one banter |
+| `IS#I2RomActive` | Isolde Ashveil | Selects the variant of the Isolde banter that touches the player's romance (1 = active) |
+
+Roderick's banters with Elara and Isolde are compiled only if `ED#E2B.DLG` and `IS#I2B.DLG` exist at install time (the three-way banters need both). Install Elara and Isolde first, then Roderick, then `EET_end`.
+
+## Using Roderick in your own content
+
+- Add a banter between Roderick and your companion by appending to `RA#RODB` (SoA) with `CHAIN`, or by `EXTERN`-ing to it from your own banter file.
+- Check for him with `InParty("RA#ROD")`, `IsValidForPartyDialogue("RA#ROD")` and `!Dead("RA#ROD")`.
+- Do not use `RA#KickedOut`, `RA#Recruit` or `RA#Summoned` to start a conversation without `InParty`; a dismissed Roderick keeps his globals.
