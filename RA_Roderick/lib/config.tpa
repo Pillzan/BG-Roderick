@@ -1,0 +1,33 @@
+// Roderick Ashford - installation settings.
+//
+// Values here are read by lib/bg2.tpa, lib/tob.tpa and lib/eet.tpa. The spawn
+// and waiting coordinates are placeholders until the spawn task checks them
+// against the area's search map (<AREA>SR.BMP), actors, doors and entrances;
+// the Task 3 commit sets the final values and notes the checks.
+
+// Where the player meets him (BG2:EE area, same name on EET).
+OUTER_SPRINT ra_spawn_area   ~AR0700~
+OUTER_SET    ra_spawn_x      = 0
+OUTER_SET    ra_spawn_y      = 0
+OUTER_SET    ra_spawn_face   = 0
+
+// Where he waits when the player dismisses him.
+OUTER_SPRINT ra_wait_area    ~AR0700~
+OUTER_SET    ra_wait_x       = 0
+OUTER_SET    ra_wait_y       = 0
+
+// Gold the player pays to settle his debt in the recruitment dialogue.
+OUTER_SET    ra_bribe        = 300
+
+// Minimum Charisma for the persuade option in the recruitment dialogue.
+OUTER_SET    ra_persuade_min = 14
+
+// Game-time seconds between his banters with other companions
+// (1200 = 20 minutes of play).
+OUTER_SET    ra_banter_delay = 1200
+
+// Voice: a vanilla player voice column from CHARSND.2DA. BG2:EE has the male
+// columns MALE, MALE1-MALE5; MALE2 is the one chosen for a warm, wry man in
+// his thirties. It is a BG2 column, so it is the same on EET (his creature is
+// a BG2 creature; only BG1 creatures need the BGMALEn columns).
+OUTER_SPRINT ra_voice        ~MALE2~

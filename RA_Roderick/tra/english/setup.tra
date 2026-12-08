@@ -1,0 +1,9 @@
+// Installer strings for Roderick Ashford. Range @1-@99.
+
+@1    = ~Roderick Ashford for BG2:EE (Shadows of Amn)~
+@2    = ~This component requires Baldur's Gate II: Enhanced Edition.~
+@3    = ~Roderick Ashford for BG2:EE (Throne of Bhaal)~
+@4    = ~This component requires the Shadows of Amn component (Roderick Ashford for BG2:EE) to be installed first.~
+@5    = ~Roderick Ashford for EET (Shadows of Amn and Throne of Bhaal)~
+@6    = ~This component requires the Enhanced Edition Trilogy (EET).~
+@7    = ~EET_end is already installed. Uninstall EET_end, install this component, and then install EET_end again: EET_end must be the last mod.~

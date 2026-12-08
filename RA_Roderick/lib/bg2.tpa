@@ -1,0 +1,3 @@
+// Roderick Ashford - BG2:EE (Shadows of Amn) content: creature, dialogue,
+// NPC registration and spawn. Needs lib/config.tpa, lib/platform.tpa and
+// lib/shared.tpa (RA_PORTRAITS) to run first. Later tasks fill this file.

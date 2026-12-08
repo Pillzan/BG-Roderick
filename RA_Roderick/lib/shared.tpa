@@ -1,0 +1,13 @@
+// Roderick Ashford - code shared by every component.
+
+// Copies the three portraits into override/. "stem" is the resource stem.
+DEFINE_ACTION_FUNCTION RA_PORTRAITS
+  STR_VAR stem = ~RA#ROD~
+BEGIN
+  ACTION_FOR_EACH ra_size IN L M S BEGIN
+    ACTION_IF FILE_EXISTS ~RA_Roderick/portraits/%stem%%ra_size%.bmp~ BEGIN
+      COPY ~RA_Roderick/portraits/%stem%%ra_size%.bmp~
+           ~override/%stem%%ra_size%.BMP~
+    END
+  END
+END

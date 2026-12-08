@@ -1,0 +1,8 @@
+# Files RA_Roderick component 2 (EET) puts into override/. One name per line.
+# 'patched:' lines name resources modified in place: their SHA-1 (or absence)
+# must be identical before install and after uninstall.
+# Later tasks extend this list.
+
+RA#RODL.BMP
+RA#RODM.BMP
+RA#RODS.BMP
