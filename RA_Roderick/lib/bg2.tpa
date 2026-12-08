@@ -433,3 +433,14 @@ LAF RA_AREA_BLOCK STR_VAR area = EVAL ~%ra_spawn_area%~ baf = ~RA_Roderick/bg2/b
 // The quest The Price of Freedom (lib/quest.tpa): the letter, Voss, ... .
 // -----------------------------------------------------------------------------
 INCLUDE ~RA_Roderick/lib/quest.tpa~
+
+// -----------------------------------------------------------------------------
+// The friendship talks (bg2/dlg/friendship.d, text tra/english/friendship.tra
+// @6000-@6999), appended to RA#RODJ after the quest's talks. RA#Friend counts
+// them: even = waiting for the timer RA#FrTimer, odd = talk ready (talk n at
+// 2n-1), 24 = done. The blocks at the end of bg2/baf/RA#ROD.baf raise it and
+// start the dialogue. ra_friend_next is the action every reply of a talk's
+// opening state carries: the next even value and a fresh timer.
+// -----------------------------------------------------------------------------
+OUTER_SPRINT ra_friend_next ~IncrementGlobal("RA#Friend","GLOBAL",1) RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/friendship.d~

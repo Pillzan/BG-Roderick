@@ -127,6 +127,7 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFRetry","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
@@ -164,6 +165,7 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFDayT","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
@@ -187,6 +189,7 @@ IF
 THEN
   RESPONSE #100
     RealSetGlobalTimer("RA#PoFLedgerT","GLOBAL",60)
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END
 
@@ -320,4 +323,81 @@ THEN
   RESPONSE #100
     SetGlobal("RA#PoFPauseNote","GLOBAL",1)
     AddJournalEntry(@5498,QUEST)
+END
+
+// =============================================================================
+// FRIENDSHIP TALKS (bg2/dlg/friendship.d, appended to RA#RODJ). RA#Friend: even =
+// waiting for the real-time timer RA#FrTimer, odd = talk ready (talk n at 2n-1),
+// 24 = done. Every reply of a talk's opening state makes it even again and
+// restarts the timer (%ra_friend_next%, lib/bg2.tpa). These blocks sit below
+// every quest block, so a quest talk wins a round in which both are ready.
+// =============================================================================
+
+// The first time he is in the party in chapter 2 or later: the first delay
+// starts. RA#FrTimerOn guards it (and the raise block below), because a timer
+// nobody set counts as expired.
+IF
+  InParty(Myself)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  Global("RA#Friend","GLOBAL",0)
+  Global("RA#FrTimerOn","GLOBAL",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#FrTimerOn","GLOBAL",1)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
+END
+
+// Talk 1 (chapter 2 or later): the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",0)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  Global("RA#FrTimerOn","GLOBAL",1)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 2: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",2)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// A talk is ready (RA#Friend odd): start it once it is safe to talk. Both can
+// talk, nobody sleeps, no combat, no enemy in sight, and no quest talk has
+// started in the last RA#FrGap seconds (every quest start block sets it). The
+// block repeats every round while the counter is odd, so a start the engine
+// dropped (the dialogue was interrupted) is tried again. The hard stop is above
+// chapter 7: nothing here fires in Throne of Bhaal.
+IF
+  InParty(Myself)
+  !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+  OR(12)
+    Global("RA#Friend","GLOBAL",1)
+    Global("RA#Friend","GLOBAL",3)
+    Global("RA#Friend","GLOBAL",5)
+    Global("RA#Friend","GLOBAL",7)
+    Global("RA#Friend","GLOBAL",9)
+    Global("RA#Friend","GLOBAL",11)
+    Global("RA#Friend","GLOBAL",13)
+    Global("RA#Friend","GLOBAL",15)
+    Global("RA#Friend","GLOBAL",17)
+    Global("RA#Friend","GLOBAL",19)
+    Global("RA#Friend","GLOBAL",21)
+    Global("RA#Friend","GLOBAL",23)
+  IsValidForPartyDialogue(Myself)
+  IsValidForPartyDialogue(Player1)
+  !StateCheck(Myself,STATE_SLEEPING)
+  CombatCounter(0)
+  !See([ENEMY])
+  RealGlobalTimerExpired("RA#FrGap","GLOBAL")
+THEN
+  RESPONSE #100
+    StartDialogueNoSet(Player1)
 END

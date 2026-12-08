@@ -1,0 +1,22 @@
+// Roderick's friendship talks with the protagonist in Shadows of Amn
+// (bg2/dlg/friendship.d). Range @6000-@6999: talk n uses @6000 + 80 * (n - 1).
+// Text only. Roderick is warm and funny, never a moraliser, and the text about
+// the protagonist is gender-neutral.
+
+// --- 1. Why he adventures (@6000-@6079) ---
+@6000 = ~(He is sitting on his pack with one boot off, studying the sole as if it had personally let him down.) Do you know what I used to do on slow nights in Athkatla? Count rooftops. Seventeen between my window and the nearest friendly face, and I knew every loose tile on every one of them. Then I walked out of the city and the sky turned out to have nothing on it to climb. Frightening, for about a week. I've been looking at it ever since.~
+@6001 = ~Why do you do this, then? The road, the fighting.~
+@6002 = ~You'd go back to the rooftops, if you could.~
+@6003 = ~Spare me the poetry, Roderick.~
+@6004 = ~Because on the rooftops I always knew where the edge was, and out here nobody has told me yet. (He pulls the boot back on.) And because the company improved. My old crew counted my share twice and trusted me once. You I'm still waiting to catch counting. It's an unnerving feeling. I rather like it.~
+@6005 = ~Some nights, I would. Tiles still warm from the sun, the whole city asleep, and every lock asking nicely. (He shrugs.) But the rooftops only ever led back to the same few streets. This road goes somewhere new, usually somewhere with worse food, and I get to share it with someone who doesn't owe three other people money. That is a vast improvement.~
+@6006 = ~Fair. Poetry is cheap and the walls here are thin. (He holds up the boot, and the hole in its sole.) Boots, then. Mine have a hole in them and yours don't, and that's the whole reason I'm following you. Mostly.~
+
+// --- 2. Who the protagonist is (@6080-@6159) ---
+@6080 = ~May I ask you something, and you may tell me to mind my own business? I've walked behind you for a good while now, and everyone we meet has already decided who you are. A hero, a menace, a debt, a rumour. Not one of them has asked what you like for breakfast. So. What do you like for breakfast?~
+@6081 = ~Anything that isn't trouble. A quiet morning, mostly.~
+@6082 = ~Everyone has an opinion about me. I'm still working out who I am.~
+@6083 = ~That's none of your business.~
+@6084 = ~A short menu, and I suspect you are the only person in Amn who orders from it. I'll keep an eye out for a quiet morning. If I see one, I'll point at it and shout.~
+@6085 = ~Then we are two of a kind, and I have had a head start on the shrugging. Nobody finishes that work, you know. They only get better at doing it while eating. Take your time. I'll hold the door.~
+@6086 = ~Quite right, and I withdraw the question with a bow. (He gives one, shallow and theatrical.) But the offer stands. Whenever it becomes your business, I'm told I'm a decent listener. It's the only thing I do for free.~

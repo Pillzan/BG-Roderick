@@ -998,6 +998,67 @@ done
 ! /usr/bin/grep -rqE 'SAY ~|REPLY ~|JOURNAL ~|AddJournalEntry\("' "$REPO_DIR"/RA_Roderick/bg2/quest \
   || { echo "check: bg2/quest holds text outside quest.tra"; FAILED=1; }
 
+# ----------------------------------------------------------------------------
+# Friendship talks (lib/bg2.tpa ra_friend_next, bg2/dlg/friendship.d, the friendship
+# blocks of bg2/baf/RA#ROD.baf, tra/english/friendship.tra @6000-@6999).
+# ----------------------------------------------------------------------------
+FRQ="python3 -I $REPO_DIR/tools/tests/friend_checks.py"
+FR_DELAY=$(cfg ra_friend_delay)
+[ "$FR_DELAY" = 2700 ] || { echo "check: lib/config.tpa ra_friend_delay is not 2700 (got '$FR_DELAY')"; FAILED=1; }
+# The decompiler writes 2700 as NINE_HOURS and 300 as ONE_HOUR (TIME.IDS).
+FR_DELAY_D=NINE_HOURS
+FR_GAP_D=ONE_HOUR
+if decomp RA#RODJ.DLG; then
+  J="$WORK/out/RA#RODJ.d"
+  CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
+  for n in 1 3; do
+    a=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | wc -l | tr -d ' ')
+    b=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | grep -cF "$CH7G")
+    [ "$a" = 1 ] && [ "$b" = 1 ] || { echo "check: RA#RODJ.d: not exactly one opening state on RA#Friend $n with $CH7G ($b of $a)"; FAILED=1; }
+  done
+  out=$($FRQ replies "$J" "$FR_DELAY_D" "$Q_CH7") || { echo "check: RA#RODJ.d friendship states: $out"; FAILED=1; }
+  for n in 1 3; do
+    echo "$out" | grep -qx "$n" || { echo "check: RA#RODJ.d: no friendship opening state for RA#Friend $n found by friend_checks.py"; FAILED=1; }
+  done
+fi
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  # First timer: once, the first time he is in the party in chapter 2 or later.
+  $BLKQ any "$B" 'InParty(Myself)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_GT')' 'Global("RA#Friend","GLOBAL",0)' 'Global("RA#FrTimerOn","GLOBAL",0)' 'SetGlobal("RA#FrTimerOn","GLOBAL",1)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS has no block that starts RA#FrTimer once (RA#FrTimerOn 0 to 1, chapter 2+)"; FAILED=1; }
+  # Raise blocks: 0 -> 1 only with the latch set (an unset real timer counts as expired); 2 -> 3.
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",0)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_GT')' 'Global("RA#FrTimerOn","GLOBAL",1)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 0 (chapter 2+, RA#FrTimerOn 1, timer expired)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",2)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 2"; FAILED=1; }
+  # Start block: every start condition, OR(12) over 1, 3, ..., 23.
+  odds=""; for n in 1 3 5 7 9 11 13 15 17 19 21 23; do odds="$odds Global(\"RA#Friend\",\"GLOBAL\",$n)"; done
+  [ "$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#Friend')" = 1 ] \
+    || { echo "check: RA#ROD.BCS must have exactly one friendship start block"; FAILED=1; }
+  # shellcheck disable=SC2086
+  $BLKQ any "$B" 'InParty(Myself)' 'OR(12)' $odds 'IsValidForPartyDialogue(Myself)' 'IsValidForPartyDialogue(Player1)' '!StateCheck(Myself,STATE_SLEEPING)' 'CombatCounter(0)' '!See([ENEMY])' \
+      'RealGlobalTimerExpired("RA#FrGap","GLOBAL")' '!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')' 'StartDialogNoSet(Player1)' \
+    || { echo "check: RA#ROD.BCS friendship start block lacks a start condition or the OR(12) over RA#Friend 1, 3, ..., 23"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'RA#Friend' 'RA#PoFRetry')" = 0 ] || { echo "check: RA#ROD.BCS: a friendship block reads RA#PoFRetry (ruling: RA#FrGap only)"; FAILED=1; }
+  # The friendship blocks sit below every quest block.
+  out=$($FRQ order "$B") || { echo "check: RA#ROD.BCS block order: $out"; FAILED=1; }
+  # Every quest start block sets the short gap.
+  qa=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"')
+  qb=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"' "RealSetGlobalTimer(\"RA#FrGap\",\"GLOBAL\",$FR_GAP_D)")
+  [ "$qa" -ge 3 ] && [ "$qa" = "$qb" ] || { echo "check: RA#ROD.BCS: a quest start block does not set RA#FrGap (300 s) ($qb of $qa)"; FAILED=1; }
+fi
+# Text: friendship.tra holds @6000-@6999, every number used by friendship.d is defined, and the source holds no text.
+FRT="$REPO_DIR/RA_Roderick/tra/english/friendship.tra"
+[ -s "$FRT" ] || { echo "check: friendship.tra is missing"; FAILED=1; }
+bad=$(/usr/bin/grep -oE '^@[0-9]+' "$FRT" 2>/dev/null | tr -d '@' | awk '$1 < 6000 || $1 > 6999' | tr '\n' ' ')
+[ -z "$bad" ] || { echo "check: friendship.tra has numbers outside @6000-@6999: $bad"; FAILED=1; }
+for n in $(/usr/bin/grep -v '^[[:space:]]*//' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" 2>/dev/null | /usr/bin/grep -oE '@[0-9]+' | sort -u); do
+  /usr/bin/grep -qE "^$n " "$FRT" || { echo "check: $n is used by friendship.d but not defined in friendship.tra"; FAILED=1; }
+done
+! /usr/bin/grep -qE 'SAY ~|REPLY ~|JOURNAL ~' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" 2>/dev/null \
+  || { echo "check: friendship.d holds text outside friendship.tra"; FAILED=1; }
+[ -f "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" ] || { echo "check: bg2/dlg/friendship.d is missing"; FAILED=1; }
+
 # No @number is defined in two tra files (WeiDU keeps only one of them).
 dups=$(cat "$REPO_DIR"/RA_Roderick/tra/english/*.tra | /usr/bin/grep -oE '^@[0-9]+' | sort | uniq -d | tr '\n' ' ')
 [ -z "$dups" ] || { echo "check: tra strings defined twice: $dups"; FAILED=1; }
