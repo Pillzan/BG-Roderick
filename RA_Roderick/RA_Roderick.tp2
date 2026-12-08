@@ -19,7 +19,7 @@
 
 BACKUP ~weidu_external/backup/RA_Roderick~
 SUPPORT ~See README.md~
-VERSION ~v0.2.0~
+VERSION ~v0.3.0~
 
 AUTO_TRA ~RA_Roderick/tra/%s~
 

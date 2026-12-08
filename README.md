@@ -116,7 +116,7 @@ You need Baldur's Gate II: Enhanced Edition or the Enhanced Edition Trilogy (EET
 
 The same download works for both games. Unzip it into the game you want him in. The installer shows only the components that fit that game.
 
-1. From the [latest release](../../releases/latest), download `RA_Roderick-v0.2.0.zip`.
+1. From the [latest release](../../releases/latest), download `RA_Roderick-v0.3.0.zip`.
 2. Unzip it into your game folder, the one that contains `chitin.key`.
 3. Run the installer:
    - On Windows, double-click `setup-RA_Roderick.exe`. It is the official WeiDU v251 and is included in the zip.
@@ -142,7 +142,7 @@ The quest *The Price of Freedom* and the friendship talks are in. Banters with t
 
 ## About this version
 
-Version 0.2.0 adds the quest *The Price of Freedom* in Shadows of Amn (and so on EET), with a spoiler walkthrough ([WALKTHROUGH.md](WALKTHROUGH.md)), The Honest Lie +3 and four remembered outcomes. Version 0.1.0: the meeting at the Docks, recruitment and dismissal in Shadows of Amn, banters with Elara and Isolde, and a first Throne of Bhaal shell (the Fate Spirit, dismissal and rejoining) on Baldur's Gate II: Enhanced Edition and on EET.
+Version 0.3.0 adds twelve friendship talks between Roderick and your main character in Shadows of Amn (and so on EET). Version 0.2.0 added the quest *The Price of Freedom* in Shadows of Amn (and so on EET), with a spoiler walkthrough ([WALKTHROUGH.md](WALKTHROUGH.md)), The Honest Lie +3 and four remembered outcomes. Version 0.1.0: the meeting at the Docks, recruitment and dismissal in Shadows of Amn, banters with Elara and Isolde, and a first Throne of Bhaal shell (the Fate Spirit, dismissal and rejoining) on Baldur's Gate II: Enhanced Edition and on EET.
 
 ## Credits and licence
 

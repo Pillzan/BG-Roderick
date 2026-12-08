@@ -4,7 +4,7 @@ What is done, what comes next and what comes later. Every task that changes the 
 
 ## Done
 
-### Friendship talks
+### v0.3.0
 
 - [x] **Friendship talks with the player** in Shadows of Amn (and EET): twelve talks, one every 45 minutes of real time, counted by `RA#Friend`. The talks follow who travels with the protagonist (talk 3), how the quest ended (talk 8), the protagonist's own romance (talk 9) and the earlier answers (talk 12). Four flags are kept: `RA#FrSupport`, `RA#FrFamily`, `RA#FrMocked` and `RA#FrHeritage`. No romance with Roderick, and no talk makes him leave. From Chapter 6, talks 5, 7, 8 and 10 are skipped if the quest does not meet their gate. See `DEVELOPMENT.md` and `CROSSMOD.md`.
 
