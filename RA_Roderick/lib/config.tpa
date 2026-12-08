@@ -158,3 +158,22 @@ OUTER_SPRINT ra_voice        ~MALE2~
 // test one less than the setting above. Do not edit.
 OUTER_SET    ra_bribe_less   = ra_bribe - 1
 OUTER_SET    ra_persuade_less = ra_persuade_min - 1
+
+// -----------------------------------------------------------------------------
+// The quest, step 4: Tomas in the Temple of Ilmater (AR0408, the Slums). The
+// temple is one room, 800 x 600 px; its script slot is empty in the game (the ARE
+// header names AR0408, no BCS exists). Checked against AR0408 as shipped (ARE,
+// AR0408SR.BMP, 50 x 50 cells of 16 x 12 px, walkable = index 7):
+//   - (456,462) stands on index 7 with its whole 3 x 3 cell neighbourhood
+//     (+-16 px, +-12 px) walkable.
+//   - Actors: Beggar (292,396) 177 px, Commoner (533,358) 129 px, Priest of
+//     Ilmater (426,285) 180 px. Containers: Barrel 1 (418,285) 181 px, Barrel 2
+//     (540,343) 146 px. The one entrance, Exit0400 (314,392), is 158 px away; the
+//     one region, Tran0400 (the travel region to AR0400, x 140-325, y 391-566),
+//     ends 131 px west of the point. The area has no doors.
+// He stands in the lower floor, 158 px from the door the party comes through,
+// facing it (NWW, 5).
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_tomas_x     = 456
+OUTER_SET    ra_q_tomas_y     = 462
+OUTER_SET    ra_q_tomas_face  = 5

@@ -175,4 +175,14 @@ if decomp AR0300.BCS; then
     || { echo "check: AR0300.BCS: the tier-1 smuggler block does not use the EET chapters 18/16/17"; FAILED=1; }
 fi
 
+# Step 4: Tomas is created in the Temple of Ilmater (AR0408 keeps its BG2 name); the pause is 16/17.
+if decomp AR0408.BCS; then
+  $BLK any "$WORK/out/AR0408.baf" 'CreateCreature("RA#TOMAS",' 'GlobalGT("RA#PoF","GLOBAL",3)' 'GlobalLT("RA#PoF","GLOBAL",8)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0408.BCS: the Tomas block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#TOMAS.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#TOMAS.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#TOMAS.d" \
+    || { echo "check: RA#TOMAS.d: the first meeting does not use the EET chapters 16/17"; FAILED=1; }
+fi
+
 exit $FAILED

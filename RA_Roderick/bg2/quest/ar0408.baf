@@ -1,0 +1,24 @@
+// Tomas in the Temple of Ilmater in the Slums (AR0408), added to the area's
+// script by RA_AREA_BLOCK (EVALUATE_BUFFER; the %ra_q_*% values come from
+// lib/config.tpa, %ra_q_pause_ok% from lib/platform.tpa). The area has no
+// script of its own in the game; its ARE header names AR0408 and the file is
+// created from this block. The quest's step 4.
+//
+// Created from the moment the party has the ledger (RA#PoF 4) until the quest is
+// past the Tomas talks (below 8), with Roderick in the party. The value guard is
+// the first line of defence against a duplicate; !Exists and !Dead are the
+// second: a Tomas who is alive is not created again, and a Tomas who died is not
+// brought back (the ledger names the house; the block in RA#ROD.BCS moves the
+// quest on). Nothing is created in chapters 4 and 5.
+IF
+  GlobalGT("RA#PoF","GLOBAL",3)
+  GlobalLT("RA#PoF","GLOBAL",8)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  !Exists("RA#TOMAS")
+  !Dead("RA#TOMAS")
+THEN
+  RESPONSE #100
+    CreateCreature("RA#TOMAS",[%ra_q_tomas_x%.%ra_q_tomas_y%],%ra_q_tomas_face%)
+    Continue()
+END

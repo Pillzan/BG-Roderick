@@ -4,6 +4,7 @@
 //   @5010-@5099  step 1, the letter (Roderick's joined talk, bg2/quest/rod_quest.d) and its journal entry
 //   @5100-@5199  step 2, Gerrit Voss in the Sea's Bounty (bg2/quest/voss.d) and its journal entries
 //   @5200-@5299  step 3, the smugglers' warehouse on the Docks (bg2/quest/smug.d, rod_quest.d), the ledger talk, its journal entry and map note
+//   @5300-@5399  step 4, Tomas in the Temple of Ilmater (bg2/quest/tomas.d) and its journal entries
 //   @5800-@5899  items (RA#NOTE1, RA#LEDGR)
 //   the rest is for the later steps
 //
@@ -17,6 +18,7 @@
 @5002 = ~Smuggler~
 @5003 = ~Smuggler Bruiser~
 @5004 = ~Smuggler Mage~
+@5005 = ~Tomas~
 
 // --- Step 1: the letter ---
 @5010 = ~Got a minute? A boy ran up and pushed a letter into my hand, and he was gone before I could find him a coin. It's from Gerrit Voss, the moneylender from the Docks. He wants to see me at the Sea's Bounty. Politely, which is new, and I trust it about as far as I could throw a strongbox.~
@@ -95,6 +97,44 @@ Gerrit Voss lies dead in the Sea's Bounty, but a note on his body gives what he 
 
 On the Docks of Athkatla, at the warehouse door the slavers' agents guard after dark, we fought them and took their ledger. It names a merchant of the Bridge District, Edric Vandermere, as the money behind the trade, and holds one line crossed out: "T. Voss, escaped, Ilmater's house, Slums". Marianne's son was called Tomas. We should go to the Temple of Ilmater in the Slums and find out whether he is alive.~
 @5295 = ~The slavers' warehouse door. After dark, agents collect Gerrit Voss's payments here.~
+
+// --- Step 4: Tomas in the Temple of Ilmater ---
+// Tomas is twenty, Marianne Voss's son. He is quiet, exact and tired. He does not owe
+// Roderick forgiveness and does not hurry to give any. Roderick has no jokes here.
+@5300 = ~You've come without Ashford. What I have to say to that man I'll say with him standing in front of me, not through anyone else. Find him, and come back.~
+@5301 = ~The house in the Bridge District, and the cellar under it. Go. I'll be here. I'm always here.~
+@5302 = ~I've nothing more to say to you today. The temple has people who need me.~
+
+@5310 = ~Ashford. Don't trouble to introduce yourself; I know the name. My mother said it when she was frightened, and the men who kept us said it when they wanted to laugh. "The locksmith's boy who opened the door for us." I'm Tomas. Marianne Voss was my mother.~
+@5311 = ~Tomas. You have her chin. I had a speech ready, and I've just lost the whole of it. I'm sorry, and that's all I've got, and it's the least useful thing I could say.~
+@5312 = ~Then I'll say the useful part. The papers you took weren't ledgers. They were a list of families who had paid a broker to get them out of Amn, and ours was on the second page. Eleven days after a thief emptied that office, men came to our door in the night. I was eight. I counted the days afterwards, so I know the number.~
+@5313 = ~I told myself for twelve years that I didn't know what was in them. That's the story I tell, and I'm not going to tell it to you.~
+@5314 = ~I didn't read them. I was told the client wanted something that couldn't be asked about, and the fee was more than my father made in two years, and my family was a month behind on the rent. I knew what sort of job it was. Not what was in the papers, but the shape of it, and I didn't ask because I didn't want the answer to cost me the money. I took it. You were eight, and I took it.~
+@5315 = ~Twelve years I've waited for someone to say that without a "but" on the end. Now it's said, and I find it weighs nothing. Don't take it for payment. I haven't decided what you are to me, and nobody gets to hurry me. And you, who came in with him. Have you something to say?~
+
+@5320 = ~Roderick told you the truth when a lie was easier. Whatever you decide, that was honest.~
+@5321 = ~(Say nothing. This is not yours to answer.)~
+@5322 = ~Roderick, you knew and you took the money. Saying it twelve years late doesn't change that.~
+
+@5330 = ~A true thing is still a small thing, and I won't pretend it's more. But I heard it, and I heard who stood beside him while he said it.~
+@5331 = ~You don't have to give me anything. I'd have understood the other answer.~
+@5332 = ~Nobody speaks. Good. I've spent two years in rooms where people tell me how I ought to feel.~
+@5333 = ~I'd rather have the quiet than a kindness I haven't earned.~
+@5334 = ~That is the plain account of it. I didn't need it said for me, but it was true before you said it.~
+@5335 = ~They're right, Tomas, and so are you. I knew. I'll go on knowing it.~
+
+@5340 = ~Since you're here, here is what the ledger didn't tell you. Edric Vandermere keeps his stock in a house in the Bridge District. There's a cellar under the ground floor, with a door that locks from outside. I got out of it one night two years ago, through a drain the guards had forgotten, and a priest of Ilmater found me in the Slums half dead. There are still people down there. Guards on the ground floor, and a hired mage who sits up with them. I won't go back. This house is full of people who got out, and I'm needed here.~
+@5341 = ~I'll go. I'm not asking you to come, and I'm not asking you for anything. Tell me what you want from me, and if it's that I never come through this door again, I'll do that too.~
+@5342 = ~Free them. That's what I want, and I'd want it from anyone. Whether I'll want it from you, I don't know yet.~
+@5343 = ~Then that's what I'll do.~
+@5350 = ~Go. Come back and tell me whether they're out. I'm not promising you anything beyond that.~
+
+@5390 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we met Tomas, Marianne Voss's son. He is twenty, alive, and works for the priests. He holds Roderick responsible for the papers that sent his family to the slavers, and Roderick told him the truth: he suspected the job was wrong and took the money anyway. Tomas will not come with us, but he told us where Edric Vandermere keeps his captives: in the cellar of his house in the Bridge District, with guards and a hired mage on the ground floor. We should go there and free them.~
+@5391 = ~The Price of Freedom
+
+Tomas, Marianne Voss's son, lies dead in the Temple of Ilmater in the Slums, and whatever he might have told us died with him. The smugglers' ledger still names Edric Vandermere of the Bridge District, and Voss's lead points to his house: the captives must be in a cellar there. We should go to the house in the Bridge District.~
 
 // --- Items ---
 @5800 = ~Voss's Note~

@@ -1,0 +1,18 @@
+// Tomas's script (RA#TOMAS.BCS): he starts the first talk himself when Roderick is
+// in the party and the party is near. Without Roderick he waits for the player to
+// click him (the dialogue says he wants Roderick there). The real-time timer keeps
+// a talk the player broke off from restarting at once. Chapters 4 and 5 pause the
+// quest (%ra_q_pause_ok% from lib/platform.tpa).
+IF
+  Global("RA#PoF","GLOBAL",4)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  See([PC])
+  Range([PC],10)
+  CombatCounter(0)
+  RealGlobalTimerExpired("RA#PoFTomasT","GLOBAL")
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFTomasT","GLOBAL",30)
+    StartDialogueNoSet([PC])
+END

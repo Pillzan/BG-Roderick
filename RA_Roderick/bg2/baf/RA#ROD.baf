@@ -189,3 +189,16 @@ THEN
     RealSetGlobalTimer("RA#PoFLedgerT","GLOBAL",60)
     StartDialogueNoSet(Player1)
 END
+
+// Step 4: Tomas was killed before the talk. The ledger names Vandermere's house,
+// so the quest goes on as if the talk were done (RA#PoF 5; RA#PoFTrust stays 0).
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",4)
+  Dead("RA#TOMAS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",5)
+    AddJournalEntry(@5391,QUEST)
+END

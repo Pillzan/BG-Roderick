@@ -550,6 +550,56 @@ qtext 5290 | /usr/bin/grep -q 'Docks' || { echo "check: the step 3 journal entry
 qtext 5290 | /usr/bin/grep -q 'Slums' || { echo "check: the step 3 journal entry @5290 does not name the Slums"; FAILED=1; }
 qtext 5295 | /usr/bin/grep -q 'warehouse' || { echo "check: the map note @5295 does not name the warehouse"; FAILED=1; }
 
+# ----------------------------------------------------------------------------
+# Quest step 4: Tomas in the Temple of Ilmater (AR0408) and the confession.
+# ----------------------------------------------------------------------------
+FLOW="python3 -I $REPO_DIR/tools/tests/dlg_flow.py"
+if decomp AR0408.BCS; then
+  B="$WORK/out/AR0408.baf"
+  [ "$($BLKQ count "$B" 'CreateCreature("RA#TOMAS",')" = 1 ] || { echo "check: AR0408.BCS must create RA#TOMAS in exactly one block"; FAILED=1; }
+  $BLKQ any "$B" 'GlobalGT("RA#PoF","GLOBAL",3)' 'GlobalLT("RA#PoF","GLOBAL",8)' 'InParty("RA#ROD")' '!Exists("RA#TOMAS")' '!Dead("RA#TOMAS")' \
+      'CreateCreature("RA#TOMAS",[456.462],NWW)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: AR0408.BCS: the Tomas block needs RA#PoF 4-7, !Exists, !Dead, Roderick in the party, the pause guards and the config point [456.462]"; FAILED=1; }
+fi
+# Tomas himself: creature, dialogue, script.
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#TOMAS.CRE" script_name=RA#TOMAS dialog=RA#TOMAS override_script=RA#TOMAS default_script= ea=128 general=1 \
+  || { echo "check: RA#TOMAS.CRE fields wrong"; FAILED=1; }
+if decomp RA#TOMAS.BCS; then
+  B="$WORK/out/RA#TOMAS.baf"
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",4)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFTomasT","GLOBAL")' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#TOMAS.BCS does not start the talk only at RA#PoF 4 with Roderick in the party"; FAILED=1; }
+fi
+# The talk: no talk without Roderick; the first meeting is paused in chapters 4 and 5; the
+# three replies set the trust (support 2, silence 1, rebuke 0) and each reaches RA#PoF 5 and the journal.
+if decomp RA#TOMAS.DLG && decomp RA#RODJ.DLG; then
+  T="$WORK/out/RA#TOMAS.d"
+  J="$WORK/out/RA#RODJ.d"
+  /usr/bin/grep -q '^IF ~[[:space:]]*!InParty("RA#ROD")' "$T" || { echo "check: RA#TOMAS.d has no state for a party without Roderick"; FAILED=1; }
+  $FLOW --from '^Global\("RA#PoF","GLOBAL",4\)InParty\("RA#ROD"\)!Global\("CHAPTER","GLOBAL",'$Q_CH4'\)!Global\("CHAPTER","GLOBAL",'$Q_CH5'\)$' 'SetGlobal("RA#PoF","GLOBAL",5)' "$T" "$J" \
+    || { echo "check: RA#TOMAS.d: the first meeting (RA#PoF 4, Roderick in the party, paused in chapters 4 and 5) does not reach RA#PoF 5"; FAILED=1; }
+  for n in 2 1 0; do
+    $FLOW 1 'SetGlobal("RA#PoFTrust","GLOBAL",'$n')' 'SetGlobal("RA#PoF","GLOBAL",5)' "$T" "$J" \
+      || { echo "check: RA#TOMAS.d: the reply that sets RA#PoFTrust $n is missing, or does not reach RA#PoF 5"; FAILED=1; }
+  done
+  [ "$(/usr/bin/grep -c 'SetGlobal("RA#PoF","GLOBAL",5)' "$T")" = 1 ] && [ "$(/usr/bin/grep -c 'UNSOLVED_JOURNAL' "$T")" = 1 ] \
+    || { echo "check: RA#TOMAS.d: exactly one transition must set RA#PoF 5 and open the journal entry"; FAILED=1; }
+  # Roderick speaks in the talk: the interjections are RA#RODJ's.
+  [ "$(/usr/bin/grep -c 'EXTERN ~RA#RODJ~' "$T")" -ge 7 ] || { echo "check: RA#TOMAS.d has too few Roderick interjections (EXTERN RA#RODJ)"; FAILED=1; }
+fi
+# Tomas killed before the talk: Roderick's script moves the quest on to RA#PoF 5.
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",4)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",5)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 5 when Tomas is dead at RA#PoF 4"; FAILED=1; }
+fi
+# The journal entries name the Temple of Ilmater, the Slums and the house in the Bridge District.
+/usr/bin/grep -qF 'UNSOLVED_JOURNAL @5390' "$REPO_DIR/RA_Roderick/bg2/quest/tomas.d" || { echo "check: tomas.d does not add the step 4 journal entry @5390"; FAILED=1; }
+for n in 5390 5391; do
+  qtext $n | /usr/bin/grep -q 'Temple of Ilmater' || { echo "check: the step 4 journal entry @$n does not name the Temple of Ilmater"; FAILED=1; }
+  qtext $n | /usr/bin/grep -q 'Slums' || { echo "check: the step 4 journal entry @$n does not name the Slums"; FAILED=1; }
+  qtext $n | /usr/bin/grep -q 'Bridge District' || { echo "check: the step 4 journal entry @$n does not name the Bridge District"; FAILED=1; }
+done
+
 # Text: every string of the quest is in quest.tra, numbered @5000-@5999, and the quest's sources hold no text.
 bad=$(/usr/bin/grep -oE '^@[0-9]+' "$REPO_DIR/RA_Roderick/tra/english/quest.tra" | tr -d '@' | awk '$1 < 5000 || $1 > 5999' | tr '\n' ' ')
 [ -z "$bad" ] || { echo "check: quest.tra has numbers outside @5000-@5999: $bad"; FAILED=1; }

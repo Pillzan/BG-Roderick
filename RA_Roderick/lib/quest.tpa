@@ -15,11 +15,16 @@
 //   RA#ROD.BCS        gets the quest's blocks (bg2/baf/RA#ROD.baf)
 //   RA#RODJ.DLG       gets the letter talk (bg2/quest/rod_quest.d)
 //   AR0313.BCS        gets the block that creates Voss (bg2/quest/ar0313.baf)
+//   RA#TOMAS.CRE/.DLG/.BCS  Tomas, Marianne's son (bg2/quest/tomas.d, tomas.baf)
+//   AR0408.BCS        the Temple of Ilmater has no script in the game: created from
+//                     the block that creates Tomas (bg2/quest/ar0408.baf)
 //
 // Globals (all GLOBAL): RA#PoF is the progress, 0 not begun, 1 Roderick told the
 // party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
-// lead, 3 the smugglers are on the Docks, 4 the party has the ledger; the later
-// steps add 5-9. RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the
+// lead, 3 the smugglers are on the Docks, 4 the party has the ledger (Tomas is
+// created in the Temple of Ilmater), 5 the talk with Tomas is done (or Tomas is
+// dead); RA#PoFTrust is 2, 1 or 0 from that talk (support, silence, rebuke); the
+// later steps add 6-9. RA#PoFTomasT is the real-time timer of his script. RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the
 // smugglers are created); RA#PoFFight is 1 once the Docks fight has begun. RA#PoFTimerOn and the timer RA#PoFStart
 // (game time, two days) start it; RA#PoFRetry and RA#PoFVossTimer (real time)
 // keep a broken-off talk from restarting at once; RA#PoFDay (the day-time remark
@@ -294,10 +299,26 @@ LAF RA_QUEST_CRE
           spells = ~SPWI215:2 SPWI213:2 SPWI112:4~
 END
 
+// -----------------------------------------------------------------------------
+// Tomas (step 4), twenty, Marianne Voss's son, a helper in the Temple of Ilmater.
+// A commoner (the animation and class of the vanilla ILMAN01 in the same temple:
+// 0xC900, class 155), neutral good, level 1: XP 0 (XPLEVEL.2DA), THAC0 20
+// (THAC0.2DA), the saves of a level-0 man (16/17/18/20/19, as ILMAN01), 6 HP, no
+// weapon, no armor, nothing to drop, and no XP for killing him.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5005) level = 1 xp = 0 kill_xp = 0 hp = 6 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 10 dex = 12 con = 11 int = 12 wis = 13 cha = 11
+          skin = 11 hair = 237 gold = 0 anim = 0xC900 class = 155 ea = 128 align = 0x21
+  STR_VAR stem = ~RA#TOMAS~ dlg_file = ~RA#TOMAS~ script = ~RA#TOMAS~
+END
+
 // Dialogue and scripts (EVALUATE_BUFFER: they hold %ra_*% values).
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/rod_quest.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/voss.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/smug.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/tomas.d~
 COPY ~RA_Roderick/bg2/quest/voss.baf~ ~override/RA#VOSS.BCS~
   EVALUATE_BUFFER
   COMPILE_BAF_TO_BCS
@@ -305,5 +326,12 @@ COPY ~RA_Roderick/bg2/quest/voss.baf~ ~override/RA#VOSS.BCS~
 COPY ~RA_Roderick/bg2/quest/smug.baf~ ~override/RA#SMUG.BCS~
   COMPILE_BAF_TO_BCS
 
+COPY ~RA_Roderick/bg2/quest/tomas.baf~ ~override/RA#TOMAS.BCS~
+  EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
 // Voss is created in the Sea's Bounty (AR0313).
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0313~ baf = ~RA_Roderick/bg2/quest/ar0313.baf~ END
+
+// Tomas is created in the Temple of Ilmater (AR0408), which has no script in the game.
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0408~ baf = ~RA_Roderick/bg2/quest/ar0408.baf~ END
