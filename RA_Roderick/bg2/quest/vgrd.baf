@@ -1,0 +1,44 @@
+// The guards and the mage of Vandermere's house (RA#VGRD1-2, RA#VMAGE and the
+// tier-1 RA#VGRB1-3, RA#VMAGB), compiled to RA#VGRD.BCS and used by all of them.
+// They are enemies from the start (EA 255) and fight whoever they see. The mage
+// casts Slow, Confusion (tier 1 only), Flame Arrow and Magic Missile, in that
+// order, until the castings are used; then the staff. Everyone else, and the mage
+// without castings, fights with the weapon in hand.
+IF
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI312")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI312",NearestEnemyOf(Myself))
+END
+
+IF
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI401")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI401",NearestEnemyOf(Myself))
+END
+
+IF
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI303")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI303",NearestEnemyOf(Myself))
+END
+
+IF
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI112")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI112",NearestEnemyOf(Myself))
+END
+
+IF
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    AttackReevaluate(NearestEnemyOf(Myself),30)
+END

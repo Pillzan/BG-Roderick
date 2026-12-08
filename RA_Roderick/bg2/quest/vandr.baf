@@ -1,0 +1,40 @@
+// Edric Vandermere's script (RA#VANDR.BCS): he starts the first talk himself when
+// Roderick is in the party and the party is near. Without Roderick he waits for the
+// player to click him (the dialogue says Roderick should be there). The real-time
+// timer keeps a talk the player broke off from restarting at once. Chapters 4 and 5
+// pause the quest (%ra_q_pause_ok% from lib/platform.tpa).
+IF
+  Global("RA#PoF","GLOBAL",5)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  !Allegiance(Myself,ENEMY)
+  See([PC])
+  Range([PC],10)
+  CombatCounter(0)
+  RealGlobalTimerExpired("RA#PoFVandT","GLOBAL")
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFVandT","GLOBAL",30)
+    StartDialogueNoSet([PC])
+END
+
+// Somebody hits him before the talk: he turns on them. (After the talk, the dialogue
+// decides: a man who has surrendered stays put.)
+IF
+  Global("RA#PoF","GLOBAL",5)
+  !Allegiance(Myself,ENEMY)
+  AttackedBy([PC],DEFAULT)
+THEN
+  RESPONSE #100
+    ChangeEnemyAlly(Myself,ENEMY)
+END
+
+// Hostile (a fight after the bribe, after the rescue, or after a blow): he fights
+// with the dagger in his hand.
+IF
+  Allegiance(Myself,ENEMY)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    AttackReevaluate(NearestEnemyOf(Myself),30)
+END

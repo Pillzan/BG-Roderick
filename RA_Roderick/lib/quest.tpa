@@ -18,6 +18,15 @@
 //   RA#TOMAS.CRE/.DLG/.BCS  Tomas, Marianne's son (bg2/quest/tomas.d, tomas.baf)
 //   AR0408.BCS        the Temple of Ilmater has no script in the game: created from
 //                     the block that creates Tomas (bg2/quest/ar0408.baf)
+//   RA#VANDR.CRE/.DLG/.BCS  Edric Vandermere (bg2/quest/vandr.d, vandr.baf), step 5
+//   RA#VGRD1-2, RA#VMAGE.CRE  his guards and mage on the ground floor before Chapter 6;
+//   RA#VGRB1-3, RA#VMAGB.CRE  from Chapter 6: stronger, and a third guard (8-char stems)
+//   RA#VGRD.BCS       their fighting script (bg2/quest/vgrd.baf)
+//   RA#CAPT1-3.CRE    the three captives in the cellar (no dialogue; they are freed by script)
+//   AR0527.BCS, AR0528.BCS  the house has no scripts in the game: created from the blocks
+//                     that create the guards and Vandermere (bg2/quest/ar0527.baf, ar0528.baf);
+//                     the ARE headers get the script name. AR0528.ARE also gets the gold in
+//                     Chest 1. AR0500.BCS gets the map note (bg2/quest/ar0500q.baf).
 //
 // Globals (all GLOBAL): RA#PoF is the progress, 0 not begun, 1 Roderick told the
 // party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
@@ -314,11 +323,130 @@ LAF RA_QUEST_CRE
   STR_VAR stem = ~RA#TOMAS~ dlg_file = ~RA#TOMAS~ script = ~RA#TOMAS~
 END
 
+// -----------------------------------------------------------------------------
+// Vandermere's house (step 5): the guards and mage on the ground floor, Edric
+// Vandermere and the captives in the cellar. Values from the vanilla tables as
+// above (XPLEVEL.2DA, THAC0.2DA, SAVEWAR/SAVEWIZ/SAVEROG.2DA, HPCONBON.2DA and the
+// hit dice: fighter d10 (average 5), mage d4 (average 2); the dice stop at level 9
+// for a fighter and 10 for a mage). The guards are enemies from the start (EA 255)
+// and fight at sight; lawful evil (0x13) is the alignment of a hired house guard.
+//
+// Tier 0 (before Chapter 6; a party of levels 8-10):
+//   RA#VGRD1  Vandermere's Guard, fighter 9, 68 HP (10 + 8 x 5 + 9 x 2 for Con 16),
+//             THAC0 12, long sword, chain mail and shield
+//   RA#VGRD2  Vandermere's Guard, fighter 8, 53 HP (10 + 7 x 5 + 8 for Con 15),
+//             THAC0 13
+//   RA#VMAGE  Vandermere's Mage, mage 9, 20 HP (4 + 8 x 2), THAC0 18, with Slow,
+//             Flame Arrow and Magic Missile (SPWI312, SPWI303, SPWI112) in two,
+//             three and four castings
+// Tier 1 (from Chapter 6): four more levels and a quarter more HP than the tier-0
+// stem it follows (rounded down), plus one more guard, with their own 8-char stems:
+//   RA#VGRB1  fighter 13, 85 HP, THAC0 8      RA#VGRB2  fighter 12, 66 HP, THAC0 9
+//   RA#VGRB3  fighter 12, 66 HP, THAC0 9 (the extra guard)
+//   RA#VMAGB  mage 13, 25 HP, THAC0 16, the same spells and two Confusion (SPWI401)
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 9 xp = 250000 kill_xp = 1400 hp = 68 thac0 = 12
+          s_death = 8 s_wands = 10 s_poly = 9 s_breath = 9 s_spell = 11
+          str = 17 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 100 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRD1~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 8 xp = 125000 kill_xp = 1100 hp = 53 thac0 = 13
+          s_death = 10 s_wands = 12 s_poly = 11 s_breath = 12 s_spell = 13
+          str = 16 dex = 13 con = 15 int = 9 wis = 8 cha = 8
+          skin = 9 hair = 237 gold = 80 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRD2~ script = ~RA#VGRD~ weapon = ~SW1H07~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5008) level = 9 xp = 135000 kill_xp = 1500 hp = 20 thac0 = 18
+          s_death = 13 s_wands = 9 s_poly = 11 s_breath = 13 s_spell = 10
+          str = 9 dex = 14 con = 12 int = 17 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 120 anim = 0x6200 class = 1 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VMAGE~ script = ~RA#VGRD~ weapon = ~STAF01~
+          spells = ~SPWI312:2 SPWI303:3 SPWI112:4~
+END
+
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 13 xp = 1250000 kill_xp = 2200 hp = 85 thac0 = 8
+          s_death = 5 s_wands = 7 s_poly = 6 s_breath = 5 s_spell = 8
+          str = 18 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 200 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB1~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 12 xp = 1000000 kill_xp = 1900 hp = 66 thac0 = 9
+          s_death = 7 s_wands = 9 s_poly = 8 s_breath = 8 s_spell = 10
+          str = 17 dex = 13 con = 15 int = 9 wis = 8 cha = 8
+          skin = 9 hair = 237 gold = 160 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB2~ script = ~RA#VGRD~ weapon = ~SW1H07~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 12 xp = 1000000 kill_xp = 1900 hp = 66 thac0 = 9
+          s_death = 7 s_wands = 9 s_poly = 8 s_breath = 8 s_spell = 10
+          str = 17 dex = 12 con = 15 int = 9 wis = 8 cha = 8
+          skin = 10 hair = 160 gold = 160 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB3~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5008) level = 13 xp = 1125000 kill_xp = 2300 hp = 25 thac0 = 16
+          s_death = 11 s_wands = 7 s_poly = 9 s_breath = 11 s_spell = 8
+          str = 9 dex = 14 con = 12 int = 18 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 180 anim = 0x6200 class = 1 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VMAGB~ script = ~RA#VGRD~ weapon = ~STAF01~
+          spells = ~SPWI312:2 SPWI303:3 SPWI112:4 SPWI401:2~
+END
+
+// -----------------------------------------------------------------------------
+// Edric Vandermere: a merchant of fifty-five in a good coat (animation NOBLE_MAN,
+// 0xCA00), lawful evil, a Thief 8 who has done his own dealing: the values of
+// RA#SMUG2 (same class and level): XP 70000, THAC0 17, saves 12/12/11/15/13, 35 HP
+// (6 + 7 x 3 + 8 for Con 15), a dagger, no armor, 500 gold. He is neutral until the
+// talk and turns hostile only in the branches that end in a fight.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5006) level = 8 xp = 70000 kill_xp = 2000 hp = 35 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 11 dex = 15 con = 15 int = 16 wis = 12 cha = 15
+          major = 38 minor = 22 skin = 11 hair = 8 gold = 500 anim = 0xCA00 class = 4 ea = 128 align = 0x13
+  STR_VAR stem = ~RA#VANDR~ dlg_file = ~RA#VANDR~ script = ~RA#VANDR~ weapon = ~DAGG01~
+END
+
+// -----------------------------------------------------------------------------
+// The captives (animation SLAVE, 0xCB00): three commoners of level 1 like Tomas
+// (XP 0, THAC0 20, the saves of a level-0 man, 4 HP), neutral, no weapon, nothing
+// to drop and no XP for killing them. They have no dialogue: the area script
+// frees them (bg2/quest/ar0528.baf).
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 9 dex = 11 con = 10 int = 10 wis = 11 cha = 10
+          skin = 11 hair = 237 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT1~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 10 dex = 12 con = 10 int = 9 wis = 10 cha = 10
+          skin = 10 hair = 160 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT2~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 9 dex = 10 con = 11 int = 11 wis = 12 cha = 10
+          skin = 9 hair = 0 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT3~
+END
+
 // Dialogue and scripts (EVALUATE_BUFFER: they hold %ra_*% values).
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/rod_quest.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/voss.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/smug.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/tomas.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/vandr.d~
 COPY ~RA_Roderick/bg2/quest/voss.baf~ ~override/RA#VOSS.BCS~
   EVALUATE_BUFFER
   COMPILE_BAF_TO_BCS
@@ -330,8 +458,33 @@ COPY ~RA_Roderick/bg2/quest/tomas.baf~ ~override/RA#TOMAS.BCS~
   EVALUATE_BUFFER
   COMPILE_BAF_TO_BCS
 
+COPY ~RA_Roderick/bg2/quest/vandr.baf~ ~override/RA#VANDR.BCS~
+  EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/vgrd.baf~ ~override/RA#VGRD.BCS~
+  COMPILE_BAF_TO_BCS
+
 // Voss is created in the Sea's Bounty (AR0313).
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0313~ baf = ~RA_Roderick/bg2/quest/ar0313.baf~ END
 
 // Tomas is created in the Temple of Ilmater (AR0408), which has no script in the game.
 LAF RA_AREA_BLOCK STR_VAR area = ~AR0408~ baf = ~RA_Roderick/bg2/quest/ar0408.baf~ END
+
+// The map note on the Bridge District (AR0500), and Vandermere's house. AR0527 and
+// AR0528 have an empty script slot in their ARE headers: RA_AREA_BLOCK writes the
+// area name there and creates the script (AR0527.BCS, AR0528.BCS).
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0500~ baf = ~RA_Roderick/bg2/quest/ar0500q.baf~ END
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0527~ baf = ~RA_Roderick/bg2/quest/ar0527.baf~ END
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0528~ baf = ~RA_Roderick/bg2/quest/ar0528.baf~ END
+
+// The reward gold: Chest 1 of the cellar (container ra_q_chest_idx) gets ra_q_chest_gold
+// in stacks of ra_q_chest_stack at most (the gold item, MISC07, holds 999).
+COPY_EXISTING ~AR0528.ARE~ ~override~
+  SET ra_q_left = ra_q_chest_gold
+  WHILE (ra_q_left > 0) BEGIN
+    SET ra_q_n = (ra_q_left > ra_q_chest_stack) ? ra_q_chest_stack : ra_q_left
+    LPF ADD_AREA_ITEM INT_VAR container_to_add_to = ra_q_chest_idx charges1 = ra_q_n STR_VAR item_to_add = ~MISC07~ END
+    SET ra_q_left -= ra_q_n
+  END
+  BUT_ONLY

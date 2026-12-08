@@ -600,6 +600,204 @@ for n in 5390 5391; do
   qtext $n | /usr/bin/grep -q 'Bridge District' || { echo "check: the step 4 journal entry @$n does not name the Bridge District"; FAILED=1; }
 done
 
+# ----------------------------------------------------------------------------
+# Quest step 5: Vandermere's house (AR0527 ground floor, AR0528 cellar) and the four choices.
+# The coordinates are the ones in lib/config.tpa (ra_q_*): read from there, not repeated here.
+# ----------------------------------------------------------------------------
+CFG="$REPO_DIR/RA_Roderick/lib/config.tpa"
+cfg() { awk -v k="$1" '$1 == "OUTER_SET" && $2 == k {print $4; exit}' "$CFG"; }
+pt() { echo "[$(cfg ra_q_$1_x).$(cfg ra_q_$1_y)]"; }
+# AR0500: a once-only map note on the door of the house.
+if decomp AR0500.BCS; then
+  $BLKQ any "$WORK/out/AR0500.baf" 'GlobalGT("RA#PoF","GLOBAL",4)' 'Global("RA#PoFHouseNote","GLOBAL",0)' 'InParty("RA#ROD")' 'SetGlobal("RA#PoFHouseNote","GLOBAL",1)' \
+      "AddMapNoteColor([$(cfg ra_q_house_note_x).$(cfg ra_q_house_note_y)]" "$PAUSE1" "$PAUSE2" \
+    || { echo "check: AR0500.BCS has no once-only map note block for Vandermere's house"; FAILED=1; }
+fi
+# The ARE headers of both house areas name their (new) scripts; AR0528's Chest 1 holds the gold.
+python3 -I - "$OV" "$(cfg ra_q_chest_idx)" "$(cfg ra_q_chest_gold)" <<'PYEOFB' || { echo "check: the house areas are wrong (see above)"; FAILED=1; }
+import struct, sys, os
+ov, idx, gold = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+bad = []
+for a in ("AR0527", "AR0528"):
+    d = open(os.path.join(ov, a + ".ARE"), "rb").read()
+    name = d[0x94:0x9c].split(b"\0", 1)[0].decode()
+    if name != a:
+        bad.append("%s.ARE header names the script %r, expected %r" % (a, name, a))
+    if not os.path.exists(os.path.join(ov, a + ".BCS")):
+        bad.append("%s.BCS is missing" % a)
+d = open(os.path.join(ov, "AR0528.ARE"), "rb").read()
+u = lambda o, f: struct.unpack_from(f, d, o)[0]
+cont, n = u(0x70, "<I"), u(0x74, "<H")
+if not 1 <= idx <= n:
+    bad.append("container %d does not exist in AR0528.ARE" % idx)
+else:
+    b = cont + (idx - 1) * 0xc0
+    cname = d[b:b + 32].split(b"\0", 1)[0].decode()
+    first, count = u(b + 0x40, "<I"), u(b + 0x44, "<I")
+    items = u(0x78, "<I")
+    total = 0
+    for i in range(first, first + count):
+        o = items + i * 0x14
+        if d[o:o + 8].split(b"\0", 1)[0].decode().upper() == "MISC07":
+            total += struct.unpack_from("<H", d, o + 0x0a)[0]
+    if cname != "Chest 1":
+        bad.append("container %d is %r, expected 'Chest 1'" % (idx, cname))
+    if total != gold:
+        bad.append("Chest 1 holds %d gold, expected %d" % (total, gold))
+for b in bad:
+    print(b)
+sys.exit(1 if bad else 0)
+PYEOFB
+# AR0527: the ground floor. Both tiers; the chapter decides, and each sets RA#PoFTier.
+if decomp AR0527.BCS; then
+  B="$WORK/out/AR0527.baf"
+  VFN=W; [ "$(cfg ra_q_house_face)" = 4 ] || { echo "check: ra_q_house_face is not 4 (W): update the check"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'Global("RA#PoFHouse","GLOBAL",0)' 'InParty("RA#ROD")' "GlobalLT(\"CHAPTER\",\"GLOBAL\",$Q_CH6)" \
+      '!Exists("RA#VGRD1")' '!Dead("RA#VGRD1")' '!Exists("RA#VGRD2")' '!Dead("RA#VGRD2")' '!Exists("RA#VMAGE")' '!Dead("RA#VMAGE")' "$PAUSE1" "$PAUSE2" \
+      'SetGlobal("RA#PoFTier","GLOBAL",0)' "CreateCreature(\"RA#VGRD1\",$(pt vgrd1),$VFN)" "CreateCreature(\"RA#VGRD2\",$(pt vgrd2),$VFN)" "CreateCreature(\"RA#VMAGE\",$(pt vmage),$VFN)" \
+    || { echo "check: AR0527.BCS: the tier-0 block (RA#PoF 5, chapter below $Q_CH6, two guards and the mage, RA#PoFTier 0) is wrong"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'Global("RA#PoFHouse","GLOBAL",0)' 'InParty("RA#ROD")' "GlobalGT(\"CHAPTER\",\"GLOBAL\",$Q_CH6M)" \
+      '!Exists("RA#VGRB1")' '!Dead("RA#VGRB1")' '!Exists("RA#VGRB2")' '!Dead("RA#VGRB2")' '!Exists("RA#VGRB3")' '!Dead("RA#VGRB3")' '!Exists("RA#VMAGB")' '!Dead("RA#VMAGB")' "$PAUSE1" "$PAUSE2" \
+      'SetGlobal("RA#PoFTier","GLOBAL",1)' "CreateCreature(\"RA#VGRB1\",$(pt vgrd1),$VFN)" "CreateCreature(\"RA#VGRB2\",$(pt vgrd2),$VFN)" "CreateCreature(\"RA#VGRB3\",$(pt vgrd3),$VFN)" "CreateCreature(\"RA#VMAGB\",$(pt vmage),$VFN)" \
+    || { echo "check: AR0527.BCS: the tier-1 block (RA#PoF 5, chapter $Q_CH6 on, three guards and the mage, RA#PoFTier 1) is wrong"; FAILED=1; }
+  # Every block that creates one has the value guard, !Exists, !Dead and the pause; no block creates a creature twice.
+  all=$($BLKQ count "$B" 'CreateCreature("RA#V')
+  guarded=$($BLKQ count "$B" 'CreateCreature("RA#V' 'Global("RA#PoF","GLOBAL",5)' 'Global("RA#PoFHouse","GLOBAL",0)' '!Exists("RA#V' '!Dead("RA#V' "$PAUSE1" "$PAUSE2")
+  [ "$all" = 2 ] && [ "$guarded" = 2 ] || { echo "check: AR0527.BCS: a creation block has no RA#PoF 5 / RA#PoFHouse / !Exists / !Dead / pause guard ($guarded of $all)"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'CreateCreature("RA#VGRD' "$B")" = 2 ] && [ "$(/usr/bin/grep -c 'CreateCreature("RA#VGRB' "$B")" = 3 ] && [ "$(/usr/bin/grep -c 'CreateCreature("RA#VMAG' "$B")" = 2 ] \
+    || { echo "check: AR0527.BCS: expected two tier-0 and three tier-1 guards, and one mage for each tier"; FAILED=1; }
+fi
+# AR0528: Vandermere and the three captives, and the captives' release (rescue first; or the talk is over and he is gone or dead).
+if decomp AR0528.BCS; then
+  B="$WORK/out/AR0528.baf"
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'Global("RA#PoFCellar","GLOBAL",0)' 'InParty("RA#ROD")' "$PAUSE1" "$PAUSE2" \
+      '!Exists("RA#VANDR")' '!Dead("RA#VANDR")' '!Exists("RA#CAPT1")' '!Dead("RA#CAPT3")' \
+      "CreateCreature(\"RA#VANDR\",$(pt vandr),W)" "CreateCreature(\"RA#CAPT1\",$(pt capt1),S)" "CreateCreature(\"RA#CAPT2\",$(pt capt2),S)" "CreateCreature(\"RA#CAPT3\",$(pt capt3),S)" \
+    || { echo "check: AR0528.BCS: the block that creates Vandermere and the captives at RA#PoF 5 is wrong"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'CreateCreature(')" = 1 ] || { echo "check: AR0528.BCS must create the cellar's creatures in exactly one block"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoFFreed","GLOBAL",1)' 'Global("RA#PoFCaptOut","GLOBAL",0)' 'SetGlobal("RA#PoFCaptOut","GLOBAL",1)' 'ActionOverride("RA#CAPT1",EscapeAreaDestroy(' 'ActionOverride("RA#CAPT3",EscapeAreaDestroy(' \
+    || { echo "check: AR0528.BCS: no block frees the captives when the rescue reply is chosen (RA#PoFFreed 1)"; FAILED=1; }
+  $BLKQ any "$B" 'GlobalGT("RA#PoF","GLOBAL",5)' 'Global("RA#PoFCaptOut","GLOBAL",0)' 'OR(2)' '!Exists("RA#VANDR")' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFCaptOut","GLOBAL",1)' 'ActionOverride("RA#CAPT2",EscapeAreaDestroy(' \
+    || { echo "check: AR0528.BCS: no block frees the captives once Vandermere is gone or dead (RA#PoF 6 or later)"; FAILED=1; }
+fi
+# The creatures: fields, and tier 1 is four levels up and a quarter more HP than the tier-0 stem it follows.
+chk_cre() { # STEM FIELD=VALUE...
+  stem=$1; shift
+  python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/$stem.CRE" "$@" >/dev/null || { echo "check: $stem.CRE fields wrong"; FAILED=1; }
+}
+chk_cre RA#VANDR script_name=RA#VANDR dialog=RA#VANDR override_script=RA#VANDR default_script= ea=128 general=1 level=8 class=4
+chk_cre RA#CAPT1 script_name=RA#CAPT1 dialog= ea=128 level=1 hp_max=4
+chk_cre RA#CAPT2 script_name=RA#CAPT2 dialog= ea=128 level=1 hp_max=4
+chk_cre RA#CAPT3 script_name=RA#CAPT3 dialog= ea=128 level=1 hp_max=4
+chk_cre RA#VGRD1 script_name=RA#VGRD1 override_script=RA#VGRD ea=255 level=9 class=2 hp_max=68 xp=250000
+chk_cre RA#VGRD2 script_name=RA#VGRD2 override_script=RA#VGRD ea=255 level=8 class=2 hp_max=53 xp=125000
+chk_cre RA#VMAGE script_name=RA#VMAGE override_script=RA#VGRD ea=255 level=9 class=1 hp_max=20 xp=135000
+chk_cre RA#VGRB1 script_name=RA#VGRB1 override_script=RA#VGRD ea=255 level=13 class=2 hp_max=85 xp=1250000
+chk_cre RA#VGRB2 script_name=RA#VGRB2 override_script=RA#VGRD ea=255 level=12 class=2 hp_max=66 xp=1000000
+chk_cre RA#VGRB3 script_name=RA#VGRB3 override_script=RA#VGRD ea=255 level=12 class=2 hp_max=66 xp=1000000
+chk_cre RA#VMAGB script_name=RA#VMAGB override_script=RA#VGRD ea=255 level=13 class=1 hp_max=25 xp=1125000
+python3 -I - "$OV" <<'PYEOFC' || { echo "check: the house's creatures are wrong (see above)"; FAILED=1; }
+import struct, sys, os
+ov = sys.argv[1]
+def cre(stem):
+    return open(os.path.join(ov, stem + ".CRE"), "rb").read()
+bad = []
+for a, b in [("RA#VGRD1", "RA#VGRB1"), ("RA#VGRD2", "RA#VGRB2"), ("RA#VMAGE", "RA#VMAGB")]:
+    da, db = cre(a), cre(b)
+    la, lb = da[0x234], db[0x234]
+    ha, hb = struct.unpack_from("<H", da, 0x26)[0], struct.unpack_from("<H", db, 0x26)[0]
+    if lb != la + 4:
+        bad.append("%s is level %d, %s level %d: expected four more" % (a, la, b, lb))
+    if hb != (ha * 5) // 4:
+        bad.append("%s has %d HP, %s has %d: expected %d (a quarter more)" % (a, ha, b, hb, (ha * 5) // 4))
+    if da[0x248:0x250] != db[0x248:0x250]:
+        bad.append("%s and %s have different scripts" % (a, b))
+for stem in ("RA#VMAGE", "RA#VMAGB"):
+    if b"SPWI312" not in cre(stem):
+        bad.append("%s knows no Slow" % stem)
+if b"SPWI401" in cre("RA#VMAGE") or b"SPWI401" not in cre("RA#VMAGB"):
+    bad.append("only the tier-1 mage casts Confusion")
+for b in bad:
+    print(b)
+sys.exit(1 if bad else 0)
+PYEOFC
+# Vandermere's script: starts the talk at RA#PoF 5 only, with Roderick in the party; turns on a party that hits him.
+if decomp RA#VANDR.BCS; then
+  B="$WORK/out/RA#VANDR.baf"
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFVandT","GLOBAL")' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#VANDR.BCS does not start the talk only at RA#PoF 5 with Roderick in the party"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",5)' 'AttackedBy([PC],DEFAULT)' 'ChangeEnemyAlly(Myself,ENEMY)' \
+    || { echo "check: RA#VANDR.BCS: a blow before the talk does not turn him hostile"; FAILED=1; }
+fi
+decomp RA#VGRD.BCS || true
+# The talk: no talk without Roderick; the first meeting is paused in chapters 4 and 5; four replies;
+# rescue first, justice (needs the ledger), vengeance, the bribe; every branch reaches RA#PoF 6 and the journal.
+if decomp RA#VANDR.DLG && decomp RA#RODJ.DLG; then
+  T="$WORK/out/RA#VANDR.d"
+  J="$WORK/out/RA#RODJ.d"
+  EXC="python3 -I $REPO_DIR/tools/tests/dlg_exclude.py"
+  /usr/bin/grep -q '^IF ~[[:space:]]*!InParty("RA#ROD")' "$T" || { echo "check: RA#VANDR.d has no state for a party without Roderick"; FAILED=1; }
+  [ "$(/usr/bin/grep -cE 'THEN REPLY #[0-9]+ /\* ~(Open those cells first|This ledger carries|You sold Marianne|Fifteen hundred\. Hand)' "$T")" -ge 4 ] \
+    || { echo "check: RA#VANDR.d: the first choice does not offer the four replies (rescue, justice, vengeance, bribe)"; FAILED=1; }
+  $FLOW --from '^Global\("RA#PoF","GLOBAL",5\)!Global\("RA#PoFFreed","GLOBAL",1\)InParty\("RA#ROD"\)!Global\("CHAPTER","GLOBAL",'$Q_CH4'\)!Global\("CHAPTER","GLOBAL",'$Q_CH5'\)$' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
+    || { echo "check: RA#VANDR.d: the first meeting (RA#PoF 5, Roderick in the party, paused in chapters 4 and 5) does not reach RA#PoF 6"; FAILED=1; }
+  # The reply that offers justice needs the ledger.
+  /usr/bin/grep -qE 'PartyHasItem\("RA#LEDGR"\)' "$T" && awk '/PartyHasItem\("RA#LEDGR"\)/ {getline x; if (x ~ /This ledger carries/) f = 1} END {exit !f}' "$T" \
+    || { echo "check: RA#VANDR.d: the justice reply is not tied to PartyHasItem(\"RA#LEDGR\")"; FAILED=1; }
+  # Each outcome is set once, and its branch reaches RA#PoF 6.
+  for o in Redemption Justice Vengeance; do
+    $FLOW 1 'SetGlobal("RA#PoF'$o'","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
+      || { echo "check: RA#VANDR.d: the transition that sets RA#PoF$o is missing, or does not reach RA#PoF 6"; FAILED=1; }
+  done
+  $FLOW 1 'GiveGoldForce(' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
+    || { echo "check: RA#VANDR.d: the bribe does not reach RA#PoF 6"; FAILED=1; }
+  # Justice and vengeance exclude each other; the bribe sets no outcome; every path to RA#PoF 6 opens the journal.
+  $EXC 'SetGlobal("RA#PoFJustice","GLOBAL",1)' 'RA#PoFVengeance' "$T" "$J" || { echo "check: RA#VANDR.d: a path sets RA#PoFJustice and then RA#PoFVengeance"; FAILED=1; }
+  $EXC 'SetGlobal("RA#PoFVengeance","GLOBAL",1)' 'RA#PoFJustice' "$T" "$J" || { echo "check: RA#VANDR.d: a path sets RA#PoFVengeance and then RA#PoFJustice"; FAILED=1; }
+  for o in Redemption Justice Vengeance; do
+    $EXC 'GiveGoldForce(' "RA#PoF$o" "$T" "$J" || { echo "check: RA#VANDR.d: the bribe branch sets RA#PoF$o"; FAILED=1; }
+  done
+  # RA#PoFRedemption only comes with the rescue reply (which frees the captives at once).
+  [ "$(/usr/bin/grep -c 'RA#PoFRedemption' "$T")" = 1 ] && [ "$(/usr/bin/grep -c 'SetGlobal("RA#PoFFreed","GLOBAL",1)' "$T")" = 1 ] \
+    || { echo "check: RA#VANDR.d: RA#PoFRedemption and RA#PoFFreed must be set once, by the rescue reply"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'SetGlobal("RA#PoF","GLOBAL",6)' "$T")" = 4 ] && [ "$(/usr/bin/grep -c 'UNSOLVED_JOURNAL' "$T")" = 4 ] \
+    || { echo "check: RA#VANDR.d: exactly four transitions (justice, vengeance, fight, bribe) must set RA#PoF 6, each with a journal entry"; FAILED=1; }
+  # Justice moves him away; vengeance has Roderick attack him; the fights make him an enemy.
+  /usr/bin/grep -q 'EscapeAreaDestroy' "$T" || { echo "check: RA#VANDR.d: the justice branch does not move Vandermere away (EscapeAreaDestroy)"; FAILED=1; }
+  /usr/bin/grep -q 'ActionOverride("RA#ROD",Attack("RA#VANDR"))' "$T" || { echo "check: RA#VANDR.d: the vengeance branch does not send Roderick at Vandermere"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'Enemy()' "$T")" = 2 ] || { echo "check: RA#VANDR.d: the two fight branches (the fight after the rescue and the bribe) must turn him hostile"; FAILED=1; }
+  # Roderick speaks in the talk: the interjections are RA#RODJ's.
+  [ "$(/usr/bin/grep -c 'EXTERN ~RA#RODJ~' "$T")" -ge 5 ] || { echo "check: RA#VANDR.d has too few Roderick interjections (EXTERN RA#RODJ)"; FAILED=1; }
+fi
+# Roderick's script: Vandermere dead before the talk moves the quest on without a flag; vengeance
+# keeps him on the target and gives him one line afterwards; RA#PoF 7 follows the captives' release.
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",5)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoF","GLOBAL",6)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 6 when Vandermere is dead at RA#PoF 5"; FAILED=1; }
+  if $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFJustice"' || $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFVengeance"' || $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFRedemption"'; then
+    echo "check: RA#ROD.BCS sets an outcome flag when Vandermere dies"; FAILED=1
+  fi
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoFVengeance","GLOBAL",1)' 'Global("RA#PoF","GLOBAL",6)' '!Dead("RA#VANDR")' 'Attack("RA#VANDR")' \
+    || { echo "check: RA#ROD.BCS: after the vengeance reply Roderick does not keep attacking Vandermere"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoFVengeance","GLOBAL",1)' 'Global("RA#PoFVengLine","GLOBAL",0)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFVengLine","GLOBAL",1)' 'DisplayStringHead(Myself,' \
+    || { echo "check: RA#ROD.BCS has no once-only line for Roderick after the killing"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 7 once the captives are free"; FAILED=1; }
+fi
+# The journal entries name the house, the Bridge District, and (for the next step) the Temple of Ilmater in the Slums.
+for n in 5490 5491 5492 5495 5496; do
+  qtext $n | /usr/bin/grep -q 'Bridge District' || { echo "check: the step 5 journal entry @$n does not name the Bridge District"; FAILED=1; }
+  qtext $n | /usr/bin/grep -q 'cellar' || { echo "check: the step 5 journal entry @$n does not name the cellar"; FAILED=1; }
+done
+for n in 5495 5496; do
+  qtext $n | /usr/bin/grep -q 'Temple of Ilmater' || { echo "check: the step 5 journal entry @$n does not name the Temple of Ilmater"; FAILED=1; }
+done
+qtext 5505 | /usr/bin/grep -q 'Bridge District\|Vandermere' || { echo "check: the map note @5505 does not name Vandermere's house"; FAILED=1; }
+# Only the Tomas talk of step 4 sets RA#PoF 5; nothing in the house's scripts or talk writes the Elara or Isolde globals.
+! /usr/bin/grep -rqE 'ED#|IS#' "$REPO_DIR"/RA_Roderick/bg2/quest/vandr.* "$REPO_DIR"/RA_Roderick/bg2/quest/ar052[78].baf "$REPO_DIR"/RA_Roderick/bg2/quest/vgrd.baf \
+  || { echo "check: the house's files touch ED#/IS# globals"; FAILED=1; }
+
 # Text: every string of the quest is in quest.tra, numbered @5000-@5999, and the quest's sources hold no text.
 bad=$(/usr/bin/grep -oE '^@[0-9]+' "$REPO_DIR/RA_Roderick/tra/english/quest.tra" | tr -d '@' | awk '$1 < 5000 || $1 > 5999' | tr '\n' ' ')
 [ -z "$bad" ] || { echo "check: quest.tra has numbers outside @5000-@5999: $bad"; FAILED=1; }

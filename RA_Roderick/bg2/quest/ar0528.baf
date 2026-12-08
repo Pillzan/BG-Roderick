@@ -1,0 +1,78 @@
+// The cellar of Vandermere's house (AR0528), which has no script in the game: the
+// ARE header gets the name AR0528 and this file is compiled to AR0528.BCS by
+// RA_AREA_BLOCK (EVALUATE_BUFFER: the %ra_q_*% values come from lib/config.tpa,
+// %ra_q_pause_ok% from lib/platform.tpa). The quest's step 5.
+//
+// RA#PoF 5: Vandermere and the three captives are in the cellar, created once when
+// the party comes in with Roderick (RA#PoFCellar makes it once-only; the value
+// guard, !Exists and !Dead for all four stems keep a second set from following).
+// Nothing is created in chapters 4 and 5.
+IF
+  Global("RA#PoF","GLOBAL",5)
+  Global("RA#PoFCellar","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  !Exists("RA#VANDR")
+  !Dead("RA#VANDR")
+  !Exists("RA#CAPT1")
+  !Dead("RA#CAPT1")
+  !Exists("RA#CAPT2")
+  !Dead("RA#CAPT2")
+  !Exists("RA#CAPT3")
+  !Dead("RA#CAPT3")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFCellar","GLOBAL",1)
+    CreateCreature("RA#VANDR",[%ra_q_vandr_x%.%ra_q_vandr_y%],%ra_q_vandr_face%)
+    CreateCreature("RA#CAPT1",[%ra_q_capt1_x%.%ra_q_capt1_y%],%ra_q_capt_face%)
+    CreateCreature("RA#CAPT2",[%ra_q_capt2_x%.%ra_q_capt2_y%],%ra_q_capt_face%)
+    CreateCreature("RA#CAPT3",[%ra_q_capt3_x%.%ra_q_capt3_y%],%ra_q_capt_face%)
+    Continue()
+END
+
+// The captives are freed, in two cases, once (RA#PoFCaptOut). Each says a line over
+// its head, then leaves the area. A captive that is dead or absent is not an error:
+// the actions are simply lost.
+//
+// 1. Rescue first: the reply that frees them sets RA#PoFFreed (Redemption), while
+//    Vandermere is still in the cellar. No RA#PoF value is tested: the conversation
+//    goes on to its end (RA#PoF 6) before the script runs again.
+IF
+  Global("RA#PoFFreed","GLOBAL",1)
+  Global("RA#PoFCaptOut","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFCaptOut","GLOBAL",1)
+    ActionOverride("RA#CAPT1",DisplayStringHead(Myself,@5500))
+    ActionOverride("RA#CAPT2",DisplayStringHead(Myself,@5501))
+    ActionOverride("RA#CAPT3",DisplayStringHead(Myself,@5502))
+    ActionOverride("RA#CAPT1",EscapeAreaDestroy(30))
+    ActionOverride("RA#CAPT2",EscapeAreaDestroy(30))
+    ActionOverride("RA#CAPT3",EscapeAreaDestroy(30))
+    Continue()
+END
+
+// 2. The talk is over (RA#PoF 6 or later) and Vandermere is gone (he walked out after
+//    Justice) or dead (Vengeance, a fight, or before the talk): the captives are
+//    freed after the fight, never before it.
+IF
+  GlobalGT("RA#PoF","GLOBAL",5)
+  Global("RA#PoFCaptOut","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  OR(2)
+    !Exists("RA#VANDR")
+    Dead("RA#VANDR")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFCaptOut","GLOBAL",1)
+    ActionOverride("RA#CAPT1",DisplayStringHead(Myself,@5500))
+    ActionOverride("RA#CAPT2",DisplayStringHead(Myself,@5501))
+    ActionOverride("RA#CAPT3",DisplayStringHead(Myself,@5502))
+    ActionOverride("RA#CAPT1",EscapeAreaDestroy(30))
+    ActionOverride("RA#CAPT2",EscapeAreaDestroy(30))
+    ActionOverride("RA#CAPT3",EscapeAreaDestroy(30))
+    Continue()
+END

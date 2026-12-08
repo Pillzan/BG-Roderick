@@ -1,0 +1,19 @@
+// The Bridge District (AR0500), added to the top of the area's script by
+// RA_AREA_BLOCK (EVALUATE_BUFFER: the %ra_q_*% values come from lib/config.tpa,
+// %ra_q_pause_ok% from lib/platform.tpa). The quest's step 5.
+//
+// The map note: once Tomas has told where the captives are (RA#PoF 5 or later) and
+// Roderick is in the party, the door of Vandermere's house (the region Tran0527)
+// gets a note. Set once (RA#PoFHouseNote), so a note the player deletes does not
+// come back. Continue() lets the area's own blocks run.
+IF
+  GlobalGT("RA#PoF","GLOBAL",4)
+  Global("RA#PoFHouseNote","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFHouseNote","GLOBAL",1)
+    AddMapNote([%ra_q_house_note_x%.%ra_q_house_note_y%],@5505)
+    Continue()
+END

@@ -185,4 +185,30 @@ if decomp RA#TOMAS.DLG; then
     || { echo "check: RA#TOMAS.d: the first meeting does not use the EET chapters 16/17"; FAILED=1; }
 fi
 
+# Step 5: Vandermere's house keeps its BG2 names (AR0527, AR0528, AR0500); the tiers switch at chapter 18, the pause is 16/17.
+if decomp AR0527.BCS; then
+  $BLK any "$WORK/out/AR0527.baf" 'CreateCreature("RA#VGRD1",' 'GlobalLT("CHAPTER","GLOBAL",18)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0527.BCS: the tier-0 guard block does not use the EET chapters 18/16/17"; FAILED=1; }
+  $BLK any "$WORK/out/AR0527.baf" 'CreateCreature("RA#VGRB1",' 'GlobalGT("CHAPTER","GLOBAL",17)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0527.BCS: the tier-1 guard block does not use the EET chapters 18/16/17"; FAILED=1; }
+fi
+if decomp AR0528.BCS; then
+  $BLK any "$WORK/out/AR0528.baf" 'CreateCreature("RA#VANDR",' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0528.BCS: the Vandermere block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp AR0500.BCS; then
+  $BLK any "$WORK/out/AR0500.baf" 'Global("RA#PoFHouseNote","GLOBAL",0)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0500.BCS: the house's map note does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#VANDR.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#VANDR.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#VANDR.d" \
+    || { echo "check: RA#VANDR.d: the first meeting does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",5)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoF","GLOBAL",6)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Vandermere-dead block does not use the EET chapters 16/17"; FAILED=1; }
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the RA#PoF 7 block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+
 exit $FAILED
