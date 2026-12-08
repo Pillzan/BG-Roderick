@@ -22,7 +22,7 @@ This guide covers "The Price of Freedom", the quest of the Shadows of Amn compon
 
 - Roderick in the party. The quest only moves while he is with you. If you dismiss him, it stops where it is and goes on when he comes back; nothing is created twice.
 - Chapter 2 or later, and at least **two game days** after he joined.
-- The quest pauses in **Chapters 4 and 5**, when the party cannot come back for him. Nothing starts, spawns or talks then. It goes on in Chapter 6.
+- The quest pauses in **Chapters 4 and 5**, when the party cannot come back for him. Nothing starts or spawns then, and the scripted talks pause: Voss and Tomas only give a short line asking you to come back later if you click them. It goes on in Chapter 6. The first time you reach Chapter 4 with the quest under way, the journal adds one entry saying that Roderick's search must wait until you are back in Athkatla.
 - If you arrive in **Chapter 6 or later**, the two fights (the Docks and the house) are the stronger version, with one more enemy each.
 
 **The journal.** The quest has one title, "The Price of Freedom". Every entry names the place to go next, so you should never need this guide to know the next step.
@@ -54,7 +54,7 @@ If you talk to him by clicking him once the two days have passed, he starts the 
 
 **What triggers it.** You enter the Sea's Bounty (AR0313, the tavern in the Docks District) with Roderick in the party. Gerrit Voss stands in the east of the room, facing west. When the party comes near, he starts the talk himself.
 
-**What you do.** Listen. Voss's first words depend on how the Docks ended: he greets a party that talked Hobb down, one that read the ledger, one that paid, one that fought, one that walked away and one that sided with his men, each differently. Then he tells you the truth: Marianne Voss was his brother's widow, slavers took her and her son twelve years ago, and he paid every man who swore to sell them back. He has found one door: a warehouse on the Docks, where the slavers' agents collect payment after dark. He tells you to take whatever the agents carry, because it will name the man behind it all. You can ask why he tells you now, or just say you will find the warehouse. Either way the talk ends, the quest moves on and the journal adds an entry about the warehouse. A map note appears on the Docks at the warehouse door.
+**What you do.** Listen. Voss's first words depend on how the Docks ended: he greets a party that talked Hobb down, one that read the ledger, one that paid, one that fought, one that walked away and one that sided with his men, each differently. Then he tells you the truth: Marianne Voss was his brother's widow, slavers took her and her son twelve years ago, and he paid every man who swore to sell them back. He has found one door: a warehouse on the Docks, where the slavers' agents collect payment after dark. He tells you to take whatever the agents carry, because it will name the man behind it all. You can ask why he tells you now, or just say you will find the warehouse. Either way the talk ends, the quest moves on and the journal adds an entry about the warehouse. A map note at the warehouse door appears the next time you enter the Docks District.
 
 If you speak to him again, he repeats the lead. Without Roderick he only says he will say it to Ashford alone. In Chapters 4 and 5 he asks you to come back later.
 
@@ -62,7 +62,7 @@ If you speak to him again, he repeats the lead. Without Roderick he only says he
 
 ### Step 3: The Docks, after dark
 
-**Where.** The Docks District (AR0300), outside the warehouse door: the door to the empty house (`Door0415`), marked with the map note once Voss has given you the lead.
+**Where.** The Docks District (AR0300), outside the warehouse door: the door to the empty house (`Door0415`), marked with a map note, which appears the next time you enter the Docks District once Voss has given you the lead.
 
 **What triggers it.** It is **night**, Roderick is in the party and one of you stands near the warehouse door. Three smugglers appear (a thief of level 7, a thief of level 8 and a fighter of level 9). From Chapter 6 on there are four, stronger (four levels up, a quarter more hit points), and one of them is a mage who casts Web, Stinking Cloud and Magic Missile. They are neutral until the first of them has spoken.
 
@@ -92,7 +92,7 @@ Tomas then tells where Vandermere keeps his stock: a house in the Bridge Distric
 
 ### Step 5: The Bridge District, Vandermere's house
 
-**Where.** The Bridge District (AR0500). Vandermere's house has an unlocked door (`Door0527`); a map note marks it once Tomas has spoken. Inside are two floors: the ground floor (AR0527) and the cellar (AR0528), reached by the stairs on the west side of the ground floor.
+**Where.** The Bridge District (AR0500). Vandermere's house has an unlocked door (`Door0527`); a map note marks it the next time you enter the Bridge District after Tomas has spoken. Inside are two floors: the ground floor (AR0527) and the cellar (AR0528), reached by the stairs on the west side of the ground floor.
 
 **The ground floor.** Enter with Roderick in the party. Two guards and a mage stand east of the door and attack on sight (from Chapter 6, three guards and a mage, stronger). The mage casts Slow, Flame Arrow and Magic Missile (and Confusion in the stronger version). Beat them, then take the stairs down.
 
@@ -110,7 +110,7 @@ Justice and Vengeance never both happen. Redemption can come with either, and it
 
 **The captives.** Whichever way it ends, the captives are freed by script once the talk is over and Vandermere is gone or dead. If you fought him, they leave after the fight. After the cellar the journal says that Tomas is waiting to hear that they are out.
 
-**The chest.** In the cellar stands an unlocked chest, "Chest 1", near where Vandermere stands. It holds **2500 gold**: Vandermere's savings. Take it.
+**The gold.** Vandermere's strongbox holds **2500 gold**. It is not in a chest in the cellar: the party is paid when the house is done (the captives are out and Vandermere is dead or gone), and the journal entry for that step says so.
 
 **If Vandermere is dead before the talk** (the party met him with swords, or a spell caught him): the captives are freed all the same, and the quest goes on with its own journal entry and no outcome flag.
 
@@ -158,7 +158,7 @@ In Chapters 4 and 5 Voss says it can wait until you can stay an hour.
 | `RA#PoFVengeance` | Roderick killed Vandermere |
 | `RA#PoFUnforgiven` | Tomas could not forgive: Vengeance, no Redemption, trust 0, or Tomas dead |
 
-The hope ending needs Redemption, trust 1 or 2 and no Vengeance. Everything else is Unforgiven. The reward is the same for everyone: The Honest Lie +3, the party's 24000 XP and, from the chest in the cellar, 2500 gold. You also earn the usual experience for every enemy you kill.
+The hope ending needs Redemption, trust 1 or 2 and no Vengeance. Everything else is Unforgiven. The reward is the same for everyone: The Honest Lie +3, the party's 24000 XP and, from Vandermere's strongbox, 2500 gold, paid when the house is done. You also earn the usual experience for every enemy you kill.
 
 ## If a step does not trigger
 
@@ -166,14 +166,14 @@ The hope ending needs Redemption, trust 1 or 2 and no Vengeance. Everything else
 
 If a step still does not trigger, you can set it by hand with the console. Turn the console on (`Debug Mode=1` in `baldur.lua`), press the console key (Ctrl+Space) and type the lines below. The values are the quest's progress, `RA#PoF`. Setting it jumps the step, so use the smallest number that does the job. Entering the right area afterwards creates whatever it needs.
 
-- **The letter never comes (step 1).** It needs two game days after he joined, Chapter 2 or later and a city street, with no enemy in sight. Rest a day or two on a street, or click him. To skip the letter and Voss's wait, type `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",1)`. Voss is created when you enter the Sea's Bounty with Roderick in the party. The journal will have no entry for the letter.
+- **The letter never comes (step 1).** It needs two game days after he joined, Chapter 2 or later and a city street, with no enemy in sight. Rest a day or two on a street, or click him. To skip the letter, type `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",1)`; Voss's own talk still follows when you enter the Sea's Bounty. Voss is created when you enter the Sea's Bounty with Roderick in the party. The journal will have no entry for the letter.
 - **Voss is not there or does not speak (`RA#PoF` 1).** He appears in the east of the room at the Sea's Bounty. Walk into the tavern with Roderick in the party. If he is dead, take his note. To go on without him: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",2)`.
 - **No smugglers (`RA#PoF` 2).** It must be night, and one of you must stand at the warehouse door of the Docks (the map note). By day, wait until dark. If they do not appear, step away from the door and walk up to it again.
-- **The fight has begun but the ledger is missing (`RA#PoF` 3).** Search the agent's body, and the ground where he fell. If you cannot find it, type `CLUAConsole:CreateItem("RA#LEDGR")` and Roderick reads it. To skip the ledger altogether: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",4)`.
-- **No Tomas, or no talk (`RA#PoF` 4).** Enter the Temple of Ilmater with Roderick in the party. If you have not seen him, type `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",4)` and walk in again. To skip the talk (trust stays 0 unless you set it): `CLUAConsole:SetGlobal("RA#PoFTrust","GLOBAL",1)` and then `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",5)`.
-- **The house is empty (`RA#PoF` 5).** Go in by the unlocked door in the Bridge District with Roderick. The guards and the mage appear when you enter the ground floor, and Vandermere and the captives when you enter the cellar. If the house stays empty, type `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",5)` and enter again.
+- **The fight has begun but the ledger is missing (`RA#PoF` 3).** Search the agent's body, and the ground where he fell. If you cannot find it, type `CLUAConsole:CreateItem("RA#LEDGR")` and Roderick reads it. To skip the ledger altogether: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",4)`. Skipping the ledger means the justice reply in Vandermere's cellar, which needs the ledger in the pack, is not offered; give yourself one with `CLUAConsole:CreateItem("RA#LEDGR")` if you want it.
+- **No Tomas, or no talk (`RA#PoF` 4).** If Tomas is dead the quest moves on by itself; otherwise enter the temple with Roderick in the party. To skip the talk (trust stays 0 unless you set it): `CLUAConsole:SetGlobal("RA#PoFTrust","GLOBAL",1)` and then `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",5)`.
+- **The house is empty (`RA#PoF` 5).** Go in by the unlocked door in the Bridge District with Roderick. The guards and the mage appear when you enter the ground floor, and Vandermere and the captives when you enter the cellar. If the house stays empty, type `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",5)`, `CLUAConsole:SetGlobal("RA#PoFHouse","GLOBAL",0)` and `CLUAConsole:SetGlobal("RA#PoFCellar","GLOBAL",0)` and enter again.
 - **Vandermere does not talk (`RA#PoF` 5).** He talks when the party is near and he is neutral. If someone struck him first, the fight is on. After the fight, the quest goes on by itself.
-- **The captives do not leave, or the quest does not move on after the cellar (`RA#PoF` 6).** They leave once the talk is over and Vandermere is gone or dead; after rescue first, the quest waits for him to be gone or dead. Finish the fight. To set it by hand: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",7)`.
+- **The captives do not leave, or the quest does not move on after the cellar (`RA#PoF` 6).** They leave once the talk is over and Vandermere is gone or dead; after rescue first, the quest waits for him to be gone or dead. Finish the fight. To push it by hand, type `CLUAConsole:SetGlobal("RA#PoFCaptOut","GLOBAL",1)`; the quest then moves on once Vandermere is dead or gone, and the 2500 gold is paid at that moment (setting `RA#PoF` 7 yourself skips the gold).
 - **Tomas does not talk (`RA#PoF` 7).** Enter the temple with Roderick in the party and walk up to him. To set the outcome by hand before the closing talk, use the flags above, for example `CLUAConsole:SetGlobal("RA#PoFRedemption","GLOBAL",1)`. To skip the closing talk: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",8)` (and `CLUAConsole:SetGlobal("RA#PoFUnforgiven","GLOBAL",1)` if you want that ending).
 - **Voss does not give the reward (`RA#PoF` 8).** Walk into the Sea's Bounty with Roderick in the party and no enemy in sight. If Voss is dead, the quest closes by itself. The reward cannot be set by a global alone: if it never comes, type `CLUAConsole:CreateItem("RA#LIE3")` and give it to Roderick, then `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",9)`.
 - **The journal looks stuck.** Each entry says where to go next. If the entry and the globals disagree, set `RA#PoF` to the step the entry describes.
