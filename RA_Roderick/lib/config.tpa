@@ -239,4 +239,3 @@ OUTER_SET    ra_q_capt_face    = 0
 OUTER_SET    ra_q_chest_idx    = 6
 OUTER_SET    ra_q_chest_gold   = 2500
 OUTER_SET    ra_q_chest_stack  = 999
-OUTER_SET    ra_q_bribe        = 1500

@@ -3,7 +3,7 @@
 // answers with one of four replies. Roderick's lines are CHAIN interjections of his
 // joined dialogue RA#RODJ. Text in tra/english/quest.tra (@5400-@5599).
 // Compiled with EVALUATE_BUFFER (%ra_q_pause_ok% comes from lib/platform.tpa,
-// %ra_q_bribe% from lib/config.tpa).
+// nothing else from lib/config.tpa).
 //
 // States of RA#VANDR, in the order the engine tests them:
 //   no_rod       Roderick is not in the party: one line asking for him, then the
@@ -19,7 +19,8 @@
 //                       and Vandermere walks out (EscapeAreaDestroy)
 //     3 vengeance       he surrenders and Roderick kills him: sets RA#PoFVengeance, RA#PoF 6
 //     4 the bribe       Roderick refuses, the player may insist or turn back to choose; if they
-//                       insist they get the gold, Roderick refuses again and Vandermere attacks:
+//                       insist (RA#PoFBribed, a marker for the tests), Roderick refuses again
+//                       and Vandermere attacks, and no purse changes hands:
 //                       RA#PoF 6 and no outcome flag
 //   Justice and vengeance are in different branches and no path sets both.
 // The RA#PoF 6 and journal transitions are the last ones of their branches (j_end,
@@ -56,7 +57,7 @@ END
 
 IF ~~ THEN BEGIN bribe_argue
   SAY @5472
-  IF ~~ THEN REPLY @5473 DO ~GiveGoldForce(%ra_q_bribe%)~ GOTO bribe_end
+  IF ~~ THEN REPLY @5473 DO ~SetGlobal("RA#PoFBribed","GLOBAL",1)~ GOTO bribe_end
   IF ~~ THEN REPLY @5474 GOTO choose
 END
 
@@ -71,7 +72,7 @@ IF ~~ THEN BEGIN v_end
   SAY @5452
   IF ~~ THEN DO ~SetGlobal("RA#PoFVengeance","GLOBAL",1)
 SetGlobal("RA#PoF","GLOBAL",6)
-ActionOverride("RA#ROD",Attack("RA#VANDR"))~ UNSOLVED_JOURNAL @5491 EXIT
+Kill("RA#VANDR")~ UNSOLVED_JOURNAL @5491 EXIT
 END
 
 IF ~~ THEN BEGIN fight_end

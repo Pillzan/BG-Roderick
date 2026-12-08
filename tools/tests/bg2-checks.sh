@@ -749,13 +749,14 @@ if decomp RA#VANDR.DLG && decomp RA#RODJ.DLG; then
     $FLOW 1 'SetGlobal("RA#PoF'$o'","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
       || { echo "check: RA#VANDR.d: the transition that sets RA#PoF$o is missing, or does not reach RA#PoF 6"; FAILED=1; }
   done
-  $FLOW 1 'GiveGoldForce(' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
-    || { echo "check: RA#VANDR.d: the bribe does not reach RA#PoF 6"; FAILED=1; }
+  /usr/bin/grep -q 'GiveGold' "$T" && { echo "check: RA#VANDR.d pays gold: the bribe pays nothing"; FAILED=1; }
+  $FLOW 1 'SetGlobal("RA#PoFBribed","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",6)' "$T" "$J" \
+    || { echo "check: RA#VANDR.d: the bribe (insist) reply is missing or does not reach RA#PoF 6"; FAILED=1; }
   # Justice and vengeance exclude each other; the bribe sets no outcome; every path to RA#PoF 6 opens the journal.
   $EXC 'SetGlobal("RA#PoFJustice","GLOBAL",1)' 'RA#PoFVengeance' "$T" "$J" || { echo "check: RA#VANDR.d: a path sets RA#PoFJustice and then RA#PoFVengeance"; FAILED=1; }
   $EXC 'SetGlobal("RA#PoFVengeance","GLOBAL",1)' 'RA#PoFJustice' "$T" "$J" || { echo "check: RA#VANDR.d: a path sets RA#PoFVengeance and then RA#PoFJustice"; FAILED=1; }
   for o in Redemption Justice Vengeance; do
-    $EXC 'GiveGoldForce(' "RA#PoF$o" "$T" "$J" || { echo "check: RA#VANDR.d: the bribe branch sets RA#PoF$o"; FAILED=1; }
+    $EXC 'SetGlobal("RA#PoFBribed","GLOBAL",1)' "RA#PoF$o" "$T" "$J" || { echo "check: RA#VANDR.d: the bribe branch sets RA#PoF$o"; FAILED=1; }
   done
   # RA#PoFRedemption only comes with the rescue reply (which frees the captives at once).
   [ "$(/usr/bin/grep -c 'RA#PoFRedemption' "$T")" = 1 ] && [ "$(/usr/bin/grep -c 'SetGlobal("RA#PoFFreed","GLOBAL",1)' "$T")" = 1 ] \
@@ -764,7 +765,8 @@ if decomp RA#VANDR.DLG && decomp RA#RODJ.DLG; then
     || { echo "check: RA#VANDR.d: exactly four transitions (justice, vengeance, fight, bribe) must set RA#PoF 6, each with a journal entry"; FAILED=1; }
   # Justice moves him away; vengeance has Roderick attack him; the fights make him an enemy.
   /usr/bin/grep -q 'EscapeAreaDestroy' "$T" || { echo "check: RA#VANDR.d: the justice branch does not move Vandermere away (EscapeAreaDestroy)"; FAILED=1; }
-  /usr/bin/grep -q 'ActionOverride("RA#ROD",Attack("RA#VANDR"))' "$T" || { echo "check: RA#VANDR.d: the vengeance branch does not send Roderick at Vandermere"; FAILED=1; }
+  /usr/bin/grep -q 'Kill("RA#VANDR")' "$T" || { echo "check: RA#VANDR.d: the vengeance branch does not kill Vandermere with Kill()"; FAILED=1; }
+  $FLOW 1 'SetGlobal("RA#PoFVengeance","GLOBAL",1)' 'Kill("RA#VANDR")' "$T" "$J" || { echo "check: RA#VANDR.d: the vengeance transition does not reach Kill()"; FAILED=1; }
   [ "$(/usr/bin/grep -c 'Enemy()' "$T")" = 2 ] || { echo "check: RA#VANDR.d: the two fight branches (the fight after the rescue and the bribe) must turn him hostile"; FAILED=1; }
   # Roderick speaks in the talk: the interjections are RA#RODJ's.
   [ "$(/usr/bin/grep -c 'EXTERN ~RA#RODJ~' "$T")" -ge 5 ] || { echo "check: RA#VANDR.d has too few Roderick interjections (EXTERN RA#RODJ)"; FAILED=1; }
@@ -778,12 +780,11 @@ if decomp RA#ROD.BCS; then
   if $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFJustice"' || $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFVengeance"' || $BLKQ any "$B" 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFRedemption"'; then
     echo "check: RA#ROD.BCS sets an outcome flag when Vandermere dies"; FAILED=1
   fi
-  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoFVengeance","GLOBAL",1)' 'Global("RA#PoF","GLOBAL",6)' '!Dead("RA#VANDR")' 'Attack("RA#VANDR")' \
-    || { echo "check: RA#ROD.BCS: after the vengeance reply Roderick does not keep attacking Vandermere"; FAILED=1; }
+  ! /usr/bin/grep -q 'Attack("RA#VANDR")' "$B" || { echo "check: RA#ROD.BCS still has an Attack block against Vandermere"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoFVengeance","GLOBAL",1)' 'Global("RA#PoFVengLine","GLOBAL",0)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoFVengLine","GLOBAL",1)' 'DisplayStringHead(Myself,' \
     || { echo "check: RA#ROD.BCS has no once-only line for Roderick after the killing"; FAILED=1; }
-  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' 'AddJournalEntry(' "$PAUSE1" "$PAUSE2" \
-    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 7 once the captives are free"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' 'AddJournalEntry(' 'OR(2)' 'Dead("RA#VANDR")' '!Exists("RA#VANDR")' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 7 once the captives are free and Vandermere is dead or gone"; FAILED=1; }
 fi
 # The journal entries name the house, the Bridge District, and (for the next step) the Temple of Ilmater in the Slums.
 for n in 5490 5491 5492 5495 5496; do
