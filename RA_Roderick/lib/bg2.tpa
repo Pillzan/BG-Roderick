@@ -10,7 +10,8 @@
 //   RA#RODP.DLG  post dialogue (wait here, go back to the Sea's Bounty, rejoin)
 //   RA#RODJ.DLG  joined dialogue (no talks in version 1; created for the table)
 //   RA#RODB.DLG  banter file (created for the table; the banters with Elara
-//                are added to it and to ED#E2B by bg2/dlg/elara.d)
+//                are added to it and to ED#E2B by bg2/dlg/elara.d, those with
+//                Isolde to it and to IS#I2B by bg2/dlg/isolde.d)
 //   RA#ROD.BCS   his override script (the end of the scene)
 //   RA#DEBT.BCS  the collectors' script (bg2/baf/debt.baf)
 //   RA#RODD.BCS  dream script (empty in version 1)
@@ -368,6 +369,18 @@ ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~) BEGIN
   COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/elara.d~
 END ELSE BEGIN
   PRINT @8
+END
+
+// Banters with Isolde (bg2/dlg/isolde.d, text tra/english/bg2_isolde.tra): the
+// same scheme with RA#BIsolde / RA#BIsoldeTimer and her banter file IS#I2B.
+// Roderick reads IS#I2RomActive (1 = active) and never writes an IS# global;
+// her rivalry globals are not read at all.
+OUTER_SPRINT ra_bisolde_when ~InParty("%ra_isolde_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_isolde_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_isolde_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BIsoldeTimer","GLOBAL")~
+OUTER_SPRINT ra_bisolde_next ~IncrementGlobal("RA#BIsolde","GLOBAL",1) RealSetGlobalTimer("RA#BIsoldeTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/isolde.d~
+END ELSE BEGIN
+  PRINT @9
 END
 
 COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~

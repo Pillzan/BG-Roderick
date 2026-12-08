@@ -21,3 +21,4 @@ RA#DEBT.BCS
 # patched: PDIALOG.2DA
 # patched: INTERDIA.2DA
 # patched: ED#E2B.DLG
+# patched: IS#I2B.DLG

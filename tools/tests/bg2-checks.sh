@@ -239,10 +239,10 @@ python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT2.CRE" script_name=RA#DEBT
 if [ -f "$OV/ED#E2B.DLG" ]; then
   if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ELARA_DV='ED#ELARA'; CH3=15; else ELARA_DV='ED#E2'; CH3=3; fi
   decomp ED#E2B.DLG && {
-    python3 -I "$REPO_DIR/tools/tests/banter_states.py" "$ELARA_DV" "$CH3" 1200 \
+    python3 -I "$REPO_DIR/tools/tests/banter_states.py" RA#BElara ED#E2B ED#E2RomActive "$ELARA_DV" "$CH3" 1200 \
       "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
     # Banter 12 branches on her romance: variant for 1 and for every other value.
-    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" elara "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
     pos=$(/usr/bin/grep -cE '(^|[^!])Global\("ED#E2RomActive","GLOBAL",1\)' "$WORK/out/RA#RODB.d")
     neg=$(/usr/bin/grep -cF '!Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
     [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no ED#E2RomActive 1 / not 1 branch"; FAILED=1; }
@@ -255,6 +255,34 @@ if [ -f "$OV/ED#E2B.DLG" ]; then
   /usr/bin/grep -qE '^@4000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @4000"; FAILED=1; }
 else
   echo "note: ED#E2B.DLG not in override: Elara banter checks skipped"
+fi
+
+# ----------------------------------------------------------------------------
+# Task 7: the twelve banters with Isolde (bg2/dlg/isolde.d), only when her
+# banter file exists. Roderick reads IS#I2RomActive and never writes an IS# global
+# or reads her rivalry globals.
+# ----------------------------------------------------------------------------
+if [ -f "$OV/IS#I2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ISOLDE_DV='IS#ISOL'; CH3=15; else ISOLDE_DV='IS#I2'; CH3=3; fi
+  decomp IS#I2B.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/banter_states.py" RA#BIsolde IS#I2B IS#I2RomActive "$ISOLDE_DV" "$CH3" 1200 \
+      "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" isolde "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    # Banter 12 branches on her romance: variant for 1 and for every other value.
+    pos=$(/usr/bin/grep -cE '(^|[^!])Global\("IS#I2RomActive","GLOBAL",1\)' "$WORK/out/RA#RODB.d")
+    neg=$(/usr/bin/grep -cF '!Global("IS#I2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no IS#I2RomActive 1 / not 1 branch"; FAILED=1; }
+  }
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal)\("IS#' "$WORK/out/RA#RODB.d" \
+    || { echo "check: RA#RODB.DLG writes an IS# global"; FAILED=1; }
+  /usr/bin/grep -qE '^@4300 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_isolde.tra" || { echo "check: tra/english/bg2_isolde.tra has no @4300"; FAILED=1; }
+else
+  echo "note: IS#I2B.DLG not in override: Isolde banter checks skipped"
+fi
+
+# Roderick never reads or writes Isolde's rivalry globals (IS#Riv...).
+if /usr/bin/grep -rq 'IS#Riv' "$REPO_DIR/RA_Roderick" "$REPO_DIR/tools/tests" --exclude=bg2-checks.sh; then
+  echo "check: a Roderick file mentions an IS#Riv global"; FAILED=1
 fi
 
 # No @number is defined in two tra files (WeiDU keeps only one of them).
