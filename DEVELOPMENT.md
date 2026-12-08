@@ -137,6 +137,16 @@ Talk 3 (`RA#Friend` 5, `bg2/dlg/friendship.d`) has 15 opening states with mutual
 
 Talk 4 (`RA#Friend` 7): the mocking reply exists twice with the same text. Under `Global("RA#FrSupport","GLOBAL",0)` it sets `RA#FrMocked` 1; under the negation it sets nothing. The check `friend_checks.py mock` pins this, and `dlg_exclude.py` shows no path of it sets `RA#FrSupport`.
 
+## Friendship talks 5-8 and the chapter 6 skip
+
+The gates of talks 5-8 are in the raise blocks of `bg2/baf/RA#ROD.baf` (waiting values 8, 10, 12, 14): talk 5 needs `RA#PoF` above 0, talk 6 chapter 3 or later (`%ra_ch_3_less%`), talk 7 `RA#PoF` above 4, talk 8 `RA#PoF` 9. These blocks name `RA#PoF` but are not quest blocks: they run in every chapter (no pause in chapters 4 and 5), and the quest-block tests in `bg2-checks.sh` and `friend_checks.py order` leave out blocks that name `RA#Friend`.
+
+Skip: in chapter 6 or later (`GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)`) a waiting value whose talk gate fails goes up by 2 without a talk: 8 when `RA#PoF` is 0, 12 when below 5, 14 when below 9. Each condition is the exact negation of its raise gate, and no timer is read. Talk 10's skip (18) comes with talk 10.
+
+Flags: talk 5's "hear him out" reply sets `RA#FrFamily` 1. Talk 6's open reply sets `RA#FrHeritage` 1 and the shut-out reply 2; a third reply sets nothing. Talk 7 is the private look back after the Tomas scene: it does not repeat the confession (that he suspected the job, took the money, and that the rent was behind: `quest.tra` @5314) but what he held back, that the night he was paid was a happy one. Its support reply sets `RA#FrSupport` 1; the cold reply exists twice with exclusive triggers and sets `RA#FrMocked` only while `RA#FrSupport` is 0 (as in talk 4). `friend_checks.py setters` and `mock ... 13 support` pin this, and `dlg_exclude.py` shows no path sets two of the flags.
+
+Talk 8 has five opening states on RA#Friend 15: Justice 1 (carries Vengeance 0) forgiven or not (`RA#PoFUnforgiven` 0 / 1), Vengeance 1 (one state: `tomas.d` always sets Unforgiven 1 after vengeance, so the text does not name Tomas's answer), and neither forgiven or not. Replies and follow-ups are shared by outcome. The text says nothing about what became of Vandermere after he walked out, or how he died when neither flag is set (the quest only knows he is dead or gone). `friend_checks.py variants` samples random worlds with the three outcome flags kept to 0 or 1 (`BOOL`).
+
 ### Verified against the game files (the Steam BG2:EE install)
 
 Read from the CRE script-name field (0x280) of every creature in the key file, and from the decompiled `BALDUR`, `AERIE`, `JAHEIRA`, `VICONIA` scripts. All hold, so none was dropped:

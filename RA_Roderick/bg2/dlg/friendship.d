@@ -18,6 +18,13 @@
 //   Talk 2   RA#Friend 3                         curiosity about the protagonist
 //   Talk 3   RA#Friend 5                         who he failed with (15 opening states)
 //   Talk 4   RA#Friend 7                         his rules as a thief; may set RA#FrMocked
+//   Talk 5   RA#Friend 9    RA#PoF 1 or more    his family; hearing him out sets RA#FrFamily
+//   Talk 6   RA#Friend 11   chapter 3 or later  the heritage; sets RA#FrHeritage 1 (open) or 2 (shut out)
+//   Talk 7   RA#Friend 13   RA#PoF 5 or more    what he held back from Tomas; sets RA#FrSupport or RA#FrMocked
+//   Talk 8   RA#Friend 15   RA#PoF 9            the cellar's aftermath (5 opening states on the outcome flags)
+//
+// The gates of talks 5-8 are in the raise blocks of bg2/baf/RA#ROD.baf, with the chapter 6
+// skip; the states below carry only the counter value and the chapter stop.
 
 APPEND ~RA#RODJ~
 
@@ -349,6 +356,194 @@ END
 
 IF ~~ THEN BEGIN ra_f4_curt
   SAY @6248
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 5: his family ----------------------------------------------------------
+// RA#Friend 9 (gate in the raise block: RA#PoF 1 or more). Hearing him out sets
+// RA#FrFamily 1; no other reply sets anything.
+IF ~Global("RA#Friend","GLOBAL",9)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f5
+  SAY @6320
+  IF ~~ THEN REPLY @6321 DO ~%ra_friend_next% SetGlobal("RA#FrFamily","GLOBAL",1)~ GOTO ra_f5_hear
+  IF ~~ THEN REPLY @6322 DO ~%ra_friend_next%~ GOTO ra_f5_tease
+  IF ~~ THEN REPLY @6323 DO ~%ra_friend_next%~ GOTO ra_f5_curt
+END
+
+IF ~~ THEN BEGIN ra_f5_hear
+  SAY @6324
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f5_tease
+  SAY @6325
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f5_curt
+  SAY @6326
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 6: the heritage ----------------------------------------------------------
+// RA#Friend 11 (gate in the raise block: chapter 3 or later). Opening up sets
+// RA#FrHeritage 1, shutting him out sets 2, the joke sets nothing: never both.
+IF ~Global("RA#Friend","GLOBAL",11)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f6
+  SAY @6400
+  IF ~~ THEN REPLY @6401 DO ~%ra_friend_next% SetGlobal("RA#FrHeritage","GLOBAL",1)~ GOTO ra_f6_open
+  IF ~~ THEN REPLY @6402 DO ~%ra_friend_next% SetGlobal("RA#FrHeritage","GLOBAL",2)~ GOTO ra_f6_shut
+  IF ~~ THEN REPLY @6403 DO ~%ra_friend_next%~ GOTO ra_f6_joke
+END
+
+IF ~~ THEN BEGIN ra_f6_open
+  SAY @6404
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f6_shut
+  SAY @6405
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f6_joke
+  SAY @6406
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 7: what he held back ------------------------------------------------------
+// RA#Friend 13 (gate in the raise block: RA#PoF 5 or more). The support reply sets
+// RA#FrSupport 1. The cold reply exists twice with the same text and exclusive
+// triggers, as in talk 4: while RA#FrSupport is 0 it sets RA#FrMocked 1, otherwise it
+// sets nothing. No path sets both flags.
+IF ~Global("RA#Friend","GLOBAL",13)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f7
+  SAY @6480
+  IF ~~ THEN REPLY @6481 DO ~%ra_friend_next% SetGlobal("RA#FrSupport","GLOBAL",1)~ GOTO ra_f7_support
+  IF ~Global("RA#FrSupport","GLOBAL",0)~ THEN REPLY @6482 DO ~%ra_friend_next% SetGlobal("RA#FrMocked","GLOBAL",1)~ GOTO ra_f7_cold
+  IF ~!Global("RA#FrSupport","GLOBAL",0)~ THEN REPLY @6482 DO ~%ra_friend_next%~ GOTO ra_f7_cold
+  IF ~~ THEN REPLY @6483 DO ~%ra_friend_next%~ GOTO ra_f7_thanks
+END
+
+IF ~~ THEN BEGIN ra_f7_support
+  SAY @6484
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f7_cold
+  SAY @6485
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f7_thanks
+  SAY @6486
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 8: after the cellar --------------------------------------------------------
+// RA#Friend 15 (gate in the raise block: RA#PoF 9). Five opening states on the quest's
+// outcome flags. RA#PoFUnforgiven is 0 (the guarded beginning) or 1; RA#PoFJustice and
+// RA#PoFVengeance are 0 or 1 and never both 1 (different branches of vandr.d). Justice
+// carries Vengeance 0, so the states exclude each other even if a flag were wrong.
+// Vengeance 1 is one state for both values of Unforgiven: tomas.d always sets Unforgiven
+// 1 after vengeance, so the text does not depend on it. Replies and follow-ups are shared
+// by outcome. No state says what became of Vandermere after he walked out, or how he
+// died when neither flag is set. No reply sets a flag.
+IF ~Global("RA#Friend","GLOBAL",15)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFJustice","GLOBAL",1)
+Global("RA#PoFVengeance","GLOBAL",0)
+Global("RA#PoFUnforgiven","GLOBAL",0)~ THEN BEGIN ra_f8_justice_hope
+  SAY @6560
+  IF ~~ THEN REPLY @6566 DO ~%ra_friend_next%~ GOTO ra_f8_j_right
+  IF ~~ THEN REPLY @6567 DO ~%ra_friend_next%~ GOTO ra_f8_j_wish
+  IF ~~ THEN REPLY @6568 DO ~%ra_friend_next%~ GOTO ra_f8_j_lie
+END
+
+IF ~Global("RA#Friend","GLOBAL",15)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFJustice","GLOBAL",1)
+Global("RA#PoFVengeance","GLOBAL",0)
+Global("RA#PoFUnforgiven","GLOBAL",1)~ THEN BEGIN ra_f8_justice_unf
+  SAY @6561
+  IF ~~ THEN REPLY @6566 DO ~%ra_friend_next%~ GOTO ra_f8_j_right
+  IF ~~ THEN REPLY @6567 DO ~%ra_friend_next%~ GOTO ra_f8_j_wish
+  IF ~~ THEN REPLY @6568 DO ~%ra_friend_next%~ GOTO ra_f8_j_lie
+END
+
+IF ~Global("RA#Friend","GLOBAL",15)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFVengeance","GLOBAL",1)~ THEN BEGIN ra_f8_vengeance
+  SAY @6562
+  IF ~~ THEN REPLY @6569 DO ~%ra_friend_next%~ GOTO ra_f8_v_share
+  IF ~~ THEN REPLY @6570 DO ~%ra_friend_next%~ GOTO ra_f8_v_worse
+  IF ~~ THEN REPLY @6571 DO ~%ra_friend_next%~ GOTO ra_f8_v_blame
+END
+
+IF ~Global("RA#Friend","GLOBAL",15)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFJustice","GLOBAL",0)
+Global("RA#PoFVengeance","GLOBAL",0)
+Global("RA#PoFUnforgiven","GLOBAL",0)~ THEN BEGIN ra_f8_neither_hope
+  SAY @6563
+  IF ~~ THEN REPLY @6572 DO ~%ra_friend_next%~ GOTO ra_f8_n_fight
+  IF ~~ THEN REPLY @6573 DO ~%ra_friend_next%~ GOTO ra_f8_n_better
+  IF ~~ THEN REPLY @6574 DO ~%ra_friend_next%~ GOTO ra_f8_n_pebbles
+END
+
+IF ~Global("RA#Friend","GLOBAL",15)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFJustice","GLOBAL",0)
+Global("RA#PoFVengeance","GLOBAL",0)
+Global("RA#PoFUnforgiven","GLOBAL",1)~ THEN BEGIN ra_f8_neither_unf
+  SAY @6564
+  IF ~~ THEN REPLY @6572 DO ~%ra_friend_next%~ GOTO ra_f8_n_fight
+  IF ~~ THEN REPLY @6573 DO ~%ra_friend_next%~ GOTO ra_f8_n_better
+  IF ~~ THEN REPLY @6574 DO ~%ra_friend_next%~ GOTO ra_f8_n_pebbles
+END
+
+IF ~~ THEN BEGIN ra_f8_j_right
+  SAY @6575
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_j_wish
+  SAY @6576
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_j_lie
+  SAY @6577
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_v_share
+  SAY @6578
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_v_worse
+  SAY @6579
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_v_blame
+  SAY @6580
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_n_fight
+  SAY @6581
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_n_better
+  SAY @6582
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f8_n_pebbles
+  SAY @6583
   IF ~~ THEN EXIT
 END
 

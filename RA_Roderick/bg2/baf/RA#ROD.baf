@@ -389,6 +389,89 @@ THEN
     IncrementGlobal("RA#Friend","GLOBAL",1)
 END
 
+// Talk 5: the timer has run out and the quest's letter has come (RA#PoF 1 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",8)
+  GlobalGT("RA#PoF","GLOBAL",0)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 6: the timer has run out and the party is in chapter 3 or later.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",10)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_3_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 7: the timer has run out and the Tomas scene is behind them (RA#PoF 5 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",12)
+  GlobalGT("RA#PoF","GLOBAL",4)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 8: the timer has run out and the quest is closed (RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",14)
+  Global("RA#PoF","GLOBAL",9)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// The chapter 6 skip. From chapter 6 on, a talk whose gate is not met does not wait:
+// the counter moves past it, so the chain always reaches talks 11 and 12 (a player
+// who never took the quest on gets no talk 5, 7 or 8). Each condition is the exact
+// negation of the talk's raise block above, so a raise and a skip never both fire.
+// No timer: nothing is said, so there is nothing to space out. The counter goes from
+// the waiting value of the skipped talk to the waiting value of the next.
+// Talk 5 (needs RA#PoF 1 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",8)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  Global("RA#PoF","GLOBAL",0)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 7 (needs RA#PoF 5 or more).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",12)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",5)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 8 (needs RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",14)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",9)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
 // A talk is ready (RA#Friend odd): start it once it is safe to talk. Both can
 // talk, nobody sleeps, no combat, no enemy in sight, and no quest talk has
 // started in the last RA#FrGap seconds (every quest start block sets it). The

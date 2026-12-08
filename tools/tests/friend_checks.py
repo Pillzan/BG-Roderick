@@ -4,7 +4,7 @@
 Usage:
   friend_checks.py order BAF
       Every block that holds RA#Friend or RA#FrTimer comes after every quest
-      block (a block that names RA#PoF").
+      block (a block that names RA#PoF" and not RA#Friend).
   friend_checks.py replies D DELAY CH7
       In the decompiled RA#RODJ.d: every state whose trigger names RA#Friend is
       an opening state; it carries !GlobalGT("CHAPTER","GLOBAL",CH7), has at
@@ -28,11 +28,18 @@ Usage:
       world the Elara and Isolde states must be False() and no other state
       may name an ED#, IS#, RA#BElara or RA#BIsolde global; in the present world
       other states may name them only negated.
-  friend_checks.py mock D CH7
-      Talk 4 (RA#Friend 7): exactly one reply sets RA#FrMocked 1, only with
-      Global("RA#FrSupport","GLOBAL",0); it has a twin reply with the same text
-      under !Global("RA#FrSupport","GLOBAL",0) that sets nothing; no other
-      transition of the talk sets RA#FrMocked or RA#FrSupport.
+  friend_checks.py mock D CH7 [VALUE [support]]
+      Talk 4 (RA#Friend 7, the default VALUE): exactly one reply sets RA#FrMocked 1,
+      only with Global("RA#FrSupport","GLOBAL",0); it has a twin reply with the same
+      text under !Global("RA#FrSupport","GLOBAL",0) that sets nothing; no other
+      transition of the talk sets RA#FrMocked or RA#FrSupport. With "support"
+      (talk 7, VALUE 13) exactly one other reply sets RA#FrSupport 1 and no reply
+      sets both flags.
+  friend_checks.py setters D VALUE NEEDLE...
+      Exactly one opening state on RA#Friend VALUE. Each NEEDLE (an action
+      string) is held by exactly one of its replies, that reply also raises the
+      counter, no reply holds two NEEDLEs, no other reply of the state and no
+      follow-up state sets any RA#Fr flag.
 """
 import os
 import re
@@ -55,7 +62,8 @@ sq = lambda s: re.sub(r"\s+", "", s)
 
 def order(path):
     b = baf_blocks.blocks(path)
-    quest = [i for i, x in enumerate(b) if 'RA#PoF"' in x]
+    # A friendship raise or skip block may read RA#PoF; it is not a quest block.
+    quest = [i for i, x in enumerate(b) if 'RA#PoF"' in x and "RA#Friend" not in x]
     fr = [i for i, x in enumerate(b) if "RA#Friend" in x or "RA#FrTimer" in x]
     if not quest or not fr:
         print("no quest blocks (%d) or friendship blocks (%d)" % (len(quest), len(fr)))
@@ -155,6 +163,10 @@ def atom_value(tok, world):
     return v != neg
 
 
+# Quest outcome flags are set to 1 only, never to another value.
+BOOL = {"ra#pofunforgiven", "ra#pofjustice", "ra#pofvengeance"}
+
+
 def variant_problems(opening, value, ch7, samples=30000):
     """opening: list of (label, squashed trigger)."""
     import random
@@ -172,7 +184,7 @@ def variant_problems(opening, value, ch7, samples=30000):
         p = rnd.choice((0.2, 0.5, 0.8))
         world = {k: rnd.random() < p for k in keys}
         for g in gl:
-            world[g] = rnd.randint(0, 5)
+            world[g] = rnd.randint(0, 1) if g in BOOL else rnd.randint(0, 5)
         world["chapter"] = rnd.randint(1, ch7)
         world["ra#friend"] = value
         true = [l for l, ts in toks.items() if evaluate(ts, world)]
@@ -260,12 +272,12 @@ REPLY = re.compile(
 )
 
 
-def mock(path, ch7):
+def mock(path, ch7, value=7, support=False):
     text = re.sub(r"/\*.*?\*/", "", open(path, encoding="latin-1").read(), flags=re.S)
     starts = [(s.start(), s.group("label"), sq(s.group("trig"))) for s in STATE.finditer(text)]
-    op = [i for i, (_, _, t) in enumerate(starts) if 'Global("RA#Friend","GLOBAL",7)' in t]
+    op = [i for i, (_, _, t) in enumerate(starts) if 'Global("RA#Friend","GLOBAL",%d)' % value in t]
     if len(op) != 1:
-        print("%d opening states on RA#Friend 7" % len(op))
+        print("%d opening states on RA#Friend %d" % (len(op), value))
         return 1
     pos, label, _ = starts[op[0]]
     end = starts[op[0] + 1][0] if op[0] + 1 < len(starts) else len(text)
@@ -283,11 +295,17 @@ def mock(path, ch7):
         print("the mocking reply has %d twins (want 1)" % len(twins)); return 1
     if '!Global("RA#FrSupport","GLOBAL",0)' not in twins[0][0] or "RA#FrMocked" in twins[0][2] or "RA#FrSupport" in twins[0][2]:
         print("the twin reply is not exclusive or sets a flag: %s / %s" % twins[0][0:3:2]); bad = 1
+    sup = [r for r in rs if 'SetGlobal("RA#FrSupport","GLOBAL",1)' in r[2]]
+    if support:
+        if len(sup) != 1:
+            print("%d replies set RA#FrSupport 1 (want 1)" % len(sup)); return 1
+        if sup[0] is setting[0] or "RA#FrMocked" in sup[0][2] or "RA#FrSupport\",\"GLOBAL\",0" in sup[0][0]:
+            print("the support reply is the mocking reply, sets RA#FrMocked or is under a RA#FrSupport 0 test"); bad = 1
     for _, _, act in rs:
-        if "RA#FrSupport\",\"GLOBAL\",1" in act or "RA#FrSupport\",\"GLOBAL\",2" in act:
-            print("talk 4 sets RA#FrSupport"); bad = 1
+        if not support and ("RA#FrSupport\",\"GLOBAL\",1" in act or "RA#FrSupport\",\"GLOBAL\",2" in act):
+            print("the talk sets RA#FrSupport"); bad = 1
         if 'IncrementGlobal("RA#Friend","GLOBAL",1)' not in act:
-            print("a talk 4 reply lacks the counter"); bad = 1
+            print("a reply of the talk lacks the counter"); bad = 1
     # nothing after the opening state sets the flags
     lbls = set(re.findall(r"GOTO\s+(\S+)", body))
     for l in lbls:
@@ -296,6 +314,40 @@ def mock(path, ch7):
             a = starts[i[0]][0]
             b = starts[i[0] + 1][0] if i[0] + 1 < len(starts) else len(text)
             if "RA#FrMocked" in text[a:b] or "RA#FrSupport" in text[a:b]:
+                print("follow-up %s sets a flag" % l); bad = 1
+    return bad
+
+
+def setters(path, value, needles):
+    text = re.sub(r"/\*.*?\*/", "", open(path, encoding="latin-1").read(), flags=re.S)
+    starts = [(s.start(), s.group("label"), sq(s.group("trig"))) for s in STATE.finditer(text)]
+    op = [i for i, (_, _, t) in enumerate(starts) if 'Global("RA#Friend","GLOBAL",%d)' % value in t]
+    if len(op) != 1:
+        print("%d opening states on RA#Friend %d (want 1)" % (len(op), value))
+        return 1
+    pos, label, _ = starts[op[0]]
+    end = starts[op[0] + 1][0] if op[0] + 1 < len(starts) else len(text)
+    body = text[pos:end]
+    rs = [(sq(m.group("cond")), m.group("rt"), sq(m.group("act") or "")) for m in REPLY.finditer(body)]
+    bad = 0
+    need = [sq(n) for n in needles]
+    for n in need:
+        hit = [r for r in rs if n in r[2]]
+        if len(hit) != 1:
+            print("%d replies hold %s (want 1)" % (len(hit), n)); bad = 1
+        elif 'IncrementGlobal("RA#Friend","GLOBAL",1)' not in hit[0][2]:
+            print("the reply that holds %s lacks the counter" % n); bad = 1
+    for r in rs:
+        if sum(1 for n in need if n in r[2]) > 1:
+            print("one reply holds two of the flag settings: %s" % r[2]); bad = 1
+        if 'SetGlobal("RA#Fr' in r[2] and not any(n in r[2] for n in need):
+            print("a reply sets a flag that is not in the list: %s" % r[2]); bad = 1
+    for l in set(re.findall(r"GOTO\s+(\S+)", body)):
+        i = [k for k, s in enumerate(starts) if s[1] == l]
+        if i:
+            a = starts[i[0]][0]
+            b = starts[i[0] + 1][0] if i[0] + 1 < len(starts) else len(text)
+            if 'SetGlobal("RA#Fr' in text[a:b]:
                 print("follow-up %s sets a flag" % l); bad = 1
     return bad
 
@@ -311,5 +363,7 @@ if __name__ == "__main__":
     if a[1] == "variants-src":
         sys.exit(variants_src(a[2], a[3], a[4], a[5], a[6]))
     if a[1] == "mock":
-        sys.exit(mock(a[2], a[3]))
+        sys.exit(mock(a[2], a[3], int(a[4]) if len(a) > 4 else 7, len(a) > 5 and a[5] == "support"))
+    if a[1] == "setters":
+        sys.exit(setters(a[2], int(a[3]), a[4:]))
     sys.exit(2)

@@ -65,3 +65,77 @@
 @6246 = ~Fair, and not even wrong. (He nods, unoffended.) A good excuse and a good rule look alike from the outside. The difference is whether you keep it when it costs you, and I have, three times of four. I'll let your doubt do some of the keeping honest on the fourth.~
 @6247 = ~(He laughs, a half-beat late.) Politely, always. I say "if you please" to every tumbler. (He deals the rest face down and does not look up for a moment.) Fair. A man with a code should expect to be teased for it, and I admit that the tailoring is flimsy. But it is the only tailoring I own.~
 @6248 = ~Dealing. (He deals.) I am a poor player and an honest dealer, which is the whole of my reputation at cards. We'll talk rules another night.~
+
+// --- 5. His family (@6320-@6399) ---
+// Gate: the quest's letter has come (RA#PoF 1 or more), so it may play before or after the
+// confession to Tomas; it says nothing of what he knew. The locksmith father and the tavern
+// mother are as in the quest (the rent a month behind, the fee that outweighed two years of
+// the father's work) and the design (section 7). It does not say whether they are alive.
+// Hearing him out (@6321) sets RA#FrFamily.
+@6320 = ~(He is mending a strap, the needle in one hand and the other end clamped between his teeth. He takes it out to speak.) My father was a locksmith, and my mother worked the taproom of a tavern two streets from his shop. Between them they knew every secret in the district and kept all of them, which I suppose was the family trade. We were never short of work. We were short of coin, which is not the same thing, and it ran that house the way weather runs a farm. When the rent was late my mother stopped singing under her breath, and I learned to hear her stop from the next room. (He bites off the thread.) I haven't said much about them since I left Athkatla. Would you like to hear it, or shall I go back to the strap?~
+@6321 = ~Go on. I'd like to hear about them.~
+@6322 = ~A locksmith's son who picks locks for a living. Your father must have been proud.~
+@6323 = ~Mend your strap, Roderick. I'm not in the mood.~
+@6324 = ~Then I'll tell you the part that's mine to tell. My father had hands like roots, and he apologised to every lock he opened, in a murmur, as if he'd woken it in the night. My mother sang while she scrubbed the tables and believed nobody could hear. Neither of them ever asked me where my coin came from, and I never offered. (He turns the strap over.) I used to call that tact. I'm less sure of the word these days. Thank you for letting me. Nobody ever asks about the people who raised the thief.~
+@6325 = ~(He laughs, and it is a real one.) Proud is not the word. He hung the first lock I ever picked on a nail in the shop and told me it was the worst work he had ever seen. Then he spent a week showing me how to do it properly. That is how a locksmith says he loves you. He'd have been suspicious of you for about a fortnight, and then he'd have liked you. He liked people who made his work harder.~
+@6326 = ~(He puts the strap down without offence.) Quite right. A man who talks about his family over a strap has chosen his moment badly. It will keep. Families do, whatever else they do.~
+
+// --- 6. The heritage (@6400-@6479) ---
+// Gate: chapter 3 or later. He is curious, never afraid, never after it. Opening up (@6401)
+// sets RA#FrHeritage 1, shutting him out (@6402) sets 2, the joke (@6403) sets nothing.
+// Nothing here says what the protagonist has been through in Spellhold or the Underdark.
+@6400 = ~(He is lying on his back in the grass with a stalk between his teeth, looking at nothing in particular.) May I ask the rude question? I've been very good about it for a long while. Everyone who hears about your blood puts on a worried face, and I have been trying to find mine, and it keeps coming out curious. So. What is it like, carrying that? I don't mean the fear. I assume you've had your fill of other people's. I mean the ordinary days. Do you feel it? Does it lean on you?~
+@6401 = ~Honestly? It leans, some nights. I'm glad someone asks.~
+@6402 = ~That's not something I talk about, Roderick.~
+@6403 = ~Like a stone in a boot. Walk long enough and you stop mentioning it.~
+@6404 = ~Thank you. I know that cost you something, and I won't spend it. (He sits up.) I'll tell you what I think, since I've been chewing on it. A blade is not a murderer, and a bloodline is a blade at most. I have watched you for a good while, and whatever is in there, the one who decides what to do with it has been you, every time, and some of those times it cost you dearly. I'm not afraid of it. I'd be a poor sort of friend if I were afraid of the one thing you didn't choose. And if it ever leans too hard, say so, and I will talk nonsense at you until it lets go. It's my one real gift.~
+@6405 = ~(He holds up both hands, easy about it.) Understood, and withdrawn. I asked because I wanted to know you, not because I wanted anything of it. (He lies back in the grass.) Just so it's said once. I'm not afraid of it, and I'm not after it. A door that's closed is a door, and I won't rattle the handle. But I do know where it is.~
+@6406 = ~(He laughs properly.) A stone in the boot. Good. Stones are manageable. You shake out the boot, you keep walking, and you hate it a little less each time. (Quieter.) And if the boot ever fills up, I'm the one with the spare pair. Leave it at that.~
+
+// --- 7. What he held back (@6480-@6559) ---
+// Gate: RA#PoF 5 or more, after the Tomas scene. In front of Tomas he has already said that
+// he suspected the job, took the money and did not ask, and that his family was behind on the
+// rent (quest.tra @5314), so this does not repeat it. It is the part he kept to himself: he
+// was relieved, and for an hour it was a happy night. Author-only truth (design section 7):
+// he was not deceived, and the joke is how he walks past it. @6481 sets RA#FrSupport, @6482
+// (twice, with exclusive triggers) sets RA#FrMocked only while RA#FrSupport is 0, @6483 sets
+// nothing. The flags are the protagonist's private reaction, not RA#PoFTrust.
+@6480 = ~(He is sitting a little apart from the fire, working a coin across his knuckles and back, and not looking at it.) The temple. Tomas. Everything I told him about the job was true, and I said it plainly, because that much was owed. I didn't say the rest. The night I was paid, my mother cried at the kitchen table. Not from grief. From relief. My father counted the coins twice and put them in a tin, and for one hour it was the happiest night that house had had all year. (The coin stops.) I've never told that to anyone. It is the part I can't set right, and it is not the part that makes a good confession. And I was about to make a joke of it just now, I could feel it coming. Say something, would you? Anything except "it's all right".~
+@6481 = ~You were young and cornered, and you told the truth when you could have kept quiet. I'm not going anywhere.~
+@6482 = ~You want me to tell you it doesn't matter? It matters. Find someone else to hold it.~
+@6483 = ~Thank you for telling me. I'll keep it.~
+@6484 = ~(The coin goes still in his hand.) Not going anywhere. You say it so easily, and I keep waiting for the catch, and there isn't one. All right. (He pockets the coin.) That will do for tonight. It's more than I'd have asked for, and I'm learning to say thank you for a gift like that instead of arguing it down.~
+@6485 = ~(He nods slowly, and the smile that follows is thin but real.) Fair. It isn't yours to hold, and I had no right to hand it to you across a fire. I'll carry it myself. I'm used to the weight. It's having someone watch that I'm not used to. (He pockets the coin.) No harm done.~
+@6486 = ~Keep it, then. That is all I wanted, for it to be in one more place than my own head. (He pockets the coin.) It's lighter already. A little. Not much. A little.~
+
+// --- 8. After the cellar (@6560-@6639) ---
+// Gate: RA#PoF 9. Five opening states on the quest's outcome flags, exclusive and exhaustive
+// (each flag is 0 or 1, Justice and Vengeance never both): Justice 1 with or without
+// forgiveness (@6560, @6561), Vengeance 1 (@6562; the quest always gives Unforgiven 1 then, so
+// one text), neither with or without forgiveness (@6563, @6564). "Forgiven" is RA#PoFUnforgiven 0,
+// Tomas's guarded beginning. No text says what became of Vandermere after he walked out, or how
+// he died when neither flag is set.
+@6560 = ~(He is cleaning his nails with the point of a knife, and has been for some time.) Vandermere walked out of that cellar on his own legs, bound for the guard house, with our ledger to follow him. I said we'd let the law do its work, and I meant it, and I don't know what the law did. I haven't had the stomach to ask a sergeant. What I do know is that three people went up those stairs into the daylight, and that Tomas told me to come back, which I haven't earned and keep turning over. That sum I trust. The rest is fog. Do you ever feel you were handed something and not told what it was?~
+@6561 = ~(He is cleaning his nails with the point of a knife, and has been for some time.) Vandermere walked out of that cellar on his own legs, bound for the guard house, with our ledger to follow him. I said we'd let the law do its work, and I meant it, and I don't know what the law did. I haven't had the stomach to ask a sergeant. What I do know is that three people went up those stairs into the daylight, and that forgiveness isn't mine to have, from Tomas or from anyone. I gave three people their daylight and it bought me nothing, and I'm learning that is how it should be. Do you ever feel you did the right thing and it still sat wrong?~
+@6562 = ~(He is not doing anything with his hands, which is the unusual part.) I want to say something about the cellar, and I'd rather not be talked out of it. He yielded. He said so in front of all of us, and I killed him anyway. You said he was mine, and I took him, and the choice was mine to make. I told myself it was for Marianne. It wasn't, quite. It was for the young man I was at twenty, who didn't ask. (A pause.) I'm not sorry he's dead. I thought something would end, and nothing did.~
+@6563 = ~(He is sitting on his heels, throwing pebbles at a stump and missing.) The cellar ended with swords out, and not the way I'd pictured it on the long nights. No trial, no speech, no apology. I'd have liked a speech. Instead there was noise, and a quiet afterwards, and three people going up the stairs into the daylight. (A pebble clips the stump.) And Tomas, telling me to come back. I keep waiting for the other shoe. Is that a flaw, do you think, or only good sense?~
+@6564 = ~(He is sitting on his heels, throwing pebbles at a stump and missing.) The cellar ended with swords out, and not the way I'd pictured it on the long nights. No trial, no speech, no apology. I'd have liked a speech. Instead there was noise, and a quiet afterwards, and three people going up the stairs into the daylight. (A pebble clips the stump.) Forgiveness isn't mine to have, from Tomas or from anyone, and I find I'm not owed it. I keep expecting to feel worse, or better. I mostly feel the stump. Does that sound mad?~
+// Replies and answers. Justice 1 (@6566-@6568, @6575-@6577), Vengeance 1 (@6569-@6571, @6578-@6580), neither (@6572-@6574, @6581-@6583).
+@6566 = ~It was the right call. You let the law have him.~
+@6567 = ~Do you wish you'd done it differently?~
+@6568 = ~It's done. Let it lie, Roderick.~
+@6569 = ~I handed him to you. Some of it is mine to carry.~
+@6570 = ~He deserved worse. Don't let it eat at you.~
+@6571 = ~You killed a man who had yielded. That's on you.~
+@6572 = ~It wasn't the ending anyone planned. It was still the right fight.~
+@6573 = ~What would a better ending have looked like?~
+@6574 = ~Enough brooding. Hand me some of those pebbles.~
+@6575 = ~Right, perhaps. Clean, I'm less sure. (He sheathes the knife.) A rich man, a ledger and a guard house where he boasted half the sergeants had dined at his table is a thin sort of right, but it is the sort I chose, and I'd choose it again before I chose the other. Thank you.~
+@6576 = ~Some nights I wish I'd seen him afraid. (He says it lightly, and then not lightly.) Then I remember what fear did to the people in that cellar, and I'm glad I'm not a man who collects it. No. I'd keep it as it was. I only wish the law were quicker to prove me right.~
+@6577 = ~As you like. I'll stop poking at it. (He turns the knife over once.) It lies, I promise you, a good deal more easily than I do.~
+@6578 = ~No. Whatever I said down there, I'll say it up here: I took it, and I won't have it split. (A beat.) But I won't forget that you stood by while I did it, and that you're sitting here now. That's worth something. It's worth more than my pride, anyway, and I've left that in the cellar.~
+@6579 = ~(He shakes his head, not unkindly.) He deserved the guard house, and a long cold wait, and a judge who couldn't be bought. I don't think he deserved me. That's the difference I keep tripping over. Don't trouble to defend me. I'll sleep eventually. It's the waking that's hard.~
+@6580 = ~(He takes it without flinching.) Yes. It is. Thank you for not dressing it up. (Quietly.) A friend who says the plain thing is rarer than one who says the kind thing, and I'd rather have the first. I did it. I'll go on knowing I did.~
+@6581 = ~Right is generous. Necessary, perhaps. (He lets the last pebble fall.) I'll take "necessary". It has fewer ways of keeping me awake.~
+@6582 = ~All of them out, at once, in their own homes, years ago. I'm aware that's nonsense. The ending we got was three people in the sunlight, and that is not nothing. I'll take it, and not ask for the other.~
+@6583 = ~(He grins, a little too quickly.) Pebbles. Yes. Take aim at the same stump, and I'll tell you where it hasn't been hit. (He holds out a handful.)~
