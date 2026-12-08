@@ -13,6 +13,7 @@ This guide covers "The Price of Freedom", the quest of the Shadows of Amn compon
 - [Step 6: The Slums and the Sea's Bounty, the end](#step-6-the-slums-and-the-seas-bounty-the-end)
 - [Choices at a glance](#choices-at-a-glance)
 - [If a step does not trigger](#if-a-step-does-not-trigger)
+- [Friendship talks](#friendship-talks)
 
 ## Overview
 
@@ -177,3 +178,9 @@ If a step still does not trigger, you can set it by hand with the console. Turn 
 - **Tomas does not talk (`RA#PoF` 7).** Enter the temple with Roderick in the party and walk up to him. To set the outcome by hand before the closing talk, use the flags above, for example `CLUAConsole:SetGlobal("RA#PoFRedemption","GLOBAL",1)`. To skip the closing talk: `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",8)` (and `CLUAConsole:SetGlobal("RA#PoFUnforgiven","GLOBAL",1)` if you want that ending).
 - **Voss does not give the reward (`RA#PoF` 8).** Walk into the Sea's Bounty with Roderick in the party and no enemy in sight. If Voss is dead, the quest closes by itself. The reward cannot be set by a global alone: if it never comes, type `CLUAConsole:CreateItem("RA#LIE3")` and give it to Roderick, then `CLUAConsole:SetGlobal("RA#PoF","GLOBAL",9)`.
 - **The journal looks stuck.** Each entry says where to go next. If the entry and the globals disagree, set `RA#PoF` to the step the entry describes.
+
+## Friendship talks
+
+Besides the quest, Roderick has twelve friendship talks with your main character. They start on their own, about 45 minutes of real time apart, under the same conditions as the quest's talks (both can talk, no combat, no enemy in sight), and never right after a quest talk. They have no steps and no journal entries. The talk counter is the global `RA#Friend`: talk 1 is 1, talk 2 is 3, and talk n is 2n-1 (talk 12 is 23). After a talk the counter goes up by one, and the next talk waits for the timer; 24 means all twelve are done. Talks 5, 7, 8 and 10 need the quest to have got far enough (`RA#PoF` 1, 5, 9 and 9); from Chapter 6 they are skipped if it has not. Talks 6 and 10 wait for Chapter 3 and Chapter 4, and talks 11 and 12 for Chapter 6.
+
+To see a talk now, with Roderick in the party and the same console as above, set the counter to its odd value, for example `CLUAConsole:SetGlobal("RA#Friend","GLOBAL",5)` for talk 3. The talk starts at once, with no wait for the timer, when both can talk and no quest talk has begun in the last five minutes. To make the next talk come without waiting, set the counter to the odd value after it in the same way. A talk can be seen again by setting its value again. The flags the talks leave (`RA#FrSupport`, `RA#FrFamily`, `RA#FrMocked`, `RA#FrHeritage`) can be set the same way before talk 12.

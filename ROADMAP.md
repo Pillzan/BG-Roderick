@@ -4,6 +4,10 @@ What is done, what comes next and what comes later. Every task that changes the 
 
 ## Done
 
+### Friendship talks
+
+- [x] **Friendship talks with the player** in Shadows of Amn (and EET): twelve talks, one every 45 minutes of real time, counted by `RA#Friend`. The talks follow who travels with the protagonist (talk 3), how the quest ended (talk 8), the protagonist's own romance (talk 9) and the earlier answers (talk 12). Four flags are kept: `RA#FrSupport`, `RA#FrFamily`, `RA#FrMocked` and `RA#FrHeritage`. No romance with Roderick, and no talk makes him leave. From Chapter 6, talks 5, 7, 8 and 10 are skipped if the quest does not meet their gate. See `DEVELOPMENT.md` and `CROSSMOD.md`.
+
 ### v0.2.0
 
 - [x] **The quest "The Price of Freedom"** in Shadows of Amn and EET, with the spoiler guide `WALKTHROUGH.md`. Six steps in Athkatla: a letter from Gerrit Voss, the Sea's Bounty, the smugglers' warehouse on the Docks (at night), Tomas in the Temple of Ilmater, Vandermere's house in the Bridge District (AR0527 and the cellar AR0528), and the closing talks with Tomas and Voss. Four remembered outcomes (redemption, justice, vengeance, unforgiven). Reward: The Honest Lie +3, 2500 gold and 24000 party XP. Stronger fights from Chapter 6, a pause in Chapters 4 and 5, and fallbacks when Voss, Tomas or Vandermere are dead.
@@ -20,20 +24,20 @@ What is done, what comes next and what comes later. Every task that changes the 
 - [x] Twelve banters with Elara Dawnshield and twelve with Isolde Ashveil in Shadows of Amn, and four banters among the three (only if their mods are installed before Roderick).
 - [x] `README.md`, `CROSSMOD.md`, `DEVELOPMENT.md`, the packaging script and the install and check scripts.
 
-Not in version 1: friendship talks, banters with other companions, interjections, and any content in Throne of Bhaal.
+Not in version 1: banters with other companions, interjections, and any content in Throne of Bhaal.
 
 ## Next
 
-- [ ] **Friendship talks with the player** in Shadows of Amn: a believable close friendship, regardless of the player's gender, class or romance choices. Roderick has no romance with the player.
+Nothing is scheduled. The next step is the Later list below.
 
 ## Later
 
 - [ ] **Banters with the vanilla companions** of character design section 12: Minsc, Jaheira, Keldorn, Anomen, Viconia, Imoen, Yoshimo, Jan Jansen, Mazzy, Valygar, Aerie, Nalia, Haer'Dalis, Edwin, Korgan and Sarevok (in Throne of Bhaal), and the other companions, each in its own voice.
 - [ ] **Interjections** in the main story and in quests: the slave trade in Athkatla, the Shadow Thieves, paladin quests, Anomen's decisions, political corruption, Spellhold, the Underdark and the Bhaalspawn in Throne of Bhaal.
-- [ ] **Throne of Bhaal content**: friendship talks, banters, and the continuation of his story in the last act.
+- [ ] **Throne of Bhaal content**: friendship talks that read the flags `RA#FrSupport`, `RA#FrFamily`, `RA#FrMocked` and `RA#FrHeritage` and the counter `RA#Friend` (24 = all twelve done in Shadows of Amn), banters, and the continuation of his story in the last act.
 - [ ] **The arcs with Elara and Isolde continued into Throne of Bhaal.**
-- [ ] **The final friendship talk** with the protagonist at the end of Throne of Bhaal.
-- [ ] **Epilogues**, shaped by the quest outcomes and by the protagonist's own ending. No romance with Elara or Isolde.
+- [ ] **The final friendship talk** with the protagonist at the end of Throne of Bhaal, shaped by the four flags.
+- [ ] **Epilogues**, shaped by the quest outcomes, by the four friendship flags (`RA#FrSupport`, `RA#FrFamily`, `RA#FrMocked`, `RA#FrHeritage`) and by the protagonist's own ending. No romance with Elara or Isolde.
 - [ ] **The Honest Lie upgrade** to +4 later in the saga (the +3 comes from the quest; the Luck theme stays).
 - [ ] **A Throne of Bhaal portrait.**
 - [ ] **Interjections for The Testament of the Dead God** (guilt, coercion and the treatment of the innocent). He has no hidden connection to the expansion, and his presence is never needed for it.
@@ -74,3 +78,21 @@ Deferred minors:
 - [ ] The map notes (warehouse door, house) are placed once and not removed when the step is done.
 - [ ] The quest has no content for a Roderick who dies in the party. As for any companion, he is lost, and the quest waits.
 - [ ] No Throne of Bhaal follow-up yet: Tomas, Voss and the outcomes are not mentioned there.
+
+### From the friendship talks
+
+To check in game (built from the file formats and the engine's documentation, and not yet seen running):
+
+- [ ] Talk 3 for each woman in the party (Elara, Isolde, Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat, and none), and the "backed off" variant for the five whose romance with the protagonist is active.
+- [ ] Talk 7 when Tomas died before his talk (`RA#PoFTomasLost` 1).
+- [ ] The Chapter 6 skip: talks 5, 7, 8 and 10 are passed over when their quest gate is not met, with no timer.
+- [ ] Talks 11 and 12 in Chapter 6, and that `RA#Friend` ends at 24.
+- [ ] A friendship talk does not start within 300 seconds (`RA#FrGap`) after a quest talk.
+- [ ] Talk 8 for each of its five outcome variants, and talk 9 for each romance (Elara, Isolde, Jaheira, Aerie, Viconia, Anomen, none).
+- [ ] A broken-off talk comes back (the counter stays odd until a reply is picked).
+
+Deferred minors:
+
+- [ ] Romances from other mods count as "none" in talk 9.
+- [ ] Talk 3 does not know about companions from other mods.
+- [ ] No Throne of Bhaal talks yet: the flags are kept for them.

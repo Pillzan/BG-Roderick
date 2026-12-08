@@ -15,12 +15,12 @@ RA_Roderick/
     quest.tpa            the quest The Price of Freedom: RA_QUEST_CRE, Voss, RA#NOTE1 (included at the end of bg2.tpa)
     tob.tpa              RA#RODT, ToB dialogue and script, Fate Spirit, pocket plane (components 1 and 2)
     eet.tpa              EET-only: 25DIALOG/25BANTER rows, the switch to the ToB script, EET Fate Spirit and pocket plane
-  bg2/dlg/               RA#ROD.d, RA#RODP.d, RA#RODJ.d, RA#RODB.d, elara.d, isolde.d, trio.d
+  bg2/dlg/               RA#ROD.d, RA#RODP.d, RA#RODJ.d, RA#RODB.d, elara.d, isolde.d, trio.d, friendship.d (the friendship talks, APPENDed to RA#RODJ)
   bg2/quest/             the quest: rod_quest.d (letter, day-time remark and ledger talks, APPENDed to RA#RODJ), voss.d, voss.baf, ar0313.baf, ar0300q.baf (smugglers and map note on the Docks), smug.d, smug.baf, tomas.d/.baf, ar0408.baf, and for step 5 vandr.d/.baf, vgrd.baf, ar0500q.baf, ar0527.baf, ar0528.baf
   bg2/baf/               RA#ROD.baf, RA#RODD.baf, debt.baf, spawn.baf
   tob/dlg/               RA#R25.d, fatesp.d, eet_fatesp.d
   tob/baf/               RA#ROD25.baf, ar4500.baf, eet_ar4500.baf, eet_tob_xp.baf, rod_switch.baf
-  tra/english/           setup, bg2, bg2_recruit, bg2_elara, bg2_isolde, bg2_trio, tob
+  tra/english/           setup, bg2, bg2_recruit, bg2_elara, bg2_isolde, bg2_trio, tob, quest, friendship
   portraits/             RA#RODL/M/S.bmp
 tools/
   weidu/                 WeiDU v251 for macOS (arm64) and Windows, with COPYING
@@ -60,12 +60,13 @@ All player-visible text is in `tra/english/*.tra`; none in `.tp2`, `.tpa`, `.d` 
 | `@4300-@4599` | `bg2_isolde.tra` | banters with Isolde |
 | `@4600-@4799` | `bg2_trio.tra` | three-way banters |
 | `@5000-@5999` | `quest.tra` | the quest The Price of Freedom (@5000 names, @5010-@5099 the letter, @5100-@5199 Voss, @5200-@5299 the Docks warehouse and the ledger, @5300-@5399 Tomas, @5400-@5599 Vandermere's house, @5600-@5649 Tomas's closing talk, @5650-@5699 Voss's closing talk, @5700 the reward item, @5800 items) |
+| `@6000-@6999` | `friendship.tra` | the friendship talks (talk n starts at `@6000 + 80 * (n - 1)`) |
 
 The test scripts check that every `@n` resolves and that no number occurs twice.
 
 ## Globals
 
-All `GLOBAL`. The ones other mods may read are in `CROSSMOD.md`. Internal ones: `RA#Scene` (the state of the Docks scene: 0 not begun, 1 talking, 2 settled peacefully, 3 fight, 4 walked away, 5 over), `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, `RA#BElaraTimer`, `RA#BIsoldeTimer`, `RA#BTrioTimer` (real-time timers), `RA#WalkTimer`, `RA#FightTimer`, `RA#FightTimerOn`, and for EET `RA#EETTobMoved`, `RA#EETTobXP`, `RA#EETTobLostTimer`. `RA#Leaving` is a `LOCALS` variable of the collectors.
+All `GLOBAL`. The ones other mods may read are in `CROSSMOD.md`. Internal ones: `RA#Scene` (the state of the Docks scene: 0 not begun, 1 talking, 2 settled peacefully, 3 fight, 4 walked away, 5 over), `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, `RA#BElaraTimer`, `RA#BIsoldeTimer`, `RA#BTrioTimer` (real-time timers), `RA#WalkTimer`, `RA#FightTimer`, `RA#FightTimerOn`, and for EET `RA#EETTobMoved`, `RA#EETTobXP`, `RA#EETTobLostTimer`. `RA#Leaving` is a `LOCALS` variable of the collectors. The friendship talks have their own globals (see *Friendship talks: engine*).
 
 ## The quest The Price of Freedom
 
@@ -131,6 +132,46 @@ Banters with Elara, with Isolde and the three-way ones are `CHAIN`s opened from 
 
 They compile only if `ED#E2B.DLG` and `IS#I2B.DLG` exist at install time (`FILE_EXISTS_IN_GAME`); otherwise the installer prints a note (`@8`, `@9`, `@10`). The installer must run after the other mods' installers for this reason, and a reinstall adds them later.
 
+## Friendship talks: engine
+
+The twelve talks (`bg2/dlg/friendship.d`, appended to `RA#RODJ` after the quest's talks; text `tra/english/friendship.tra`) are driven by a counter and a real-time timer, with the raise and start blocks at the end of `bg2/baf/RA#ROD.baf`.
+
+| Global | Kind | Set by | Read by |
+|---|---|---|---|
+| `RA#Friend` | counter: talk n is ready at 2n-1, the even value after it means "waiting for the timer", 24 = done | the raise blocks (`IncrementGlobal` 1), the skip blocks (2), every reply of a talk's opening state (`ra_friend_next`) | every friendship state and block |
+| `RA#FrTimer` | real-time timer, `ra_friend_delay` seconds (`lib/config.tpa`, 2700) | the first-timer block and `ra_friend_next` | the raise blocks |
+| `RA#FrTimerOn` | latch for the first timer: an unset real-time timer counts as expired | the first-timer block | the first-talk block |
+| `RA#FrGap` | real-time timer, 300 seconds | every quest talk start block of `RA#ROD.baf` | the friendship start block |
+| `RA#FrSupport`, `RA#FrFamily` | 0/1 | talk 7 (support), talk 5 (hear him out) | talks 4, 7, 12 |
+| `RA#FrMocked` | 0/1 | talk 4 and talk 7 (the mocking reply, only while `RA#FrSupport` is 0) | talk 12 |
+| `RA#FrHeritage` | 0, 1 (open) or 2 (shut him out) | talk 6 | none yet |
+| `RA#PoFTomasLost` | 0/1 quest global, 1 when Tomas died before the talk | the quest block of `RA#ROD.baf` that moves `RA#PoF` 4 to 5 | talk 7 |
+
+Flow. When he is in the party in chapter 2 or later and `RA#Friend` is 0, one block sets `RA#FrTimerOn` and starts `RA#FrTimer`. Once the timer has run out, a raise block adds 1 to the counter (one block per talk: waiting value 0, 2, ... 22; some carry the talk's gate, see the table). A start block, which repeats every round while the counter is odd, calls `StartDialogueNoSet(Player1)` when both can talk (`IsValidForPartyDialogue`), nobody sleeps, `CombatCounter(0)`, no enemy in sight, `RA#FrGap` has run out and the chapter is not above `ra_ch_7`. Every reply of a talk's opening state carries `%ra_friend_next%`: add 1 to the counter and restart `RA#FrTimer`, so the counter is even again and a broken-off talk (no reply picked) stays odd and starts again. No reply makes him leave the party, and none offers a romance. Every friendship state carries `!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)`: EET merges `RA#R25J` into `RA#RODJ` and the talks must not fire in Throne of Bhaal.
+
+Priority with the quest. The friendship blocks sit below every quest block in `RA#ROD.baf`, so in a round where both are ready the quest talk wins. Every quest talk start block sets `RA#FrGap` (300 seconds), and the friendship start block waits for it, so a friendship talk does not follow a quest talk at once.
+
+| Talk | `RA#Friend` | Gate | Subject | Sets |
+|---|---|---|---|---|
+| 1 | 1 | chapter 2 or later | why he adventures | |
+| 2 | 3 | | curiosity about the protagonist | |
+| 3 | 5 | | who he failed with; 15 opening states, by the woman in the party | |
+| 4 | 7 | | his rules as a thief | `RA#FrMocked` (mocking reply) |
+| 5 | 9 | `RA#PoF` 1 or more | his family | `RA#FrFamily` (hear him out) |
+| 6 | 11 | chapter 3 or later | the heritage | `RA#FrHeritage` 1 or 2 |
+| 7 | 13 | `RA#PoF` 5 or more | what he held back from Tomas; 2 opening states on `RA#PoFTomasLost` | `RA#FrSupport` or `RA#FrMocked` |
+| 8 | 15 | `RA#PoF` 9 | the cellar's aftermath; 5 opening states on the quest outcome | |
+| 9 | 17 | | whose romance; 7 opening states | |
+| 10 | 19 | chapter 4 or later and `RA#PoF` 9 | what freedom means now | |
+| 11 | 21 | chapter 6 or later | loyalty | |
+| 12 | 23 | chapter 6 or later | the future; 3 opening states on `RA#FrSupport` / `RA#FrMocked`; then the counter is 24 | |
+
+Skip rule. From chapter 6 a talk whose gate is not met does not wait: a skip block adds 2 (no timer, nothing is said), so the chain reaches talks 11 and 12. It covers talks 5, 7, 8 and 10 (waiting values 8, 12, 14, 18).
+
+Talk 3 has a variant per woman in the party, in the order Elara (after her banter 3), Isolde (after her banter 3), Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat, then none; Elara, Isolde, Jaheira, Aerie and Viconia have a "backed off" variant when her romance with the protagonist is active. Talk 8 has five outcome variants. Talk 9 reads the protagonist's romance in the order Elara, Isolde, Jaheira, Aerie, Viconia, Anomen, none. Talk 12 varies on the flags. Details below.
+
+Two settings: `ra_friend_delay` (2700, in `lib/config.tpa`) and the chapter helpers `ra_ch_3_less`, `ra_ch_4_less`, `ra_ch_6_less`, `ra_ch_7` (`lib/platform.tpa`).
+
 ## Friendship talks 3 and 4
 
 Talk 3 (`RA#Friend` 5, `bg2/dlg/friendship.d`) has 15 opening states with mutually exclusive triggers: one per woman in the party (Elara, Isolde, Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat; the first one in that order wins), a second "backed off when he saw where her eyes went" state for five of them, and the none-in-party state. Each state carries the negation of every earlier woman's selection. The selections are the `ra_fr_<name>_sel` / `_not` / `_rom` / `_norom` variables in `lib/bg2.tpa`; `_not` is one `OR(n)` so that a later state can carry it. Elara's and Isolde's selection also needs `RA#BElara` / `RA#BIsolde` above 2 (each refused him in banter 3, which sets the counter to 3) and their banter file; without the file their variables are `False()` and the negations `True()`, so no `ED#` or `IS#` trigger is compiled outside the two women's own states. Replies and follow-ups are shared between the variants; only the opening line differs. `tools/tests/friend_checks.py variants` samples random worlds on the decompiled dialogue and `variants-src` does the same on the source with the banter files present and missing.
@@ -143,7 +184,7 @@ The gates of talks 5-8 are in the raise blocks of `bg2/baf/RA#ROD.baf` (waiting 
 
 Skip: in chapter 6 or later (`GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)`) a waiting value whose talk gate fails goes up by 2 without a talk: 8 when `RA#PoF` is 0, 12 when below 5, 14 when below 9. Each condition is the exact negation of its raise gate, and no timer is read. Talk 10's skip (18) is in the same group: chapter 6 or later and `RA#PoF` below 9 (the negation of its raise gate, chapter 4 or later and `RA#PoF` 9, once chapter 6 is reached). There are four skip blocks in all (8, 12, 14, 18), and no raise block for 24.
 
-Flags: talk 5's "hear him out" reply sets `RA#FrFamily` 1. Talk 6's open reply sets `RA#FrHeritage` 1 and the shut-out reply 2; a third reply sets nothing. Talk 7 is the private look back after the Tomas scene: it does not repeat the confession (that he suspected the job, took the money, and that the rent was behind: `quest.tra` @5314) but what he held back, that the night he was paid was a happy one. If Tomas died before the talk, the quest block of `RA#ROD.baf` that moves `RA#PoF` 4 to 5 also sets `RA#PoFTomasLost` 1 (new quest global, no confession was made; to go in CROSSMOD.md with Task 5), and talk 7 has two opening states split on `RA#PoFTomasLost` 0 / 1; the second one is the same look back, told for the first time to the protagonist. Both have the same flag rules. Its support reply sets `RA#FrSupport` 1; the cold reply exists twice with exclusive triggers and sets `RA#FrMocked` only while `RA#FrSupport` is 0 (as in talk 4). `friend_checks.py setters` and `mock ... 13 support` pin this, and `dlg_exclude.py` shows no path sets two of the flags.
+Flags: talk 5's "hear him out" reply sets `RA#FrFamily` 1. Talk 6's open reply sets `RA#FrHeritage` 1 and the shut-out reply 2; a third reply sets nothing. Talk 7 is the private look back after the Tomas scene: it does not repeat the confession (that he suspected the job, took the money, and that the rent was behind: `quest.tra` @5314) but what he held back, that the night he was paid was a happy one. If Tomas died before the talk, the quest block of `RA#ROD.baf` that moves `RA#PoF` 4 to 5 also sets `RA#PoFTomasLost` 1 (a quest global, in CROSSMOD.md: no confession was made), and talk 7 has two opening states split on `RA#PoFTomasLost` 0 / 1; the second one is the same look back, told for the first time to the protagonist. Both have the same flag rules. Its support reply sets `RA#FrSupport` 1; the cold reply exists twice with exclusive triggers and sets `RA#FrMocked` only while `RA#FrSupport` is 0 (as in talk 4). `friend_checks.py setters` and `mock ... 13 support` pin this, and `dlg_exclude.py` shows no path sets two of the flags.
 
 Talk 8 has five opening states on RA#Friend 15: Justice 1 (carries Vengeance 0) forgiven or not (`RA#PoFUnforgiven` 0 / 1), Vengeance 1 (one state: `tomas.d` always sets Unforgiven 1 after vengeance, so the text does not name Tomas's answer), and neither forgiven or not. Replies and follow-ups are shared by outcome. The text says nothing about what became of Vandermere after he walked out, or how he died when neither flag is set (the quest only knows he is dead or gone). `friend_checks.py variants` samples random worlds with the three outcome flags kept to 0 or 1 (`BOOL`).
 
@@ -220,6 +261,7 @@ On EET it uninstalls `EET_end` first and puts it back at the end. Test on a clon
 - The Docks in Chapter 2: the three of them stand where the config says. Each of the six outcomes, then recruit, dismiss (wait here and go back), rejoin.
 - A save that was already past Chapter 2 gets him on the first visit.
 - The banters in order, with Elara, with Isolde and with both.
+- The friendship talks: `CLUAConsole:SetGlobal("RA#Friend","GLOBAL",N)` with N odd jumps to a talk (see the walkthrough). Talk 3 for each woman and the "backed off" variants, talk 7 with Tomas dead, talk 8 and talk 9 variants, the Chapter 6 skip, and talks 11 and 12 in Chapter 6.
 - ToB: the Fate Spirit brings him; dismiss and rejoin; on EET he is carried along, and if dismissed the Fate Spirit moves him.
 - Uninstall: the patched files are restored.
 

@@ -17,6 +17,7 @@ Roderick has no romance with the player character. He is a friend, and he stays 
 - **Ready to fight.** He joins with studded leather armor, a shortbow with eighty arrows, three Potions of Healing and a few more potions.
 - **A meeting at the Docks.** From Chapter 2 on, you find him in the Docks District, in the middle of an argument with two debt collectors. There are six ways to end it (see *Meeting Roderick*).
 - **A quest, "The Price of Freedom".** From Chapter 2 on, a letter from the moneylender Gerrit Voss sends Roderick back to the slave trade of Athkatla and to the people who paid for it. Three fights, one talk with a man he wronged, four ways to end it and a new sword (see *The Price of Freedom*). **Spoilers:** the [walkthrough](WALKTHROUGH.md) tells all of it.
+- **Friendship talks.** Twelve talks between Roderick and your main character in Shadows of Amn, one every 45 minutes of real time while he is in the party (see *Friendship talks*).
 - **Banters with Elara Dawnshield.** If you also play the [Elara Dawnshield](https://github.com/Pillzan/Baldursgate1Mods) mod, the two share twelve banters in Shadows of Amn.
 - **Banters with Isolde Ashveil.** If you also play the [Isolde Ashveil](https://github.com/Pillzan/BG-Isolde) mod, the two share twelve banters in Shadows of Amn.
 - **Banters with both.** With both mods installed, and all three travelling together, there are four more banters among the three of them.
@@ -54,6 +55,17 @@ Roderick's quest in Shadows of Amn begins about two days after he joins, in Chap
 - **Reward.** The Honest Lie +3 (+3 to hit and damage, +10 to Open Locks, +2 to saves against spells, Luck twice per day, replaces the +2 sword), 24000 experience points for the party and 2500 gold from Vandermere's strongbox, paid when the house is done.
 - **Chapter 6 and later.** The fights are harder: stronger enemies and one more of them.
 - **Stuck?** The journal names the next place to go. The walkthrough ends with what to do if a step does not trigger.
+
+## Friendship talks
+
+Roderick talks to your main character as a friend, whatever your gender, class or romance. There are twelve talks in Shadows of Amn (and so on EET). He has no romance with the player character, and no talk makes him leave.
+
+- **When.** The first comes in Chapter 2 or later, and the next ones follow about 45 minutes of real time apart, when you and he can both talk, with no fight under way and no enemy in sight. A quest talk goes first. A talk always waits for the one before it.
+- **What about.** Why he adventures, who you are, who he has failed, the rules he keeps as a thief, his family and his heritage, what he held back, what the quest left behind, who you love, what freedom means, loyalty and the road ahead.
+- **Who is with you.** One talk changes with the woman travelling with you, and one with your own romance, if you have one. Others look back on how you answered him earlier and on how the quest ended.
+- **Chapter 6 and later.** A talk that needs a part of the quest you have not done is left out, so the last ones still come.
+- **Your answers.** You pick how you reply, and a few of your answers are remembered by his later talks.
+- **Throne of Bhaal.** The talks stop at the end of Shadows of Amn. See [ROADMAP.md](ROADMAP.md).
 
 ## Roderick in Throne of Bhaal
 
@@ -126,7 +138,7 @@ If you write content that involves Roderick, see [CROSSMOD.md](CROSSMOD.md): his
 
 ## Planned
 
-The quest *The Price of Freedom* is in. Friendship talks, banters with the rest of the companions, interjections and the Throne of Bhaal content are all planned. See [ROADMAP.md](ROADMAP.md) for what is done and what comes next.
+The quest *The Price of Freedom* and the friendship talks are in. Banters with the rest of the companions, interjections and the Throne of Bhaal content are all planned. See [ROADMAP.md](ROADMAP.md) for what is done and what comes next.
 
 ## About this version
 
