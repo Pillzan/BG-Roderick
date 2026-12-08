@@ -115,7 +115,7 @@ if [ "$EET" = 1 ] && { [ "$DO_UNINSTALL" = 1 ] || [ "$DO_INSTALL" = 1 ]; }; then
   trap 'restore_eet_end 143' TERM
   if eet_end_logged; then
     echo "dev-install: uninstalling EET_end" >&2
-    ./setup-EET_end --force-uninstall 0 --no-exit-pause --noautoupdate </dev/null >/dev/null 2>&1 || true
+    ./setup-EET_end --force-uninstall 0 --language 0 --use-lang en_US --no-exit-pause --noautoupdate </dev/null >/dev/null 2>&1 || true
     if eet_end_logged; then
       echo "dev-install: could not uninstall EET_end" >&2
       exit 1

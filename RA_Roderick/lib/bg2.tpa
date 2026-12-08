@@ -11,7 +11,8 @@
 //   RA#RODJ.DLG  joined dialogue (no talks in version 1; created for the table)
 //   RA#RODB.DLG  banter file (created for the table; the banters with Elara
 //                are added to it and to ED#E2B by bg2/dlg/elara.d, those with
-//                Isolde to it and to IS#I2B by bg2/dlg/isolde.d)
+//                Isolde to it and to IS#I2B by bg2/dlg/isolde.d, the three-way
+//                ones to all three by bg2/dlg/trio.d)
 //   RA#ROD.BCS   his override script (the end of the scene)
 //   RA#DEBT.BCS  the collectors' script (bg2/baf/debt.baf)
 //   RA#RODD.BCS  dream script (empty in version 1)
@@ -381,6 +382,19 @@ ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
   COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/isolde.d~
 END ELSE BEGIN
   PRINT @9
+END
+
+// Three-way banters (bg2/dlg/trio.d, text tra/english/bg2_trio.tra): RA#BTrio
+// counts them (0-4), RA#BTrioTimer is their delay. They need both women, so they
+// compile only if BOTH ED#E2B.DLG and IS#I2B.DLG exist; with one or none the
+// installer prints @10 and skips them. Banter N also needs RA#BElara and
+// RA#BIsolde above 1, 4, 7 and 10 (read only).
+OUTER_SPRINT ra_btrio_when ~InParty("%ra_elara_dv%") InParty("%ra_isolde_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_elara_dv%") IsValidForPartyDialogue("%ra_isolde_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_elara_dv%",STATE_SLEEPING) !StateCheck("%ra_isolde_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BTrioTimer","GLOBAL")~
+OUTER_SPRINT ra_btrio_next ~IncrementGlobal("RA#BTrio","GLOBAL",1) RealSetGlobalTimer("RA#BTrioTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~ AND FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/trio.d~
+END ELSE BEGIN
+  PRINT @10
 END
 
 COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~

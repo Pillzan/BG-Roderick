@@ -232,6 +232,13 @@ python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT2.CRE" script_name=RA#DEBT
 [ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT1.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT1.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
 [ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT2.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT2.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
 
+# Read-only, whichever of the two mods is installed: nothing of Roderick's sets or
+# raises a global or timer of Elara's or Isolde's (sources are checked, not the
+# installed files, so this runs with Elara only, Isolde only, both or neither).
+if /usr/bin/grep -rEq '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("(ED|IS)#' "$REPO_DIR/RA_Roderick" --include='*.d' --include='*.baf' --include='*.tpa'; then
+  echo "check: Roderick's sources write an ED# or IS# global or timer"; FAILED=1
+fi
+
 # ----------------------------------------------------------------------------
 # Task 6: the twelve banters with Elara (bg2/dlg/elara.d), only when Elara's
 # banter file exists. They never write an ED# global; Roderick reads them only.
@@ -247,11 +254,7 @@ if [ -f "$OV/ED#E2B.DLG" ]; then
     neg=$(/usr/bin/grep -cF '!Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
     [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no ED#E2RomActive 1 / not 1 branch"; FAILED=1; }
   }
-  # Read-only: nothing of Roderick's sets or raises a global of Elara's or Isolde's.
-  if /usr/bin/grep -rEq '(SetGlobal|IncrementGlobal|RealSetGlobalTimer)\("(ED|IS)#' "$REPO_DIR/RA_Roderick" --include='*.d' --include='*.baf' --include='*.tpa'; then
-    echo "check: Roderick's sources write an ED# or IS# global"; FAILED=1
-  fi
-  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal)\("(ED|IS)#' "$WORK/out/RA#RODB.d" || { echo "check: RA#RODB.DLG writes an ED# or IS# global"; FAILED=1; }
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("(ED|IS)#' "$WORK/out/RA#RODB.d" || { echo "check: RA#RODB.DLG writes an ED# or IS# global"; FAILED=1; }
   /usr/bin/grep -qE '^@4000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @4000"; FAILED=1; }
 else
   echo "note: ED#E2B.DLG not in override: Elara banter checks skipped"
@@ -273,12 +276,37 @@ if [ -f "$OV/IS#I2B.DLG" ]; then
     neg=$(/usr/bin/grep -cF '!Global("IS#I2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
     [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no IS#I2RomActive 1 / not 1 branch"; FAILED=1; }
   }
-  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal)\("IS#' "$WORK/out/RA#RODB.d" \
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("IS#' "$WORK/out/RA#RODB.d" \
     || { echo "check: RA#RODB.DLG writes an IS# global"; FAILED=1; }
   /usr/bin/grep -qE '^@4300 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_isolde.tra" || { echo "check: tra/english/bg2_isolde.tra has no @4300"; FAILED=1; }
 else
   echo "note: IS#I2B.DLG not in override: Isolde banter checks skipped"
 fi
+
+# ----------------------------------------------------------------------------
+# Task 8: the four three-way banters (bg2/dlg/trio.d), only when both banter
+# files exist. They read RA#BElara and RA#BIsolde and write only RA#BTrio and
+# RA#BTrioTimer. Without both mods the installer prints the note @10 and the
+# checks skip. (The case of only one mod installed is covered by the static
+# check below: the tpa compiles trio.d only if both files exist.)
+# ----------------------------------------------------------------------------
+if [ -f "$OV/ED#E2B.DLG" ] && [ -f "$OV/IS#I2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ELARA_DV='ED#ELARA'; ISOLDE_DV='IS#ISOL'; else ELARA_DV='ED#E2'; ISOLDE_DV='IS#I2'; fi
+  decomp ED#E2B.DLG && decomp IS#I2B.DLG && decomp RA#RODB.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/trio_states.py" "$ELARA_DV" "$ISOLDE_DV" 1200 \
+      "$WORK/out/ED#E2B.d" "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" trio \
+      "$WORK/out/ED#E2B.d" "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+  }
+  /usr/bin/grep -qE '^@4600 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_trio.tra" || { echo "check: tra/english/bg2_trio.tra has no @4600"; FAILED=1; }
+else
+  echo "note: ED#E2B.DLG and IS#I2B.DLG are not both in override: three-way banter checks skipped"
+fi
+# Static: the tpa compiles trio.d only when BOTH banter files exist, and prints the
+# skip note @10 otherwise.
+/usr/bin/grep -qE 'FILE_EXISTS_IN_GAME ~ED#E2B\.DLG~[[:space:]]+AND[[:space:]]+FILE_EXISTS_IN_GAME ~IS#I2B\.DLG~' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" \
+  || { echo "check: lib/bg2.tpa does not compile trio.d only if both ED#E2B.DLG and IS#I2B.DLG exist"; FAILED=1; }
+/usr/bin/grep -qE '^@10 ' "$REPO_DIR/RA_Roderick/tra/english/setup.tra" || { echo "check: setup.tra has no @10 (trio skip note)"; FAILED=1; }
 
 # Roderick never reads or writes Isolde's rivalry globals (IS#Riv...).
 if /usr/bin/grep -rq 'IS#Riv' "$REPO_DIR/RA_Roderick" "$REPO_DIR/tools/tests" --exclude=bg2-checks.sh; then
