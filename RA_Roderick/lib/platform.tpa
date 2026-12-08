@@ -55,6 +55,8 @@ OUTER_SET ra_ch_7 = is_eet ? 19 : 7
 // The quest The Price of Freedom (lib/quest.tpa) pauses in chapters 4 and 5 and
 // starts from chapter 2: GlobalGT takes one less than the first chapter.
 OUTER_SET ra_ch_2_less = ra_ch_2 - 1
+// From chapter 6 on the fights are the stronger tier: GlobalGT takes one less.
+OUTER_SET ra_ch_6_less = ra_ch_6 - 1
 // Trigger text every quest block and state carries (EVALUATE_BUFFER).
 OUTER_SPRINT ra_q_pause_ok ~!Global("CHAPTER","GLOBAL",%ra_ch_4%) !Global("CHAPTER","GLOBAL",%ra_ch_5%)~
 

@@ -3,7 +3,8 @@
 //   @5000-@5009  names
 //   @5010-@5099  step 1, the letter (Roderick's joined talk, bg2/quest/rod_quest.d) and its journal entry
 //   @5100-@5199  step 2, Gerrit Voss in the Sea's Bounty (bg2/quest/voss.d) and its journal entries
-//   @5800-@5899  items (RA#NOTE1)
+//   @5200-@5299  step 3, the smugglers' warehouse on the Docks (bg2/quest/smug.d, rod_quest.d), the ledger talk, its journal entry and map note
+//   @5800-@5899  items (RA#NOTE1, RA#LEDGR)
 //   the rest is for the later steps
 //
 // Gerrit Voss is a hard man who is ashamed of what he did and says so as
@@ -12,6 +13,10 @@
 
 // --- Names ---
 @5000 = ~Gerrit Voss~
+@5001 = ~Smuggler Agent~
+@5002 = ~Smuggler~
+@5003 = ~Smuggler Bruiser~
+@5004 = ~Smuggler Mage~
 
 // --- Step 1: the letter ---
 @5010 = ~Got a minute? A boy ran up and pushed a letter into my hand, and he was gone before I could find him a coin. It's from Gerrit Voss, the moneylender from the Docks. He wants to see me at the Sea's Bounty. Politely, which is new, and I trust it about as far as I could throw a strongbox.~
@@ -63,8 +68,38 @@ Gerrit Voss, in the Sea's Bounty on the Docks, told us what he knows. Marianne's
 
 Gerrit Voss lies dead in the Sea's Bounty, but a note on his body gives what he knew. The slavers' agents collect payment at a warehouse on the Docks, after dark. Whatever they carry may name the man behind them.~
 
+// --- Step 3: the warehouse on the Docks ---
+@5200 = ~That's far enough. The door is shut after dark, and the men behind it don't take to company. Turn round and go back the way you came.~
+@5201 = ~We know what this door is for. We've come for the men who collect Voss's money.~
+@5202 = ~We're only passing. We'll go.~
+@5203 = ~Voss's money. So the old man found his nerve at last. That makes you a loose end, and we cut loose ends. Boys!~
+@5204 = ~Passing? You've seen the door, and you've seen our faces. Nobody walks away from that. Boys!~
+@5205 = ~Enough talk.~
+
+@5210 = ~It's still daylight. Look at the quay: carters, gulls, fishwives with nothing to do but watch us. Nobody buys or sells a person in front of that. Voss said after dark, and I'd say he knows the hours. We come back when the lamps are lit.~
+
+@5220 = ~Wait. Before we go anywhere, let me look at that ledger. Give me a moment.~
+@5221 = ~Names and sums in a clerk's neat hand, week by week, and every payment goes out through that door on the Docks. And above them all, in the margin, one name written out in full: Edric Vandermere, of the Bridge District. A respectable merchant. I've drunk his wine at a wedding.~
+@5222 = ~And lower down, a line with a cross through it: "T. Voss, escaped, Ilmater's house, Slums." Voss said the slavers took Marianne and her boy. The boy was called Tomas.~
+
+@5230 = ~Tomas. Alive, then, and free?~
+@5231 = ~Vandermere. Is he the man who sold Marianne?~
+@5232 = ~Roderick, are you all right?~
+
+@5240 = ~Free, or this ledger is lying. A line crossed out can also mean a man was buried. I won't hope for it until I see him. But if it's true, he's been walking round Athkatla for two years while I paid my debts and bought drinks. I find I'd like to sit down.~
+@5241 = ~I don't know. The ledger says he paid, and that he takes a share, and it doesn't say whose sale it was. A man can fund a trade without ever seeing what's sold. That doesn't make him innocent. It makes him a name, and I'd like to put a face to it.~
+@5242 = ~No. But ask me again after the Slums. I can carry a ledger. I'm less sure about carrying that name.~
+@5243 = ~The Slums first. A temple of Ilmater, and a man who ought to be twenty now. After that, Vandermere's door in the Bridge District. Let's not tell Voss anything until we know what's behind both.~
+
+@5290 = ~The Price of Freedom
+
+On the Docks of Athkatla, at the warehouse door the slavers' agents guard after dark, we fought them and took their ledger. It names a merchant of the Bridge District, Edric Vandermere, as the money behind the trade, and holds one line crossed out: "T. Voss, escaped, Ilmater's house, Slums". Marianne's son was called Tomas. We should go to the Temple of Ilmater in the Slums and find out whether he is alive.~
+@5295 = ~The slavers' warehouse door. After dark, agents collect Gerrit Voss's payments here.~
+
 // --- Items ---
 @5800 = ~Voss's Note~
 @5801 = ~A hurried note in a hard, upright hand.
 
 "They come to the warehouse on the Docks after dark, when the lamps are lit, to be paid. The agents carry the books. I have never seen the man who pays for them, only the ones he pays. G.V."~
+@5810 = ~The Smugglers' Ledger~
+@5811 = ~A ledger of black cloth, kept in a clerk's careful hand. Payments to the door on the Docks fill every page, week after week. In the margin of the last one a name is written out in full and underlined, the name of a merchant of the Bridge District: Edric Vandermere. Lower down a line has been crossed out: "T. Voss, escaped, Ilmater's house, Slums."~

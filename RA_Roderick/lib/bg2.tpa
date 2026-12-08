@@ -423,6 +423,10 @@ END
 // the Docks, in the area's own script (bg2/baf/spawn.baf). Elara's map note is
 // in the same script; EXTEND_TOP works in either install order.
 // -----------------------------------------------------------------------------
+// The quest's warehouse block (smugglers at night, map note; bg2/quest/ar0300q.baf)
+// goes in first, so that the spawn block below, added last, stays the first block
+// of the script.
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0300~ baf = ~RA_Roderick/bg2/quest/ar0300q.baf~ END
 LAF RA_AREA_BLOCK STR_VAR area = EVAL ~%ra_spawn_area%~ baf = ~RA_Roderick/bg2/baf/spawn.baf~ END
 
 // -----------------------------------------------------------------------------

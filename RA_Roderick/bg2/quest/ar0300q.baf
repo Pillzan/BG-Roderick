@@ -1,0 +1,93 @@
+// The slavers' warehouse on the Docks (AR0300), added to the top of the area's
+// script by RA_AREA_BLOCK (EVALUATE_BUFFER: the %ra_q_*% values come from
+// lib/config.tpa, %ra_ch_6%, %ra_ch_6_less% and %ra_q_pause_ok% from
+// lib/platform.tpa). The quest's step 3.
+//
+// RA#PoF 2 (Voss gave the lead) -> 3 (the smugglers are here). They are created
+// at night only, with Roderick in the party and a member of the party near the
+// warehouse door (NearLocation of the entrance outside Door0415; the distance
+// is in the engine's own units, and if those prove larger than pixels the
+// block fires anywhere in the district, which is harmless: the smugglers speak
+// only when the party is near them, see bg2/quest/smug.baf). The value guard
+// RA#PoF 2 is the first defence against a duplicate, !Exists and !Dead the
+// second. RA#PoFTier is set here from the chapter, once: 0 before Chapter 6
+// (three smugglers: RA#SMUG1-3), 1 from Chapter 6 on (four, stronger:
+// RA#SMUB1-4). Nothing is created in chapters 4 and 5.
+
+// The map note: once the lead is given (RA#PoF 2 or later) and Roderick is in
+// the party, the warehouse door gets a note. Set once (RA#PoFWareNote), so a
+// note the player deletes does not come back.
+IF
+  GlobalGT("RA#PoF","GLOBAL",1)
+  Global("RA#PoFWareNote","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFWareNote","GLOBAL",1)
+    AddMapNote([%ra_q_note_x%.%ra_q_note_y%],@5295)
+    Continue()
+END
+
+// Before Chapter 6: three smugglers.
+IF
+  Global("RA#PoF","GLOBAL",2)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  TimeOfDay(NIGHT)
+  GlobalLT("CHAPTER","GLOBAL",%ra_ch_6%)
+  !Exists("RA#SMUG1")
+  !Dead("RA#SMUG1")
+  !Exists("RA#SMUG2")
+  !Dead("RA#SMUG2")
+  !Exists("RA#SMUG3")
+  !Dead("RA#SMUG3")
+  OR(6)
+    NearLocation(Player1,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player2,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player3,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player4,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player5,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player6,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTier","GLOBAL",0)
+    SetGlobal("RA#PoF","GLOBAL",3)
+    CreateCreature("RA#SMUG1",[%ra_q_smug1_x%.%ra_q_smug1_y%],%ra_q_smug_face%)
+    CreateCreature("RA#SMUG2",[%ra_q_smug2_x%.%ra_q_smug2_y%],%ra_q_smug_face%)
+    CreateCreature("RA#SMUG3",[%ra_q_smug3_x%.%ra_q_smug3_y%],%ra_q_smug_face%)
+    Continue()
+END
+
+// From Chapter 6: four, stronger.
+IF
+  Global("RA#PoF","GLOBAL",2)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  TimeOfDay(NIGHT)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  !Exists("RA#SMUB1")
+  !Dead("RA#SMUB1")
+  !Exists("RA#SMUB2")
+  !Dead("RA#SMUB2")
+  !Exists("RA#SMUB3")
+  !Dead("RA#SMUB3")
+  !Exists("RA#SMUB4")
+  !Dead("RA#SMUB4")
+  OR(6)
+    NearLocation(Player1,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player2,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player3,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player4,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player5,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+    NearLocation(Player6,%ra_q_ware_x%,%ra_q_ware_y%,%ra_q_ware_range%)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTier","GLOBAL",1)
+    SetGlobal("RA#PoF","GLOBAL",3)
+    CreateCreature("RA#SMUB1",[%ra_q_smug1_x%.%ra_q_smug1_y%],%ra_q_smug_face%)
+    CreateCreature("RA#SMUB2",[%ra_q_smug2_x%.%ra_q_smug2_y%],%ra_q_smug_face%)
+    CreateCreature("RA#SMUB3",[%ra_q_smug3_x%.%ra_q_smug3_y%],%ra_q_smug_face%)
+    CreateCreature("RA#SMUB4",[%ra_q_smug4_x%.%ra_q_smug4_y%],%ra_q_smug_face%)
+    Continue()
+END

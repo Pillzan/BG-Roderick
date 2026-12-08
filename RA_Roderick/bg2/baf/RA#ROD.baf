@@ -143,3 +143,49 @@ THEN
     SetGlobal("RA#PoF","GLOBAL",2)
     AddJournalEntry(@5192,QUEST)
 END
+
+// Step 3: the party comes to the Docks by day with Voss's lead (RA#PoF 2). The
+// smugglers are only there after dark, so he says so once (RA#PoFDay; his joined
+// dialogue, bg2/quest/rod_quest.d, sets it). The real-time timer keeps a talk
+// the player broke off from restarting at once.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",2)
+  Global("RA#PoFDay","GLOBAL",0)
+  %ra_q_pause_ok%
+  AreaCheck("AR0300")
+  !TimeOfDay(NIGHT)
+  RealGlobalTimerExpired("RA#PoFDayT","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFDayT","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END
+
+// Step 3: the smugglers are beaten (RA#PoF 3) and the party carries the ledger,
+// taken from the agent or from the ground where he fell. His joined dialogue
+// reads it and sets RA#PoF 4 and the journal entry. The ledger is in the
+// carrier's inventory (not undroppable) and drops when he dies; a party that
+// leaves without it can come back for it, and the talk starts when it is in the
+// pack, wherever the party is.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",3)
+  PartyHasItem("RA#LEDGR")
+  %ra_q_pause_ok%
+  RealGlobalTimerExpired("RA#PoFLedgerT","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFLedgerT","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END

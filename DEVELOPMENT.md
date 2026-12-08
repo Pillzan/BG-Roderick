@@ -16,7 +16,7 @@ RA_Roderick/
     tob.tpa              RA#RODT, ToB dialogue and script, Fate Spirit, pocket plane (components 1 and 2)
     eet.tpa              EET-only: 25DIALOG/25BANTER rows, the switch to the ToB script, EET Fate Spirit and pocket plane
   bg2/dlg/               RA#ROD.d, RA#RODP.d, RA#RODJ.d, RA#RODB.d, elara.d, isolde.d, trio.d
-  bg2/quest/             the quest: rod_quest.d (letter talk, APPENDed to RA#RODJ), voss.d, voss.baf, ar0313.baf
+  bg2/quest/             the quest: rod_quest.d (letter, day-time remark and ledger talks, APPENDed to RA#RODJ), voss.d, voss.baf, ar0313.baf, ar0300q.baf (smugglers and map note on the Docks), smug.d, smug.baf
   bg2/baf/               RA#ROD.baf, RA#RODD.baf, debt.baf, spawn.baf
   tob/dlg/               RA#R25.d, fatesp.d, eet_fatesp.d
   tob/baf/               RA#ROD25.baf, ar4500.baf, eet_ar4500.baf, eet_tob_xp.baf, rod_switch.baf
@@ -59,7 +59,7 @@ All player-visible text is in `tra/english/*.tra`; none in `.tp2`, `.tpa`, `.d` 
 | `@4000-@4299` | `bg2_elara.tra` | banters with Elara |
 | `@4300-@4599` | `bg2_isolde.tra` | banters with Isolde |
 | `@4600-@4799` | `bg2_trio.tra` | three-way banters |
-| `@5000-@5999` | `quest.tra` | the quest The Price of Freedom (@5000 names, @5010-@5099 the letter, @5100-@5199 Voss, @5800 items) |
+| `@5000-@5999` | `quest.tra` | the quest The Price of Freedom (@5000 names, @5010-@5099 the letter, @5100-@5199 Voss, @5200-@5299 the Docks warehouse and the ledger, @5800 items) |
 
 The test scripts check that every `@n` resolves and that no number occurs twice.
 
@@ -69,7 +69,9 @@ All `GLOBAL`. The ones other mods may read are in `CROSSMOD.md`. Internal ones: 
 
 ## The quest The Price of Freedom (in progress)
 
-`RA#PoF` is the progress (0 not begun, 1 the letter told and Voss created in AR0313, 2 Voss's lead given; steps 3-9 follow). `RA#PoFTimerOn` and the game-time timer `RA#PoFStart` (two days) delay the start; `RA#PoFRetry` and `RA#PoFVossTimer` are real-time timers that keep a broken-off talk from restarting at once. Every quest block carries `%ra_q_pause_ok%` (no block fires in chapters 4 and 5) and every spawn is guarded by a `RA#PoF` value and `!Exists`/`!Dead`. `RA_QUEST_CRE` (lib/quest.tpa) makes the quest creatures. `ra_ch_2` and `ra_ch_6` are in `lib/platform.tpa`.
+`RA#PoF` is the progress (0 not begun, 1 the letter told and Voss created in AR0313, 2 Voss's lead given, 3 the smugglers are on the Docks, 4 the party has the ledger; steps 5-9 follow). `RA#PoFTimerOn` and the game-time timer `RA#PoFStart` (two days) delay the start; `RA#PoFRetry` and `RA#PoFVossTimer` are real-time timers that keep a broken-off talk from restarting at once. Every quest block carries `%ra_q_pause_ok%` (no block fires in chapters 4 and 5) and every spawn is guarded by a `RA#PoF` value and `!Exists`/`!Dead`. `RA_QUEST_CRE` (lib/quest.tpa) makes the quest creatures. `ra_ch_2`, `ra_ch_6` and `ra_ch_6_less` are in `lib/platform.tpa`.
+
+**Step 3, the Docks warehouse.** `bg2/quest/ar0300q.baf` is added to `AR0300.BCS` by `RA_AREA_BLOCK` from `lib/bg2.tpa`, just before the recruitment spawn block, so that block stays the first block. It holds the once-only map note (`RA#PoFWareNote`) and two spawn blocks, both guarded by `RA#PoF` 2, night, Roderick in the party, the pause guards, `!Exists`/`!Dead` for every smuggler and a party member within `ra_q_ware_range` of the entrance outside the warehouse door (`NearLocation`; if the engine's unit is larger than a pixel the block simply fires anywhere on the Docks, which is harmless). The warehouse is `Door0415` (to the empty house `AR0415`), not Elara's Varrel warehouse (`Door0318`). Tier 0 (before Chapter 6) creates `RA#SMUG1-3` (thief 7, thief 8, fighter 9), tier 1 (Chapter 6 on) `RA#SMUB1-4` (levels +4, HP +25%, plus a mage with Web, Stinking Cloud and Magic Missile); both set `RA#PoFTier` and `RA#PoF` 3. All are neutral until `RA#SMUG` (`smug.d`, `smug.baf`) has run: the carrier of `RA#LEDGR` (`RA#SMUG1`/`RA#SMUB1`) speaks, then `RA#PoFFight` is 1 and the others turn hostile. `RA#LEDGR.ITM` is a movable, droppable copy of a plain scroll. Roderick's script starts the ledger talk (`RA#PoF` 3 and `PartyHasItem("RA#LEDGR")`, timer `RA#PoFLedgerT`), which sets `RA#PoF` 4 and the journal entry; by day on the Docks at `RA#PoF` 2 he says once (`RA#PoFDay`, timer `RA#PoFDayT`) that they should come back after dark. Spawn points and their checks are in `lib/config.tpa` (`ra_q_ware_*`, `ra_q_smug*`, `ra_q_note_*`).
 
 ## The Docks scene
 

@@ -166,5 +166,13 @@ if decomp AR0313.BCS; then
   $BLK any "$WORK/out/AR0313.baf" 'Global("RA#PoF","GLOBAL",1)' 'CreateCreature("RA#VOSS",' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
     || { echo "check: AR0313.BCS: the Voss block does not use the EET chapters 16/17"; FAILED=1; }
 fi
+# Step 3: the smuggler tiers switch at EET chapter 18 (Chapter 6), the pause is 16/17, and the
+# Docks keep their BG2 name (AR0300), where the blocks are.
+if decomp AR0300.BCS; then
+  $BLK any "$WORK/out/AR0300.baf" 'CreateCreature("RA#SMUG1",' 'GlobalLT("CHAPTER","GLOBAL",18)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",2)' \
+    || { echo "check: AR0300.BCS: the tier-0 smuggler block does not use the EET chapters 18/16/17"; FAILED=1; }
+  $BLK any "$WORK/out/AR0300.baf" 'CreateCreature("RA#SMUB1",' 'GlobalGT("CHAPTER","GLOBAL",17)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",2)' \
+    || { echo "check: AR0300.BCS: the tier-1 smuggler block does not use the EET chapters 18/16/17"; FAILED=1; }
+fi
 
 exit $FAILED

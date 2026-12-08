@@ -6,15 +6,25 @@
 //   RA_QUEST_CRE      the function every quest creature is made with
 //   RA#NOTE1.ITM      Voss's note, on his body (the lead, if he is killed before he talks)
 //   RA#VOSS.CRE/.DLG/.BCS  Gerrit Voss (bg2/quest/voss.d, voss.baf)
-//   RA#ROD.BCS        gets the quest's start blocks (bg2/baf/RA#ROD.baf)
+//   RA#LEDGR.ITM      the smugglers' ledger, carried by RA#SMUG1 and RA#SMUB1
+//   RA#SMUG1-3.CRE    the smugglers on the Docks before Chapter 6 (two thieves, a fighter);
+//   RA#SMUB1-4.CRE    from Chapter 6: the same three stronger and a mage (8-char stems)
+//   RA#SMUG.DLG/.BCS  their one exchange and their fighting script (bg2/quest/smug.d, smug.baf)
+//   AR0300.BCS        gets the warehouse block (bg2/quest/ar0300q.baf), added by lib/bg2.tpa
+//                     just before the recruitment spawn block so that block stays first
+//   RA#ROD.BCS        gets the quest's blocks (bg2/baf/RA#ROD.baf)
 //   RA#RODJ.DLG       gets the letter talk (bg2/quest/rod_quest.d)
 //   AR0313.BCS        gets the block that creates Voss (bg2/quest/ar0313.baf)
 //
 // Globals (all GLOBAL): RA#PoF is the progress, 0 not begun, 1 Roderick told the
 // party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
-// lead; the later steps add 3-9. RA#PoFTimerOn and the timer RA#PoFStart
+// lead, 3 the smugglers are on the Docks, 4 the party has the ledger; the later
+// steps add 5-9. RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the
+// smugglers are created); RA#PoFFight is 1 once the Docks fight has begun. RA#PoFTimerOn and the timer RA#PoFStart
 // (game time, two days) start it; RA#PoFRetry and RA#PoFVossTimer (real time)
-// keep a broken-off talk from restarting at once.
+// keep a broken-off talk from restarting at once; RA#PoFDay (the day-time remark
+// on the Docks), RA#PoFWareNote (the map note) and the timers RA#PoFDayT,
+// RA#PoFLedgerT and RA#PoFSmugT belong to step 3.
 
 // -----------------------------------------------------------------------------
 // Voss's note: a copy of the scroll SCRL2Z (a plain misc scroll with no effects
@@ -32,6 +42,21 @@ COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#NOTE1.ITM~
   BUT_ONLY
 
 // -----------------------------------------------------------------------------
+// The smugglers' ledger: another copy of SCRL2Z, with its own name and text.
+// Movable and not critical, so it can be dropped, sold or put away, and a body
+// that carries it drops it when it dies. Made before the creatures that carry it.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#LEDGR.ITM~
+  SAY NAME1 @5810
+  SAY NAME2 @5810
+  SAY UNIDENTIFIED_DESC @5811
+  SAY IDENTIFIED_DESC @5811
+  READ_LONG 0x18 ra_flags
+  WRITE_LONG 0x18 ((ra_flags BAND (BNOT 0x1)) BOR 0x4)   // not critical, movable
+  WRITE_LONG 0x34 0                                      // price
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
 // Quest creatures. Built from an empty CRE (CREATE CRE) in the layout of
 // RA_DEBT_CRE (lib/bg2.tpa), and made with the same values the vanilla tables
 // give (XPLEVEL.2DA, THAC0.2DA, SAVEWAR.2DA, HPCONBON.2DA).
@@ -43,7 +68,10 @@ COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#NOTE1.ITM~
 //   STR_VAR  stem (resref and script name, 8 characters at most), dlg_file,
 //            script (override script, resref), weapon, armor, shield (empty =
 //            none), items (resrefs separated by spaces: up to four extra items
-//            in the inventory slots, droppable like any creature's gear)
+//            in the inventory slots, droppable like any creature's gear),
+//            spells (wizard spells as RESREF:COUNT separated by spaces, e.g.
+//            "SPWI215:2 SPWI112:4": each is known and memorized COUNT times at
+//            the level in its name, SPWI2xx being level 2)
 // -----------------------------------------------------------------------------
 DEFINE_ACTION_FUNCTION RA_QUEST_CRE
   INT_VAR name_ref = 0 level = 1 xp = 0 kill_xp = 30 hp = 1 thac0 = 20 ac = 10
@@ -52,7 +80,7 @@ DEFINE_ACTION_FUNCTION RA_QUEST_CRE
           major = 0 minor = 160 skin = 0 hair = 0 gold = 0
           anim = 0x6100 class = 2 ea = 128 align = 0x12 gender = 1
   STR_VAR stem = ~~ dlg_file = ~~ script = ~~ weapon = ~~ armor = ~~ shield = ~~
-          items = ~~
+          items = ~~ spells = ~~
 BEGIN
   CREATE CRE ~%stem%~
     WRITE_LONG  0x08 name_ref     // long name
@@ -136,6 +164,41 @@ BEGIN
         SET ra_slot += 1
       END
     END
+    // The wizard spells: RESREF:COUNT, split at the spaces like the items.
+    SPRINT ra_rest ~%spells%~
+    WHILE ((STRING_LENGTH ~%ra_rest%~) > 0) BEGIN
+      SET ra_sp = INDEX(~ ~ ~%ra_rest%~)
+      PATCH_IF (ra_sp < 0) BEGIN
+        SPRINT ra_tok ~%ra_rest%~
+        SPRINT ra_rest ~~
+      END ELSE BEGIN
+        SET ra_len = STRING_LENGTH ~%ra_rest%~
+        INNER_PATCH_SAVE ra_tok ~%ra_rest%~ BEGIN
+          DELETE_BYTES ra_sp (ra_len - ra_sp)
+        END
+        INNER_PATCH_SAVE ra_rest ~%ra_rest%~ BEGIN
+          DELETE_BYTES 0 (ra_sp + 1)
+        END
+      END
+      SET ra_co = INDEX(~:~ ~%ra_tok%~)
+      PATCH_IF (ra_co > 0) BEGIN
+        SET ra_len = STRING_LENGTH ~%ra_tok%~
+        INNER_PATCH_SAVE ra_cnt ~%ra_tok%~ BEGIN
+          DELETE_BYTES 0 (ra_co + 1)
+        END
+        INNER_PATCH_SAVE ra_spell ~%ra_tok%~ BEGIN
+          DELETE_BYTES ra_co (ra_len - ra_co)
+        END
+        INNER_PATCH_SAVE ra_lv ~%ra_spell%~ BEGIN
+          DELETE_BYTES 5 (STRING_LENGTH ~%ra_spell%~ - 5)
+          DELETE_BYTES 0 4
+        END
+        SET ra_lvl = %ra_lv% - 1
+        SET ra_times = %ra_cnt%
+        ADD_KNOWN_SPELL ~%ra_spell%~ (ra_lvl) ~wizard~
+        ADD_MEMORIZED_SPELL ~%ra_spell%~ (ra_lvl) ~wizard~ (ra_times)
+      END
+    END
 END
 
 // -----------------------------------------------------------------------------
@@ -156,11 +219,90 @@ LAF RA_QUEST_CRE
           items = ~RA#NOTE1~
 END
 
+// -----------------------------------------------------------------------------
+// The smugglers on the Docks (step 3). Neutral until the party has spoken to the
+// first of them (bg2/quest/smug.baf), then enemies. Humans in vanilla animations,
+// neutral evil (0x23). Values from the vanilla tables, as for Voss:
+// XPLEVEL.2DA (current XP), THAC0.2DA, SAVEROG/SAVEWAR/SAVEWIZ.2DA (thief,
+// fighter, mage), HPCONBON.2DA and the hit dice (thief d6, fighter d10, mage d4,
+// each average rounded down; the hit dice stop at level 10 for a thief and 9 for
+// a fighter, and the Constitution bonus stops with them). The ledger is in the first one's inventory, droppable.
+//
+// Tier 0 (before Chapter 6; a party of levels 8-10), three of them:
+//   RA#SMUG1  Smuggler Agent, thief 7, 31 HP (6 + 6 x 3 + 7 for Con 15), THAC0 17
+//   RA#SMUG2  Smuggler, thief 8, 35 HP (6 + 7 x 3 + 8), THAC0 17
+//   RA#SMUG3  Smuggler Bruiser, fighter 9, 68 HP (10 + 8 x 5 + 9 x 2 for Con 16), THAC0 12
+// Tier 1 (from Chapter 6): four more levels and a quarter more HP than the
+// tier-0 stem it follows (rounded down), plus a mage. These have their own 8-char
+// stems because a resref holds eight characters:
+//   RA#SMUB1  thief 11, 38 HP, THAC0 15      RA#SMUB2  thief 12, 43 HP, THAC0 15
+//   RA#SMUB3  fighter 13, 85 HP, THAC0 8     RA#SMUB4  mage 12, 22 HP (a quarter
+//   above the 18 of a level-8 mage: 4 + 7 x 2), THAC0 17, with Web, Stinking Cloud
+//   and Magic Missile (SPWI215, SPWI213, SPWI112) in two, two and four castings.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5001) level = 7 xp = 40000 kill_xp = 900 hp = 31 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 12 dex = 17 con = 15 int = 12 wis = 9 cha = 10
+          skin = 11 hair = 160 gold = 80 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG1~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H07~ armor = ~LEAT01~
+          items = ~RA#LEDGR~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5002) level = 8 xp = 70000 kill_xp = 1000 hp = 35 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 13 dex = 18 con = 15 int = 11 wis = 8 cha = 9
+          skin = 9 hair = 237 gold = 60 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG2~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~DAGG01~ armor = ~LEAT01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5003) level = 9 xp = 250000 kill_xp = 1400 hp = 68 thac0 = 12
+          s_death = 8 s_wands = 10 s_poly = 9 s_breath = 9 s_spell = 11
+          str = 17 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 100 anim = 0x6100 class = 2 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG3~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5001) level = 11 xp = 220000 kill_xp = 1500 hp = 38 thac0 = 15
+          s_death = 11 s_wands = 10 s_poly = 10 s_breath = 14 s_spell = 11
+          str = 12 dex = 18 con = 15 int = 12 wis = 9 cha = 10
+          skin = 11 hair = 160 gold = 160 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB1~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H07~ armor = ~LEAT01~
+          items = ~RA#LEDGR~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5002) level = 12 xp = 440000 kill_xp = 1600 hp = 43 thac0 = 15
+          s_death = 11 s_wands = 10 s_poly = 10 s_breath = 14 s_spell = 11
+          str = 13 dex = 18 con = 15 int = 11 wis = 8 cha = 9
+          skin = 9 hair = 237 gold = 120 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB2~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~DAGG01~ armor = ~LEAT01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5003) level = 13 xp = 1250000 kill_xp = 2200 hp = 85 thac0 = 8
+          s_death = 5 s_wands = 7 s_poly = 6 s_breath = 5 s_spell = 8
+          str = 18 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 200 anim = 0x6100 class = 2 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB3~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5004) level = 12 xp = 750000 kill_xp = 2000 hp = 22 thac0 = 17
+          s_death = 11 s_wands = 7 s_poly = 9 s_breath = 11 s_spell = 8
+          str = 9 dex = 14 con = 12 int = 17 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 150 anim = 0x6200 class = 1 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB4~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~STAF01~
+          spells = ~SPWI215:2 SPWI213:2 SPWI112:4~
+END
+
 // Dialogue and scripts (EVALUATE_BUFFER: they hold %ra_*% values).
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/rod_quest.d~
 COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/voss.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/smug.d~
 COPY ~RA_Roderick/bg2/quest/voss.baf~ ~override/RA#VOSS.BCS~
   EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/smug.baf~ ~override/RA#SMUG.BCS~
   COMPILE_BAF_TO_BCS
 
 // Voss is created in the Sea's Bounty (AR0313).

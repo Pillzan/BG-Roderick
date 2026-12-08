@@ -410,6 +410,146 @@ if decomp RA#VOSS.BCS; then
     || { echo "check: RA#VOSS.BCS does not start the talk only at RA#PoF 1 with Roderick in the party"; FAILED=1; }
 fi
 
+# ----------------------------------------------------------------------------
+# Quest step 3: the warehouse on the Docks (AR0300), the smugglers, the ledger.
+# Chapter 6 is CHAPTER 6 on BG2:EE and 18 on EET.
+# ----------------------------------------------------------------------------
+if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_CH6=18; Q_CH6M=17; else Q_CH6=6; Q_CH6M=5; fi
+if decomp AR0300.BCS; then
+  B="$WORK/out/AR0300.baf"
+  has "$B" 'Global("RA#Spawned","GLOBAL",0)' "AR0300.BCS lost the recruitment spawn block"
+  # Both tiers: night, Roderick in the party, RA#PoF 2, a member near the door, the pause guards,
+  # !Exists and !Dead for every smuggler; they set RA#PoFTier and RA#PoF 3.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",2)' 'InParty("RA#ROD")' 'TimeOfDay(NIGHT)' "GlobalLT(\"CHAPTER\",\"GLOBAL\",$Q_CH6)" \
+      '!Exists("RA#SMUG1")' '!Dead("RA#SMUG1")' '!Exists("RA#SMUG2")' '!Dead("RA#SMUG2")' '!Exists("RA#SMUG3")' '!Dead("RA#SMUG3")' \
+      'NearLocation(Player1,3342,1121,200)' 'NearLocation(Player6,3342,1121,200)' "$PAUSE1" "$PAUSE2" \
+      'SetGlobal("RA#PoFTier","GLOBAL",0)' 'SetGlobal("RA#PoF","GLOBAL",3)' \
+      'CreateCreature("RA#SMUG1",[3310.1215]' 'CreateCreature("RA#SMUG2",[3345.1200]' 'CreateCreature("RA#SMUG3",[3335.1240]' \
+    || { echo "check: AR0300.BCS: the tier-0 smuggler block (RA#PoF 2, night, chapter below $Q_CH6, three smugglers, RA#PoFTier 0, RA#PoF 3) is wrong"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",2)' 'InParty("RA#ROD")' 'TimeOfDay(NIGHT)' "GlobalGT(\"CHAPTER\",\"GLOBAL\",$Q_CH6M)" \
+      '!Exists("RA#SMUB1")' '!Dead("RA#SMUB1")' '!Exists("RA#SMUB2")' '!Dead("RA#SMUB2")' '!Exists("RA#SMUB3")' '!Dead("RA#SMUB3")' '!Exists("RA#SMUB4")' '!Dead("RA#SMUB4")' \
+      'NearLocation(Player1,3342,1121,200)' "$PAUSE1" "$PAUSE2" \
+      'SetGlobal("RA#PoFTier","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",3)' \
+      'CreateCreature("RA#SMUB1",[3310.1215]' 'CreateCreature("RA#SMUB2",[3345.1200]' 'CreateCreature("RA#SMUB3",[3335.1240]' 'CreateCreature("RA#SMUB4",[3300.1270]' \
+    || { echo "check: AR0300.BCS: the tier-1 smuggler block (RA#PoF 2, night, chapter $Q_CH6 on, four smugglers, RA#PoFTier 1, RA#PoF 3) is wrong"; FAILED=1; }
+  # Every block that creates a smuggler has the value guard, !Exists and the pause; none creates one twice.
+  all=$($BLKQ count "$B" 'CreateCreature("RA#SM')
+  guarded=$($BLKQ count "$B" 'CreateCreature("RA#SM' 'Global("RA#PoF","GLOBAL",2)' '!Exists("RA#SM' '!Dead("RA#SM' "$PAUSE1" "$PAUSE2")
+  [ "$all" = 2 ] && [ "$guarded" = 2 ] || { echo "check: AR0300.BCS: a smuggler spawn block has no RA#PoF 2 / !Exists / !Dead / pause guard ($guarded of $all)"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'CreateCreature("RA#SMUG' "$B")" = 3 ] && [ "$(/usr/bin/grep -c 'CreateCreature("RA#SMUB' "$B")" = 4 ] \
+    || { echo "check: AR0300.BCS: expected three tier-0 and four tier-1 smugglers"; FAILED=1; }
+  # The map note, once.
+  $BLKQ any "$B" 'GlobalGT("RA#PoF","GLOBAL",1)' 'Global("RA#PoFWareNote","GLOBAL",0)' 'SetGlobal("RA#PoFWareNote","GLOBAL",1)' 'AddMapNoteColor([3358.1089]' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: AR0300.BCS has no once-only map note block for the warehouse door"; FAILED=1; }
+fi
+
+# The smugglers: tier 0 and tier 1 differ in level and HP; the ledger is on the first of each, droppable.
+python3 -I - "$OV" <<'PYEOF' || { echo "check: the smuggler creatures are wrong (see above)"; FAILED=1; }
+import struct, sys, os
+ov = sys.argv[1]
+def cre(stem):
+    return open(os.path.join(ov, stem + ".CRE"), "rb").read()
+def items(d):
+    slots, = struct.unpack_from("<I", d, 0x2b8)
+    base, = struct.unpack_from("<I", d, 0x2bc)
+    out = []
+    for s in range(40):
+        idx, = struct.unpack_from("<H", d, slots + s * 2)
+        if idx == 0xffff:
+            continue
+        o = base + idx * 0x14
+        res = d[o:o + 8].split(b"\0", 1)[0].decode("ascii").upper()
+        flags, = struct.unpack_from("<I", d, o + 0x10)
+        out.append((res, flags))
+    return out
+bad = []
+pairs = [("RA#SMUG1", "RA#SMUB1"), ("RA#SMUG2", "RA#SMUB2"), ("RA#SMUG3", "RA#SMUB3")]
+for a, b in pairs:
+    da, db = cre(a), cre(b)
+    la, lb = da[0x234], db[0x234]
+    ha, hb = struct.unpack_from("<H", da, 0x26)[0], struct.unpack_from("<H", db, 0x26)[0]
+    if lb != la + 4: bad.append("%s level %d is not %s level %d + 4" % (b, lb, a, la))
+    if hb != ha * 5 // 4: bad.append("%s HP %d is not %s HP %d + 25%%" % (b, hb, a, ha))
+    if not 7 <= la <= 9: bad.append("%s level %d is outside 7-9" % (a, la))
+for stem in ["RA#SMUG1", "RA#SMUG2", "RA#SMUG3", "RA#SMUB1", "RA#SMUB2", "RA#SMUB3", "RA#SMUB4"]:
+    d = cre(stem)
+    sn = d[0x280:0x2a0].split(b"\0", 1)[0].decode("ascii")
+    if sn != stem: bad.append("%s script name is %s" % (stem, sn))
+    if d[0x2cc:0x2d4].split(b"\0", 1)[0] != b"RA#SMUG": bad.append("%s dialogue is not RA#SMUG" % stem)
+    if d[0x248:0x250].split(b"\0", 1)[0] != b"RA#SMUG": bad.append("%s script is not RA#SMUG" % stem)
+    if d[0x270] != 128: bad.append("%s is not neutral at the start" % stem)
+    for res, flags in items(d):
+        if res == "RA#LEDGR" and flags & 0x8:
+            bad.append("%s holds RA#LEDGR undroppable" % stem)
+    has_ledger = any(r == "RA#LEDGR" for r, f in items(d))
+    if has_ledger != (stem in ("RA#SMUG1", "RA#SMUB1")):
+        bad.append("%s: the ledger is on the wrong creature" % stem)
+# The mage: three wizard spells known and memorized.
+d = cre("RA#SMUB4")
+ko, kc = struct.unpack_from("<II", d, 0x2a0)
+known = sorted(d[ko + i * 12:ko + i * 12 + 8].split(b"\0", 1)[0].decode("ascii") for i in range(kc))
+if known != ["SPWI112", "SPWI213", "SPWI215"]: bad.append("RA#SMUB4 knows %s" % known)
+mo, mc = struct.unpack_from("<II", d, 0x2b0)
+mem = sorted(d[mo + i * 12:mo + i * 12 + 8].split(b"\0", 1)[0].decode("ascii") for i in range(mc))
+if mem != ["SPWI112"] * 4 + ["SPWI213"] * 2 + ["SPWI215"] * 2: bad.append("RA#SMUB4 memorizes %s" % mem)
+for line in bad: print("  " + line)
+sys.exit(1 if bad else 0)
+PYEOF
+python3 -I - "$OV/RA#LEDGR.ITM" <<'PYEOF' || { echo "check: RA#LEDGR.ITM is critical or not movable"; FAILED=1; }
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+flags, = struct.unpack_from("<I", d, 0x18)
+sys.exit(0 if flags & 0x1 == 0 and flags & 0x4 else 1)
+PYEOF
+
+# Their dialogue: one exchange, both replies end the talk with Enemy() and RA#PoFFight 1.
+if decomp RA#SMUG.DLG; then
+  S="$WORK/out/RA#SMUG.d"
+  $REACH "$S" 'Global\("RA#PoFFight","GLOBAL",0\)' 'SetGlobal("RA#PoFFight","GLOBAL",1)' \
+    || { echo "check: RA#SMUG.DLG: the talk does not reach RA#PoFFight 1"; FAILED=1; }
+  $REACH "$S" 'Global\("RA#PoFFight","GLOBAL",0\)' 'Enemy()' \
+    || { echo "check: RA#SMUG.DLG: the talk does not end in Enemy()"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'Enemy()' "$S")" = 2 ] || { echo "check: RA#SMUG.DLG: both replies must end in Enemy()"; FAILED=1; }
+fi
+# Their script: the carrier starts the talk; they turn hostile together; the mage casts.
+if decomp RA#SMUG.BCS; then
+  B="$WORK/out/RA#SMUG.baf"
+  $BLKQ any "$B" 'Name("RA#SMUG1",Myself)' 'Name("RA#SMUB1",Myself)' 'Global("RA#PoFFight","GLOBAL",0)' 'StartDialogNoSet([PC])' 'RealGlobalTimerExpired("RA#PoFSmugT","GLOBAL")' \
+    || { echo "check: RA#SMUG.BCS: the carrier does not start the talk"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoFFight","GLOBAL",1)' '!Allegiance(Myself,ENEMY)' 'ChangeEnemyAlly(Myself,ENEMY)' \
+    || { echo "check: RA#SMUG.BCS: the smugglers do not turn hostile when the fight begins"; FAILED=1; }
+  $BLKQ any "$B" 'Dead("RA#SMUG1")' 'Dead("RA#SMUB1")' 'SetGlobal("RA#PoFFight","GLOBAL",1)' \
+    || { echo "check: RA#SMUG.BCS: no fight when the speaker dies first"; FAILED=1; }
+  for sp in SPWI215 SPWI213 SPWI112; do
+    $BLKQ any "$B" "HaveSpellRES(\"$sp\")" "SpellRES(\"$sp\",NearestEnemyOf(Myself))" \
+      || { echo "check: RA#SMUG.BCS: the mage never casts $sp"; FAILED=1; }
+  done
+  $BLKQ any "$B" 'AttackReevaluate(NearestEnemyOf(Myself),30)' || { echo "check: RA#SMUG.BCS: nobody attacks"; FAILED=1; }
+fi
+
+# Roderick: the day-time remark once, and the reading of the ledger.
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  $BLKQ any "$B" 'InParty("RA#ROD")' 'Global("RA#PoF","GLOBAL",2)' 'Global("RA#PoFDay","GLOBAL",0)' 'AreaCheck("AR0300")' '!TimeOfDay(NIGHT)' 'StartDialogNoSet(Player1)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no day-time remark block (RA#PoF 2, RA#PoFDay 0, AR0300, not night)"; FAILED=1; }
+  $BLKQ any "$B" 'InParty("RA#ROD")' 'Global("RA#PoF","GLOBAL",3)' 'PartyHasItem("RA#LEDGR")' 'StartDialogNoSet(Player1)' '!ActuallyInCombat()' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no ledger block (RA#PoF 3, PartyHasItem RA#LEDGR)"; FAILED=1; }
+fi
+if decomp RA#RODJ.DLG; then
+  J="$WORK/out/RA#RODJ.d"
+  $REACH "$J" 'Global\("RA#PoF","GLOBAL",2\)Global\("RA#PoFDay","GLOBAL",0\)' 'SetGlobal("RA#PoFDay","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.DLG: the day-time remark does not set RA#PoFDay 1"; FAILED=1; }
+  $REACH "$J" 'Global\("RA#PoF","GLOBAL",3\)PartyHasItem\("RA#LEDGR"\)' 'SetGlobal("RA#PoF","GLOBAL",4)' \
+    || { echo "check: RA#RODJ.DLG: the ledger talk does not reach RA#PoF 4"; FAILED=1; }
+  /usr/bin/grep -qF 'AreaCheck("AR0300")' "$J" || { echo "check: RA#RODJ.d: the day-time remark is not tied to AR0300"; FAILED=1; }
+fi
+# The step 3 journal entry is added when the ledger is read and names the Docks and the Slums; the map note names the door.
+/usr/bin/grep -qF 'UNSOLVED_JOURNAL @5290' "$REPO_DIR/RA_Roderick/bg2/quest/rod_quest.d" || { echo "check: rod_quest.d does not add the step 3 journal entry @5290"; FAILED=1; }
+qtext() { awk -v n="$1" '$1 == "@" n {f = 1} f {print} f && /~[[:space:]]*$/ && !/^@[0-9]+ = ~[^~]*$/ {exit}' "$REPO_DIR/RA_Roderick/tra/english/quest.tra"; }
+qtext 5290 | /usr/bin/grep -q 'Docks' || { echo "check: the step 3 journal entry @5290 does not name the Docks"; FAILED=1; }
+qtext 5290 | /usr/bin/grep -q 'Slums' || { echo "check: the step 3 journal entry @5290 does not name the Slums"; FAILED=1; }
+qtext 5295 | /usr/bin/grep -q 'warehouse' || { echo "check: the map note @5295 does not name the warehouse"; FAILED=1; }
+
 # Text: every string of the quest is in quest.tra, numbered @5000-@5999, and the quest's sources hold no text.
 bad=$(/usr/bin/grep -oE '^@[0-9]+' "$REPO_DIR/RA_Roderick/tra/english/quest.tra" | tr -d '@' | awk '$1 < 5000 || $1 > 5999' | tr '\n' ' ')
 [ -z "$bad" ] || { echo "check: quest.tra has numbers outside @5000-@5999: $bad"; FAILED=1; }

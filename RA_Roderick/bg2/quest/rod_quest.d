@@ -11,6 +11,11 @@
 // with them (6). All three replies reach his admission about Marianne; the last
 // transition sets RA#PoF to 1 (Voss is created in the Sea's Bounty by
 // bg2/quest/ar0313.baf) and opens the journal entry.
+//
+// Step 3 (the Docks warehouse): the day-time remark (RA#PoF 2 by day on the
+// Docks, once, RA#PoFDay) and the reading of the ledger (RA#PoF 3 and the party
+// has RA#LEDGR; three replies, all reach RA#PoF 4 and the journal entry). Text
+// @5210 and @5220-@5299.
 
 APPEND ~RA#RODJ~
 
@@ -65,6 +70,56 @@ END
 IF ~~ THEN BEGIN q1_end
   SAY @5041
   IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",1)~ UNSOLVED_JOURNAL @5090 EXIT
+END
+
+// Step 3: by day on the Docks with Voss's lead, once.
+IF ~Global("RA#PoF","GLOBAL",2)
+Global("RA#PoFDay","GLOBAL",0)
+%ra_q_pause_ok%
+AreaCheck("AR0300")
+!TimeOfDay(NIGHT)~ THEN BEGIN q3_day
+  SAY @5210
+  IF ~~ THEN DO ~SetGlobal("RA#PoFDay","GLOBAL",1)~ EXIT
+END
+
+// Step 3: the ledger is in the pack.
+IF ~Global("RA#PoF","GLOBAL",3)
+PartyHasItem("RA#LEDGR")
+%ra_q_pause_ok%~ THEN BEGIN q3_ledger
+  SAY @5220
+  IF ~~ THEN GOTO q3_names
+END
+
+IF ~~ THEN BEGIN q3_names
+  SAY @5221
+  IF ~~ THEN GOTO q3_tomas
+END
+
+IF ~~ THEN BEGIN q3_tomas
+  SAY @5222
+  IF ~~ THEN REPLY @5230 GOTO q3_alive
+  IF ~~ THEN REPLY @5231 GOTO q3_vandermere
+  IF ~~ THEN REPLY @5232 GOTO q3_ok
+END
+
+IF ~~ THEN BEGIN q3_alive
+  SAY @5240
+  IF ~~ THEN GOTO q3_end
+END
+
+IF ~~ THEN BEGIN q3_vandermere
+  SAY @5241
+  IF ~~ THEN GOTO q3_end
+END
+
+IF ~~ THEN BEGIN q3_ok
+  SAY @5242
+  IF ~~ THEN GOTO q3_end
+END
+
+IF ~~ THEN BEGIN q3_end
+  SAY @5243
+  IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",4)~ UNSOLVED_JOURNAL @5290 EXIT
 END
 
 END

@@ -96,6 +96,48 @@ OUTER_SET    ra_q_voss_x     = 816
 OUTER_SET    ra_q_voss_y     = 348
 OUTER_SET    ra_q_voss_face  = 4
 
+// -----------------------------------------------------------------------------
+// The quest, step 3: the slavers' warehouse on the Docks (AR0300). The door is
+// Door0415 (to AR0415, an empty house with a cat; no mod or vanilla script
+// touches it) on the north-east side of the district, about [3358.1089]. The
+// party "nears" it when someone is within ra_q_ware_range of the point just
+// outside it, Exit0415 [3342.1121]. Ammon Varrel's warehouse in Elara's quest is
+// a different door (Door0318, [1705.535]); the two are 1700 px apart.
+//
+// Checked against AR0300 as shipped (ARE, AR0300SR.BMP, 5120 x 3840 px, search-map
+// cell 16 x 12 px, walkable = index 7):
+//   - every point stands on index 7 with its whole 3 x 3 cell neighbourhood
+//     (+-16 px, +-12 px) walkable; the door itself is not walkable, which is why
+//     the trigger point is the entrance outside it.
+//   - at least 103 px from every ARE actor (the nearest is the Commoner at
+//     [3438.1245]): 131, 103, 103 and 140 px; at least 70 px from the trap and
+//     guard trigger regions (BODHITRAP2 at [3229.1231], Gith Trap 01 at
+//     [3221.1254], Guard7 at [3253.1322]): 74, 111, 97 and 70 px; at least 108 px
+//     from the Tran0415 region and 140 px from every other entrance (the nearest
+//     is Exit0332 at [3475.1149]); 79 to 155 px from Exit0415, the warehouse's own
+//     entrance, so they stand in the street and not in the doorway.
+//   - 1460 px or more from the point where Roderick is recruited
+//     (ra_spawn_x/y) and 1740 px or more from Elara's map note. The area's
+//     random-spawn point [3200.1280] is 100 to 166 px away: that is the vanilla
+//     ambient spawn, left alone.
+// The four stand in a loose knot south of the door (35 to 83 px apart), facing S
+// (0), towards the street. The first holds the ledger and speaks for them.
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_ware_x      = 3342
+OUTER_SET    ra_q_ware_y      = 1121
+OUTER_SET    ra_q_ware_range  = 200
+OUTER_SET    ra_q_note_x      = 3358
+OUTER_SET    ra_q_note_y      = 1089
+OUTER_SET    ra_q_smug1_x     = 3310
+OUTER_SET    ra_q_smug1_y     = 1215
+OUTER_SET    ra_q_smug2_x     = 3345
+OUTER_SET    ra_q_smug2_y     = 1200
+OUTER_SET    ra_q_smug3_x     = 3335
+OUTER_SET    ra_q_smug3_y     = 1240
+OUTER_SET    ra_q_smug4_x     = 3300
+OUTER_SET    ra_q_smug4_y     = 1270
+OUTER_SET    ra_q_smug_face   = 0
+
 // Gold the player pays to settle his debt in the recruitment dialogue.
 OUTER_SET    ra_bribe        = 300
 

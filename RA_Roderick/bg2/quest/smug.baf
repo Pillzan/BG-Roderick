@@ -1,0 +1,90 @@
+// The smugglers' script (RA#SMUG1-3 and RA#SMUB1-4, the tiers of the quest's
+// step 3), compiled to RA#SMUG.BCS and used by all of them. They are neutral
+// until the party speaks to them. RA#PoFFight is 0 before the fight and 1 once it
+// has begun (set by their dialogue, bg2/quest/smug.d, or here). The first of
+// them, the one who carries the ledger, starts the talk.
+
+// The agent who carries the ledger starts the talk when the party is near. The
+// real-time timer keeps a talk the player broke off from restarting at once.
+IF
+  OR(2)
+    Name("RA#SMUG1",Myself)
+    Name("RA#SMUB1",Myself)
+  Global("RA#PoFFight","GLOBAL",0)
+  See([PC])
+  Range([PC],10)
+  CombatCounter(0)
+  RealGlobalTimerExpired("RA#PoFSmugT","GLOBAL")
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFSmugT","GLOBAL",30)
+    StartDialogueNoSet([PC])
+END
+
+// Somebody hits one of them before the talk: the fight begins.
+IF
+  Global("RA#PoFFight","GLOBAL",0)
+  AttackedBy([PC],DEFAULT)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFFight","GLOBAL",1)
+END
+
+// The agent who speaks for them is dead (killed from afar, say): the others
+// do not wait.
+IF
+  Global("RA#PoFFight","GLOBAL",0)
+  OR(2)
+    Dead("RA#SMUG1")
+    Dead("RA#SMUB1")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFFight","GLOBAL",1)
+END
+
+// The fight: every one of them turns hostile at once.
+IF
+  Global("RA#PoFFight","GLOBAL",1)
+  !Allegiance(Myself,ENEMY)
+THEN
+  RESPONSE #100
+    ChangeEnemyAlly(Myself,ENEMY)
+END
+
+// The mage: Web, Stinking Cloud and Magic Missile, in that order, until the
+// castings are used; then the staff.
+IF
+  Global("RA#PoFFight","GLOBAL",1)
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI215")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI215",NearestEnemyOf(Myself))
+END
+
+IF
+  Global("RA#PoFFight","GLOBAL",1)
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI213")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI213",NearestEnemyOf(Myself))
+END
+
+IF
+  Global("RA#PoFFight","GLOBAL",1)
+  See(NearestEnemyOf(Myself))
+  HaveSpellRES("SPWI112")
+THEN
+  RESPONSE #100
+    SpellRES("SPWI112",NearestEnemyOf(Myself))
+END
+
+// Everyone else (and the mage without castings) fights with the weapon in hand.
+IF
+  Global("RA#PoFFight","GLOBAL",1)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    AttackReevaluate(NearestEnemyOf(Myself),30)
+END
