@@ -64,7 +64,7 @@ To check in game (these were built from the file formats and the engine's docume
 - [ ] `NearLocation` range 25 (`ra_q_ware_range`) is right: the smugglers appear when someone stands at the warehouse door, and not from across the street.
 - [ ] `EquipMostDamagingMelee()` puts The Honest Lie +3 in Roderick's hand after the reward.
 - [ ] `DestroyItem("RA#LIE2")` through `ActionOverride` removes the sword even when it is equipped.
-- [ ] The container index of "Chest 1" in AR0528 (`ra_q_chest_idx` 6) is the right chest, and the 2500 gold is in it.
+- [ ] The 2500 gold arrives in the party's purse when the house is done (`GiveGoldForce(2500)` in `RA#ROD.BCS`, once).
 
 Deferred minors:
 

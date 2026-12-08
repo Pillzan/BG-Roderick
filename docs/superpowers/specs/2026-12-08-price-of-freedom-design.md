@@ -78,7 +78,7 @@ The house is unused in the vanilla game (no script, no references). It gets an a
   2. **Justice.** With the ledger, Vandermere is taken alive and handed to the Amnish guard (he surrenders, is moved away by script). Sets Justice. Compatible with rescue.
   3. **Vengeance.** Roderick kills Vandermere after he surrenders. Sets Vengeance. The captives are still freed.
   4. **Take the bribe.** Roderick refuses to go along; he and the player argue, Vandermere attacks anyway. No outcome flag of its own; the captives are freed after the fight.
-- Vandermere's chest holds gold (2500) and a letter of credit (flavour; see Settled).
+- Vandermere's strongbox holds gold (2500), paid by script when the house is done, and a letter of credit (flavour; see Settled).
 
 If Vandermere dies in the fight before talking, the result is treated as a fight: captives freed, Justice is not set, Vengeance is not set.
 
@@ -94,7 +94,7 @@ Afterwards Voss can be visited once more for closure (one short talk) and for th
 ### Reward
 
 - **The Honest Lie +3** (`RA#LIE3`): Voss has a smith reforge it. Roderick receives `RA#LIE3` and every `RA#LIE2` the party carries is destroyed (see Settled). Properties: +3 short sword, +10 Open Locks, +2 saves vs. spell, Luck 2 times per day, usable only by Roderick. Names and descriptions in `.tra`.
-- 2500 gold from Vandermere's chest.
+- 2500 gold from Vandermere's strongbox, paid when the house is done.
 - Quest XP: a single award on completion (amount for the builder to choose in line with vanilla Chapter 2–3 quests, about 20000–30000 party XP).
 
 ### Outcome flags (for later dialogue and epilogues)
@@ -135,7 +135,7 @@ Answered from the project:
 
 Calls made here (marked as the designer's, the author can overrule):
 - **Sword reward is simple and cannot dead-end.** In Voss's closing talk, `RA#LIE3` is given to Roderick and every `RA#LIE2` carried by the party is destroyed. If the +2 was sold or lost, he still gets the +3. The reforging is told in dialogue ("I know a smith who owes me more than money"); there is no smith NPC.
-- **The gem is flavour.** `RA#GEM` is dropped from the design; Vandermere's chest holds the gold and a letter of credit Voss uses. No item is required to finish.
+- **The gem is flavour.** `RA#GEM` is dropped from the design; Vandermere's strongbox holds the gold (paid by script when the house is done) and a letter of credit Voss uses. No item is required to finish.
 - **Outcome combinations.** Rescue first (Redemption) combines with either Justice or Vengeance. Justice and Vengeance exclude each other: handing Vandermere over sets Justice; killing him after surrender sets Vengeance. Taking the bribe and fighting anyway sets neither and no Redemption. Killing him in the fight before the talk sets neither.
 - **Trust.** `RA#PoFTrust`: supporting Roderick in Step 4 gives 2, staying silent 1, rebuking him 0. Step 6: Redemption set and trust ≥ 1 gives the guarded beginning; anything else sets Unforgiven. Vengeance always sets Unforgiven, whatever the trust.
 - **XP.** A fixed 24000 party XP (`AddexperienceParty`) on completion, like vanilla city quests; no scaling.

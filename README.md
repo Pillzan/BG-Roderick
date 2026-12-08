@@ -51,7 +51,7 @@ If you part ways later, you can tell him to wait where he is (not in Chapters 4 
 Roderick's quest in Shadows of Amn begins about two days after he joins, in Chapter 2 or later, with a letter from Gerrit Voss, the moneylender from the Docks. It takes you through four districts of Athkatla: the Sea's Bounty and the Docks, the Slums and the Bridge District. There are fights at the Docks and in a house, and one conversation that does not end in a fight. The choices you make (and Roderick's own) decide how it ends, and four outcomes are remembered: redemption, justice, vengeance and unforgiven.
 
 - **Keep Roderick in the party.** The quest only moves while he is with you, and it waits in Chapters 4 and 5.
-- **Reward.** The Honest Lie +3 (+3 to hit and damage, +10 to Open Locks, +2 to saves against spells, Luck twice per day, replaces the +2 sword), 24000 experience points for the party and 2500 gold from a chest in the end.
+- **Reward.** The Honest Lie +3 (+3 to hit and damage, +10 to Open Locks, +2 to saves against spells, Luck twice per day, replaces the +2 sword), 24000 experience points for the party and 2500 gold from Vandermere's strongbox, paid when the house is done.
 - **Chapter 6 and later.** The fights are harder: stronger enemies and one more of them.
 - **Stuck?** The journal names the next place to go. The walkthrough ends with what to do if a step does not trigger.
 
