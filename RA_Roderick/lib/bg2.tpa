@@ -1,3 +1,232 @@
 // Roderick Ashford - BG2:EE (Shadows of Amn) content: creature, dialogue,
 // NPC registration and spawn. Needs lib/config.tpa, lib/platform.tpa and
 // lib/shared.tpa (RA_PORTRAITS) to run first. Later tasks fill this file.
+
+//   RA#ROD.CRE   creature (script name RA#ROD, dialogue RA#ROD, override script RA#ROD)
+//   RA#LIE2.ITM  The Honest Lie +2, restricted to RA#ROD
+// Both are made below. The dialogue RA#ROD.DLG and the script RA#ROD.BCS are
+// written by later tasks; the creature already points at them.
+
+// -----------------------------------------------------------------------------
+// Voice: look up the column of %ra_voice% in CHARSND.2DA, which maps each
+// player voice to its vanilla strrefs by soundset slot (row label = slot).
+// Row 0 of the array is the column header row. BG2:EE's CHARSND.2DA has 18
+// voice columns, so the header row has 18 entries and data rows 19.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~CHARSND.2DA~ ~override~
+  READ_2DA_ENTRIES_NOW ra_charsnd2 18
+  SET ra_voice_col = 0 - 1
+  FOR (c = 0; c < 18; ++c) BEGIN
+    READ_2DA_ENTRY_FORMER ra_charsnd2 0 c ra_hdr
+    PATCH_IF (~%ra_hdr%~ STRING_EQUAL_CASE ~%ra_voice%~) BEGIN
+      SET ra_voice_col = c
+    END
+  END
+  PATCH_IF (ra_voice_col < 0) BEGIN
+    PATCH_FAIL ~Voice %ra_voice% not found in CHARSND.2DA (see lib/config.tpa).~
+  END
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
+// The Honest Lie +2, made from the vanilla Short Sword +2 (SW1H09: 1d6+2
+// piercing, THAC0 +2, speed factor 1, 2 lbs, icon ISW1H09). Added: +10 Open
+// Locks (opcode 90) and +1 to saves vs. spells (opcode 37) while equipped,
+// once-a-day Luck (SPWI209, opcode 146, cast at level 8 = his level), and the
+// restriction to the script name RA#ROD (opcode 319, as in the workspace notes).
+// Kept in this file because only the SoA creature and the EET component, both of
+// which include it, need the sword; the ToB component installs after component 0.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~SW1H09.ITM~ ~override/RA#LIE2.ITM~
+  SAY NAME1 @1005                   // unidentified name
+  SAY UNIDENTIFIED_DESC @1006
+  SAY NAME2 @1002                   // identified name
+  SAY DESC @1003
+  SET ra_msg = RESOLVE_STR_REF(@1004)
+  WRITE_SHORT 0x42 0                // lore to identify: none needed
+  // Equipped effects (permanent while worn: timing 2).
+  LPF ADD_ITEM_EQEFFECT INT_VAR opcode = 90 target = 1 timing = 2 parameter1 = 10 parameter2 = 0 END
+  LPF ADD_ITEM_EQEFFECT INT_VAR opcode = 37 target = 1 timing = 2 parameter1 = 1  parameter2 = 0 END
+  // The ability once per day: a new ability header (0x38 bytes) appended to the
+  // header table (WeiDU v251 has no ADD_ITEM_HEADER); fields as in the vanilla
+  // once-a-day items: used from the item slot, identified to use, 1 charge that
+  // recharges after resting (drained 3, flag 0x800).
+  READ_LONG  0x64 ra_hdr_off
+  READ_SHORT 0x68 ra_hdr_cnt
+  READ_LONG  0x6a ra_fx_off
+  READ_SHORT 0x70 ra_fx_total
+  FOR (h = 0; h < ra_hdr_cnt; ++h) BEGIN
+    READ_SHORT (ra_hdr_off + h * 0x38 + 0x1e) ra_h_fx
+    SET ra_fx_total += ra_h_fx
+  END
+  SET ra_new = ra_hdr_off + ra_hdr_cnt * 0x38
+  INSERT_BYTES ra_new 0x38
+  WRITE_SHORT 0x68 (ra_hdr_cnt + 1)
+  PATCH_IF (ra_fx_off >= ra_new) BEGIN
+    WRITE_LONG 0x6a (ra_fx_off + 0x38)
+  END
+  WRITE_BYTE  (ra_new + 0x00) 3            // type: magical
+  WRITE_BYTE  (ra_new + 0x01) 1            // must be identified
+  WRITE_BYTE  (ra_new + 0x02) 3            // location: item slot
+  WRITE_ASCII (ra_new + 0x04) ~SPWI209B~ #8 // icon: Luck
+  WRITE_BYTE  (ra_new + 0x0c) 5            // target: caster
+  WRITE_SHORT (ra_new + 0x0e) 1            // range
+  WRITE_SHORT (ra_new + 0x12) 1            // speed
+  WRITE_SHORT (ra_new + 0x1e) 0            // effect count (added below)
+  WRITE_SHORT (ra_new + 0x20) ra_fx_total  // first effect index
+  WRITE_SHORT (ra_new + 0x22) 1            // charges
+  WRITE_SHORT (ra_new + 0x24) 3            // when drained: recharges
+  WRITE_LONG  (ra_new + 0x26) 0x800        // recharge after resting
+  WRITE_SHORT (ra_new + 0x2a) 1            // projectile: none
+  LPF ADD_ITEM_EFFECT INT_VAR
+    type = 3                  // magical header
+    opcode = 146              // cast spell
+    target = 1                // self
+    timing = 1
+    parameter1 = 8            // caster level
+    parameter2 = 2            // cast instantly at the specified level
+    probability1 = 100
+  STR_VAR resource = ~SPWI209~
+  END
+  // Usable only by the creature whose script name is RA#ROD. Opcode 319 must
+  // sit on the item itself (not in an EFF); power = 1 means "restrict to the
+  // match"; special holds the message shown to others.
+  LPF ADD_ITEM_EQEFFECT INT_VAR
+    opcode = 319
+    target = 1
+    timing = 2
+    parameter1 = 0
+    parameter2 = 11           // actor's script name, held in resource
+    power = 1
+    special = ra_msg
+  STR_VAR resource = ~RA#ROD~
+  END
+
+// -----------------------------------------------------------------------------
+// Creature. Built from an empty CRE so nothing is inherited from another NPC.
+// Human male Swashbuckler (Thief kit), Thief 8, a fixed build like the vanilla
+// SoA joinables.
+//   XP      XPLEVEL.2DA, Thief: level 8 starts at 70000 (level 9 at 110000), so 70000.
+//   THAC0   THAC0.2DA, Thief level 8 = 17 (Strength 16 gives no to-hit bonus).
+//   Saves   SAVEROG.2DA (the thief table), level 8 (columns 5-8 are equal):
+//             death 12, wands 12, polymorph 11, breath 15, spells 13.
+//   HP      11 at level 1 in BG:EE would be max die; the thief die is d6. Level 1:
+//           6 + Constitution 15's +1 (HPCONBON.2DA "OTHER") = 7. Levels 2-8 add
+//           the average 3.5 + 1 = 4.5 each: 7 x 4.5 = 31.5. 7 + 31.5 = 38.5,
+//           rounded down to 38.
+//   Skills  Swashbuckler: THIEFSKL.2DA gives 40 points at level 1 and 25 per
+//           level after, so 40 + 7 x 25 = 215 points. Stored values are the
+//           points; the game adds the human bonus (SKILLRAC.2DA) and Dexterity
+//           18 (SKILLDEX.2DA) on top:
+//             skill            points  + human + Dex 18 = shown   design target
+//             Find Traps          85       5      5         95        95
+//             Open Locks          70      10     15         95        90
+//             Pick Pockets        15      15     10         40        40
+//             Detect Illusion     30       0      0         30        30
+//             Hide in Shadows      5       5     10         20        20
+//             Move Silently        5      10     10         25        25
+//             Set Traps            5       0      5         10        10
+//           Sum 85 + 70 + 15 + 30 + 5 + 5 + 5 = 215 = the whole budget. Find
+//           Traps and Open Locks came first; Open Locks is 5 above its design
+//           target with the points the other skills left over.
+//   Kit     KITLIST.2DA row 12 SWASHBUCKLER, kit id 0x400C, stored high word
+//           first at 0x244 like every vanilla CRE (0x400C0000). CLABTH04 gives
+//           it no innates up to level 8.
+// Abilities and proficiencies are those of the character design.
+// -----------------------------------------------------------------------------
+CREATE CRE ~RA#ROD~
+  SAY NAME1 @1000
+  SAY NAME2 @1000
+  // Soundset: clear every sound strref, then fill in the vanilla player
+  // voice chosen in lib/config.tpa (read from CHARSND.2DA above).
+  FOR (i = 0xa4; i < 0x234; i += 4) BEGIN
+    WRITE_LONG i (0 - 1)
+  END
+  FOR (r = 1; r < ra_charsnd2; ++r) BEGIN
+    READ_2DA_ENTRY_FORMER ra_charsnd2 r 0 ra_snd_slot
+    READ_2DA_ENTRY_FORMER ra_charsnd2 r (ra_voice_col + 1) ra_snd_ref
+    PATCH_IF (IS_AN_INT ra_snd_slot AND ra_snd_slot >= 0 AND ra_snd_slot < 100) BEGIN
+      WRITE_LONG (0xa4 + ra_snd_slot * 4) ra_snd_ref
+    END
+  END
+  SAY BIO @1001
+
+  WRITE_LONG  0x10 0x1          // flags: show long name
+  WRITE_LONG  0x14 0            // XP value when killed
+  WRITE_LONG  0x18 70000        // current XP (Thief 8)
+  WRITE_LONG  0x1c 0            // gold
+  WRITE_SHORT 0x24 38           // current HP
+  WRITE_SHORT 0x26 38           // maximum HP
+  WRITE_LONG  0x28 0x6300       // animation: THIEF_MALE_HUMAN
+  // Colours (MPALETTE.BMP rows): silver coin, dark brown leather and hair, burgundy scarf.
+  WRITE_BYTE  0x2c 79           // metal: silver
+  WRITE_BYTE  0x2d 160          // minor: dark brown (cloak, straps)
+  WRITE_BYTE  0x2e 127          // major: burgundy (scarf)
+  WRITE_BYTE  0x2f 9            // skin: weathered tan
+  WRITE_BYTE  0x30 160          // leather: dark brown
+  WRITE_BYTE  0x31 164          // armor: worn dark brown leather
+  WRITE_BYTE  0x32 237          // hair: dark brown
+  WRITE_ASCII 0x34 ~RA#RODS~ #8    // small portrait
+  WRITE_ASCII 0x3c ~RA#RODL~ #8    // large portrait
+  WRITE_SHORT 0x46 10           // natural AC
+  WRITE_SHORT 0x48 10           // effective AC
+  WRITE_BYTE  0x52 17           // THAC0
+  WRITE_BYTE  0x53 1            // attacks per round (the engine adds level and specialization)
+  WRITE_BYTE  0x54 12           // save vs. death
+  WRITE_BYTE  0x55 12           // save vs. wands
+  WRITE_BYTE  0x56 11           // save vs. polymorph
+  WRITE_BYTE  0x57 15           // save vs. breath
+  WRITE_BYTE  0x58 13           // save vs. spells
+  // Thief skills (points, see the table above)
+  WRITE_BYTE  0x64 30           // detect illusion
+  WRITE_BYTE  0x65 5            // set traps
+  WRITE_BYTE  0x67 70           // open locks
+  WRITE_BYTE  0x68 5            // move silently
+  WRITE_BYTE  0x69 85           // find traps
+  WRITE_BYTE  0x6a 15           // pick pockets
+  WRITE_BYTE  0x45 5            // hide in shadows
+  WRITE_BYTE  0x234 8           // level, first class (Thief)
+  WRITE_BYTE  0x235 0
+  WRITE_BYTE  0x236 0
+  WRITE_BYTE  0x237 1           // SEX stat: male
+  WRITE_BYTE  0x238 16          // STR
+  WRITE_BYTE  0x239 0           // STR bonus %
+  WRITE_BYTE  0x23a 14          // INT
+  WRITE_BYTE  0x23b 12          // WIS
+  WRITE_BYTE  0x23c 18          // DEX
+  WRITE_BYTE  0x23d 15          // CON
+  WRITE_BYTE  0x23e 13          // CHA
+  WRITE_BYTE  0x23f 10          // morale
+  WRITE_BYTE  0x240 2           // morale break
+  WRITE_BYTE  0x241 255         // racial enemy: none
+  WRITE_SHORT 0x242 60          // morale recovery time
+  WRITE_LONG  0x244 0x400C0000  // kit: SWASHBUCKLER (0x400C, high word first)
+  WRITE_ASCII 0x248 ~RA#ROD~ #8    // override script (written by a later task)
+  // Default script: none. DPLAYER2 must not be set here: its first block runs
+  // on any creature out of the party and starts the leave-party dialogue. The
+  // engine gives him DPLAYER2 itself when he joins.
+  WRITE_ASCII 0x268 ~~ #8          // default script: none
+  WRITE_BYTE  0x270 128         // EA: NEUTRAL
+  WRITE_BYTE  0x271 1           // GENERAL: HUMANOID
+  WRITE_BYTE  0x272 1           // RACE: HUMAN
+  WRITE_BYTE  0x273 4           // CLASS: THIEF
+  WRITE_BYTE  0x275 1           // GENDER: MALE
+  WRITE_BYTE  0x27b 0x13        // ALIGNMENT: CHAOTIC_GOOD
+  WRITE_ASCII 0x280 ~RA#ROD~ #32   // script name / death variable
+  WRITE_ASCII 0x2cc ~RA#ROD~ #8    // dialogue (written by a later task)
+
+  // Weapon proficiencies (opcode 233; parameter 2 = STATS.IDS proficiency id)
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 2 parameter2 = 91  END // Short Sword
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 105 END // Short Bow
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 113 END // Single Weapon Style
+
+  // Equipment: The Honest Lie +2, Studded Leather Armor +1 (LEAT05), Shortbow
+  // +1 (BOW06), 80 arrows (two stacks of 40), 3 Potions of Healing (POTN08),
+  // a Potion of Invisibility (POTN10) and a Potion of Master Thievery (POTN36).
+  ADD_CRE_ITEM ~RA#LIE2~ #0  #0 #0 ~IDENTIFIED~ ~WEAPON1~ EQUIP
+  ADD_CRE_ITEM ~LEAT05~  #0  #0 #0 ~IDENTIFIED~ ~ARMOR~
+  ADD_CRE_ITEM ~BOW06~   #0  #0 #0 ~IDENTIFIED~ ~WEAPON2~
+  ADD_CRE_ITEM ~AROW01~  #40 #0 #0 ~IDENTIFIED~ ~QUIVER1~
+  ADD_CRE_ITEM ~AROW01~  #40 #0 #0 ~IDENTIFIED~ ~QUIVER2~
+  ADD_CRE_ITEM ~POTN08~  #3  #0 #0 ~IDENTIFIED~ ~QITEM1~
+  ADD_CRE_ITEM ~POTN10~  #1  #0 #0 ~IDENTIFIED~ ~QITEM2~
+  ADD_CRE_ITEM ~POTN36~  #1  #0 #0 ~IDENTIFIED~ ~QITEM3~
