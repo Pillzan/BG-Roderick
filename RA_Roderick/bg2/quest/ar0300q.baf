@@ -6,9 +6,8 @@
 // RA#PoF 2 (Voss gave the lead) -> 3 (the smugglers are here). They are created
 // at night only, with Roderick in the party and a member of the party near the
 // warehouse door (NearLocation of the entrance outside Door0415, the trigger text
-// ra_q_ware_near of lib/platform.tpa; the range is in the engine's units, about one search-map
-// cell, see lib/config.tpa). The value guard
-// RA#PoF 2 is the first defence against a duplicate, !Exists and !Dead the
+// ra_q_ware_near of lib/platform.tpa; the range is in the engine's units, about
+// one search-map cell, see lib/config.tpa). The value guard RA#PoF 2 is the first defence against a duplicate, !Exists and !Dead the
 // second. RA#PoFTier is set here from the chapter, once: 0 before Chapter 6
 // (three smugglers: RA#SMUG1-3), 1 from Chapter 6 on (four, stronger:
 // RA#SMUB1-4). Nothing is created in chapters 4 and 5.

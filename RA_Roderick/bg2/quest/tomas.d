@@ -102,9 +102,11 @@ END RA#TOMAS done
 // Step 6 (RA#PoF 7). WEIGHT #-1 puts the state first in the file, before the states
 // for RA#PoF 5-7 (it needs Roderick valid for the talk, so it never meets no_rod).
 // Roderick tells that they are out and offers work, not repayment. The three
-// endings follow from the flags: vengeance first (it always means Unforgiven),
-// then no rescue-first (Redemption 0) or a rebuke (trust 0), and otherwise the
-// guarded beginning. RA#PoFUnforgiven is set on the first two.
+// endings follow from the flags: vengeance (it always means Unforgiven), no
+// vengeance but no rescue-first (Redemption 0) or a rebuke (trust 0), and
+// otherwise the guarded beginning. RA#PoFUnforgiven is set on the first two. The
+// three conditions exclude each other, because the engine may test transitions
+// in either order.
 CHAIN IF WEIGHT #-1 ~Global("RA#PoF","GLOBAL",7)
 IsValidForPartyDialogue("RA#ROD")
 %ra_q_pause_ok%~ THEN RA#TOMAS closing @5600
@@ -114,11 +116,14 @@ IsValidForPartyDialogue("RA#ROD")
 END
   IF ~Global("RA#PoFVengeance","GLOBAL",1)~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",8)
 SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~ UNSOLVED_JOURNAL @5621 EXTERN RA#TOMAS v_veng
-  IF ~OR(2)
+  IF ~!Global("RA#PoFVengeance","GLOBAL",1)
+OR(2)
 Global("RA#PoFRedemption","GLOBAL",0)
 Global("RA#PoFTrust","GLOBAL",0)~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",8)
 SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~ UNSOLVED_JOURNAL @5621 EXTERN RA#TOMAS v_unf
-  IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",8)~ UNSOLVED_JOURNAL @5620 EXTERN RA#TOMAS v_hope
+  IF ~!Global("RA#PoFVengeance","GLOBAL",1)
+!Global("RA#PoFRedemption","GLOBAL",0)
+!Global("RA#PoFTrust","GLOBAL",0)~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",8)~ UNSOLVED_JOURNAL @5620 EXTERN RA#TOMAS v_hope
 
 CHAIN RA#TOMAS v_hope @5610
   == RA#RODJ @5611

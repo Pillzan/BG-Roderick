@@ -843,26 +843,40 @@ if decomp RA#TOMAS.DLG && decomp RA#RODJ.DLG; then
   $FLOW 3 'SetGlobal("RA#PoF","GLOBAL",8)' 'SetGlobal("RA#PoF","GLOBAL",8)' "$T" "$J" \
     || { echo "check: RA#TOMAS.d/RA#RODJ.d: exactly three transitions (vengeance, unforgiven, hope) must set RA#PoF 8"; FAILED=1; }
   sq=$(squash_d "$J" "$T")
-  case "$sq" in
-    *'IF~Global("RA#PoFVengeance","GLOBAL",1)~THENDO~SetGlobal("RA#PoF","GLOBAL",8)SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~'*) ;;
-    *) echo "check: no transition sets RA#PoFUnforgiven (and RA#PoF 8) when RA#PoFVengeance is 1"; FAILED=1 ;;
-  esac
-  case "$sq" in
-    *'IF~OR(2)Global("RA#PoFRedemption","GLOBAL",0)Global("RA#PoFTrust","GLOBAL",0)~THENDO~SetGlobal("RA#PoF","GLOBAL",8)SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~'*) ;;
-    *) echo "check: no transition sets RA#PoFUnforgiven (and RA#PoF 8) when RA#PoFRedemption is 0 or RA#PoFTrust is 0"; FAILED=1 ;;
-  esac
-  case "$sq" in
-    *'IF~~THENDO~SetGlobal("RA#PoF","GLOBAL",8)~UNSOLVED_JOURNAL'*) ;;
-    *) echo "check: the guarded-beginning transition (RA#PoF 8 without RA#PoFUnforgiven) is missing"; FAILED=1 ;;
-  esac
-  # The three conditions are tried in this order: vengeance, then the others, then the beginning.
-  python3 -I - "$sq" <<'PYEOFS' || { echo "check: the three endings of Tomas's closing talk are not tried in the order vengeance, unforgiven, hope"; FAILED=1; }
-import sys
+  # The three endings exclude each other (the engine may test transitions in either order).
+  python3 -I - "$sq" <<'PYEOFS' || { echo "check: the three endings of Tomas's closing talk (vengeance, unforgiven, hope) are missing or do not exclude each other"; FAILED=1; }
+import re, sys
 t = sys.argv[1]
-a = t.find('IF~Global("RA#PoFVengeance","GLOBAL",1)~THENDO~SetGlobal("RA#PoF","GLOBAL",8)')
-b = t.find('IF~OR(2)Global("RA#PoFRedemption","GLOBAL",0)Global("RA#PoFTrust","GLOBAL",0)~THENDO~SetGlobal("RA#PoF","GLOBAL",8)')
-c = t.find('IF~~THENDO~SetGlobal("RA#PoF","GLOBAL",8)~UNSOLVED_JOURNAL')
-sys.exit(0 if 0 <= a < b < c else 1)
+G = 'Global("RA#PoF%s","GLOBAL",%d)'
+V1, R0, T0 = G % ("Vengeance", 1), G % ("Redemption", 0), G % ("Trust", 0)
+want = {
+    "veng": ('IF~' + V1 + '~THENDO~SetGlobal("RA#PoF","GLOBAL",8)SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~', [V1]),
+    "unf": ('IF~!' + V1 + 'OR(2)' + R0 + T0 + '~THENDO~SetGlobal("RA#PoF","GLOBAL",8)SetGlobal("RA#PoFUnforgiven","GLOBAL",1)~', ["!" + V1, "OR(2)" + R0 + T0]),
+    "hope": ('IF~!' + V1 + '!' + R0 + '!' + T0 + '~THENDO~SetGlobal("RA#PoF","GLOBAL",8)~UNSOLVED_JOURNAL', ["!" + V1, "!" + R0, "!" + T0]),
+}
+for k, (text, _) in want.items():
+    if t.count(text) != 1:
+        print("%s: %d transitions" % (k, t.count(text)))
+        sys.exit(1)
+# every transition that sets PoF 8 is one of the three, and Unforgiven is set exactly twice
+if t.count('SetGlobal("RA#PoF","GLOBAL",8)') != 3 or t.count('SetGlobal("RA#PoFUnforgiven","GLOBAL",1)') != 2:
+    print("unexpected transitions that set RA#PoF 8 or RA#PoFUnforgiven")
+    sys.exit(1)
+# Pairwise exclusion: some condition of one is the negation of a condition of the other, or of the OR's
+# arms (vengeance is 1 in "veng" and is negated in the others; "unf" needs one of Redemption 0 / Trust 0, "hope" negates both).
+def neg(c):
+    return c[1:] if c.startswith("!") else "!" + c
+conds = {k: v[1] for k, v in want.items()}
+def excl(a, b):
+    for x in conds[a]:
+        for y in conds[b]:
+            if y == neg(x):
+                return True
+    return False
+ok = excl("veng", "unf") and excl("veng", "hope")
+# unf vs hope: unf = OR(R0, T0), hope = !R0 and !T0: the OR arms are each negated by a hope condition
+ok = ok and ("OR(2)" + R0 + T0) in conds["unf"] and ("!" + R0) in conds["hope"] and ("!" + T0) in conds["hope"]
+sys.exit(0 if ok else 1)
 PYEOFS
   # Each ending adds a journal entry; two of them name the Temple of Ilmater and Voss's Sea's Bounty.
   [ "$(/usr/bin/grep -c 'SetGlobal("RA#PoF","GLOBAL",8)' "$J")" = 3 ] && [ "$(/usr/bin/grep -c 'UNSOLVED_JOURNAL' "$J")" -ge 3 ] \

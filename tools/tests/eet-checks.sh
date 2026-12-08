@@ -98,7 +98,7 @@ if decomp RA#ROD25.BCS; then
   B="$WORK/out/RA#ROD25.baf"
   $BLK nth 1 "$B" 'Global("RA#EETTobXP","LOCALS",0)' 'InParty(Myself)' 'XPLT(Myself,2500000)' 'SetGlobal("RA#EETTobXP","LOCALS",1)' 'ChangeStat(Myself,XP,2500000,SET)' 'Continue()' \
     || { echo "check: RA#ROD25.BCS block 1 is not the ToB XP floor"; FAILED=1; }
-  $BLK any "$B" 'PartyHasItem("RA#LIE2")' 'DestroyItem("RA#LIE2")' 'Continue()' \
+  $BLK any "$B" 'PartyHasItem("RA#LIE2")' 'PartyHasItem("RA#LIE3")' 'DestroyItem("RA#LIE2")' 'Continue()' \
     || { echo "check: RA#ROD25.BCS lost the duplicate-sword block"; FAILED=1; }
 fi
 
