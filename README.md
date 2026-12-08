@@ -39,7 +39,7 @@ You decide how it ends:
 
 Whichever way it goes, Roderick introduces himself afterwards and offers to travel with you, with a different first line for each outcome. If you decline, speak to him again and ask whenever you like.
 
-If you part ways later, you can tell him to wait where he is (not in Chapters 4 and 5, where you could not come back for him) or to go back to the Sea's Bounty, and recruit him again at any time. In Throne of Bhaal, dismissing him offers the pocket plane instead of the Sea's Bounty.
+If you part ways later, you can tell him to wait where he is (not in Chapters 4 and 5, where you could not come back for him) or to go back to the Sea's Bounty, and recruit him again at any time. If you dismiss him in Chapters 4 or 5 he goes to the Sea's Bounty (AR0313) and cannot be reached until Chapter 6. In Throne of Bhaal, dismissing him offers the pocket plane instead of the Sea's Bounty.
 
 **Installing it.** Install the Shadows of Amn component (see *Installation*). Start a new game, or load a save from Chapter 2 or later, from before you first visit the Docks. A game that is already past the start of Chapter 2 gets him on its first visit to the Docks.
 

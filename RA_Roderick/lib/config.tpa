@@ -67,7 +67,7 @@ OUTER_SET    ra_wait_y       = 576
 // Checked against AR4500SR.BMP as shipped (244 x 283 cells of 16 x 12 px,
 // walkable = index 7): the point and its 3 x 3 cell neighbourhood are walkable.
 // AR4500.ARE has two actors, none within 400 px; the Fate Spirit (1993,1101)
-// is 117 px north-east of the point. (BG2:EE keeps [1999.1218] in
+// is 117 px north (y offset only) and 54 px east of the point, about 129 px away. (BG2:EE keeps [1999.1218] in
 // tob/baf/ar4500.baf.)
 // -----------------------------------------------------------------------------
 OUTER_SET    ra_plane_x      = 1939

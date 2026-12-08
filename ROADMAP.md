@@ -38,7 +38,6 @@ Not in version 1: friendship talks, the quest, banters with other companions, in
 
 Small things in version 1 that are not fixed yet.
 
-- If the dialogue at the Docks breaks off after Hobb's first line, the scene may not resume cleanly.
 - After the party walks away, nothing calls it back: the player has to return and speak to Roderick.
 - Mediation is a single reply and a Charisma check, with no way to argue the point.
 - If Roderick dies as an ally in the fight at the Docks, he is lost, as for any companion.
@@ -48,3 +47,5 @@ Small things in version 1 that are not fixed yet.
 - The voice (`MALE2`) is a first choice and is waiting for the author's ear.
 - The check scripts could look harder for writes to Elara's and Isolde's globals (case, spacing, other script forms).
 - `tools/dev-install.sh` could still wait forever if the EET_end uninstall stalls.
+- On EET, `tob/baf/rod_switch.baf` (line 18) sets the dialogue `RA#R25J`, but `EET_end` merges R25J into `RA#RODJ`: once ToB joined talks exist it must point at `RA#RODJ` there.
+- Ruling 8 risk: `PartyHasItem` may not see a sword inside a container, so a second Honest Lie (`RA#LIE2`) could appear. Low cost.
