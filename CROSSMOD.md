@@ -26,6 +26,9 @@ Roderick has one script name on every platform, since he has no BG1 counterpart.
 | Post (dismissed) / joined / banter, ToB | `RA#R25P`, `RA#R25J`, `RA#R25B` |
 | Override script SoA, ToB; dream script | `RA#ROD.BCS`, `RA#ROD25.BCS`, `RA#RODD.BCS` |
 | The Honest Lie +2 | `RA#LIE2.ITM` |
+| The Honest Lie +3 (the quest's reward; replaces `RA#LIE2`) | `RA#LIE3.ITM`, restricted to `RA#ROD` |
+| Quest people (SoA, Athkatla) | `RA#VOSS` (Gerrit Voss), `RA#TOMAS`, `RA#VANDR` (Edric Vandermere); enemies `RA#SMUG1-4`, `RA#SMUB1-4`, `RA#VGRD1-2`, `RA#VGRB1-3`, `RA#VMAGE`, `RA#VMAGB`; captives `RA#CAPT1-3` |
+| Quest items | `RA#NOTE1` (Voss's note), `RA#LEDGR` (the smugglers' ledger) |
 | Debt collectors | `RA#DEBT1.CRE` (Hobb Tarrow), `RA#DEBT2.CRE` (Dunstan Pike), dialogue `RA#DEBT.DLG`, script `RA#DEBT.BCS` |
 | Portraits | `RA#RODL`, `RA#RODM`, `RA#RODS` (BMP) |
 
@@ -68,6 +71,11 @@ The quest *The Price of Freedom* (Shadows of Amn, Athkatla) leaves these, all 0/
 | `RA#PoFVengeance` | 1 if Roderick killed Vandermere after he had surrendered |
 | `RA#PoFUnforgiven` | 1 if Tomas could not forgive Roderick (vengeance, no rescue-first, a rebuke, or Tomas dead); set when `RA#PoF` reaches 8 |
 | `RA#PoFTrust` | 0, 1 or 2: how the player answered Roderick's confession to Tomas (rebuke, silence, support) |
+| `RA#PoFTier` | 0 if the quest's fights were set up before Chapter 6, 1 from Chapter 6 on (stronger enemies, one more) |
+
+The four outcome flags (`RA#PoFRedemption`, `RA#PoFJustice`, `RA#PoFVengeance`, `RA#PoFUnforgiven`) and `RA#PoFTrust` are stable and may be read by other mods: they are the quest's results. Read `RA#PoF` 9 first (the quest is done); `RA#PoFUnforgiven` is set when `RA#PoF` reaches 8. `RA#PoFTier` and `RA#PoF` itself are stable too. Do not write any of them.
+
+The quest has more globals; they are internal and may change: `RA#PoFStart` (a game-time timer, two days), `RA#PoFTimerOn`, `RA#PoFRetry`, `RA#PoFVossTimer`, `RA#PoFTomasT`, `RA#PoFVandT`, `RA#PoFSmugT`, `RA#PoFLedgerT`, `RA#PoFDayT` (real-time timers), `RA#PoFDay` (the daylight remark at the Docks was made), `RA#PoFFight` (the smugglers' fight has begun), `RA#PoFHouse`, `RA#PoFCellar` (the house actors were created), `RA#PoFFreed` (the captives were ordered out), `RA#PoFCaptOut` (they have left), `RA#PoFBribed` (the bribe was insisted on; a marker only), `RA#PoFWareNote`, `RA#PoFHouseNote` (map notes placed), `RA#PoFVengLine` (Roderick's line after a killing was said).
 
 Redemption can combine with Justice or Vengeance; Justice and Vengeance never both. `RA#LIE3` (The Honest Lie +3) replaces `RA#LIE2` when the quest is done.
 

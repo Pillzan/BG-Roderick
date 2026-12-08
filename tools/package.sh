@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the distributable zip in dist/: the mod folder (with README, CROSSMOD and
+# Build the distributable zip in dist/: the mod folder (with README, CROSSMOD, WALKTHROUGH and
 # the portrait inside it) and the setup launchers for every system:
 #   RA_Roderick-VERSION.zip
 #     RA_Roderick/                 the mod
@@ -23,8 +23,8 @@ trap 'rm -rf "$STAGE"' EXIT
 
 # Committed files only (git archive), so nothing untracked such as .DS_Store
 # ships. Commit before packaging.
-(cd "$REPO_DIR" && git archive --format=tar HEAD RA_Roderick README.md CROSSMOD.md Roderick.png) | tar -x -C "$STAGE"
-mv "$STAGE/README.md" "$STAGE/CROSSMOD.md" "$STAGE/Roderick.png" "$STAGE/RA_Roderick/"
+(cd "$REPO_DIR" && git archive --format=tar HEAD RA_Roderick README.md CROSSMOD.md WALKTHROUGH.md Roderick.png) | tar -x -C "$STAGE"
+mv "$STAGE/README.md" "$STAGE/CROSSMOD.md" "$STAGE/WALKTHROUGH.md" "$STAGE/Roderick.png" "$STAGE/RA_Roderick/"
 cp "$REPO_DIR/tools/weidu/weidu" "$STAGE/setup-RA_Roderick"
 cp "$REPO_DIR/tools/weidu/weidu.exe" "$STAGE/setup-RA_Roderick.exe"
 cp "$REPO_DIR/tools/weidu/COPYING" "$STAGE/WeiDU-COPYING"
