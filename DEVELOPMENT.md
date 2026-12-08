@@ -139,9 +139,9 @@ The twelve talks (`bg2/dlg/friendship.d`, appended to `RA#RODJ` after the quest'
 | Global | Kind | Set by | Read by |
 |---|---|---|---|
 | `RA#Friend` | counter: talk n is ready at 2n-1, the even value after it means "waiting for the timer", 24 = done | the raise blocks (`IncrementGlobal` 1), the skip blocks (2), every reply of a talk's opening state (`ra_friend_next`) | every friendship state and block |
-| `RA#FrTimer` | real-time timer, `ra_friend_delay` seconds (`lib/config.tpa`, 2700) | the first-timer block and `ra_friend_next` | the raise blocks |
+| `RA#FrTimer` | real-time timer, `ra_friend_delay` seconds (`lib/config.tpa`, 2700) | the first-timer block, `ra_friend_next`, and the four places that unlock talk 7 or 8 (below) | the raise blocks |
 | `RA#FrTimerOn` | latch for the first timer: an unset real-time timer counts as expired | the first-timer block | the first-talk block |
-| `RA#FrGap` | real-time timer, 300 seconds | every quest talk start block of `RA#ROD.baf` | the friendship start block |
+| `RA#FrGap` | real-time timer, 300 seconds | every quest talk start block of `RA#ROD.baf`, and the friendship start block itself | the friendship start block |
 | `RA#FrSupport` | 0/1 | talk 7 (support) | talks 4, 7, 12 |
 | `RA#FrFamily` | 0/1 | talk 5 (hear him out) | none yet (ToB, epilogue) |
 | `RA#FrMocked` | 0/1 | talk 4 and talk 7 (the mocking reply, only while `RA#FrSupport` is 0) | talk 12 |
@@ -150,7 +150,11 @@ The twelve talks (`bg2/dlg/friendship.d`, appended to `RA#RODJ` after the quest'
 
 Flow. When he is in the party in chapter 2 or later and `RA#Friend` is 0, one block sets `RA#FrTimerOn` and starts `RA#FrTimer`. Once the timer has run out, a raise block adds 1 to the counter (one block per talk: waiting value 0, 2, ... 22; some carry the talk's gate, see the table). A start block, which repeats every round while the counter is odd, calls `StartDialogueNoSet(Player1)` when both can talk (`IsValidForPartyDialogue`), nobody sleeps, `CombatCounter(0)`, no enemy in sight, `RA#FrGap` has run out and the chapter is not above `ra_ch_7`. Every reply of a talk's opening state carries `%ra_friend_next%`: add 1 to the counter and restart `RA#FrTimer`, so the counter is even again and a broken-off talk (no reply picked) stays odd and starts again. No reply makes him leave the party, and none offers a romance. Every friendship state carries `!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)`: EET merges `RA#R25J` into `RA#RODJ` and the talks must not fire in Throne of Bhaal.
 
-Priority with the quest. The friendship blocks sit below every quest block in `RA#ROD.baf`, so in a round where both are ready the quest talk wins. Every quest talk start block sets `RA#FrGap` (300 seconds), and the friendship start block waits for it, so a friendship talk does not follow a quest talk at once.
+Priority with the quest. The friendship blocks sit below every quest block in `RA#ROD.baf`, so in a round where both are ready the quest talk wins. No friendship talk follows a quest talk at once, by three rules:
+
+- Every quest talk start block sets `RA#FrGap` (300 seconds), and the friendship start block waits for it. The friendship start block sets it too, so a start the engine dropped is retried after the gap.
+- Talks 7 and 8 unlock when the quest reaches `RA#PoF` 5 and 9. The four places that do this (the `done` state of `bg2/quest/tomas.d`, the Tomas-dead block of `RA#ROD.baf`, `rw_give` of `bg2/quest/voss.d`, the Voss-dead block of `RA#ROD.baf`) also restart `RA#FrTimer`, so the unlocked talk waits a full `ra_friend_delay`, not whatever was left of the old timer.
+- The friendship start block calls `StartDialogueNoSet(Player1)`, which opens `RA#RODJ`, and the quest's states come first there. The block therefore carries the exact negation (one `OR` each) of the trigger of the letter talk (`q1_cold` / `q1_warm`: `RA#PoF` 0, timer on, `RA#PoFStart` expired, chapter 2 or later, not chapters 4 and 5), of the Docks remark (`q3_day`) and of the ledger talk (`q3_ledger`), so it never opens one of them. The quest's own start blocks do that. A friendship talk can wait for the letter talk, which needs a city, so a player who never sees the letter in a city waits too.
 
 | Talk | `RA#Friend` | Gate | Subject | Sets |
 |---|---|---|---|---|
@@ -167,7 +171,7 @@ Priority with the quest. The friendship blocks sit below every quest block in `R
 | 11 | 21 | chapter 6 or later | loyalty | |
 | 12 | 23 | chapter 6 or later | the future; 3 opening states on `RA#FrSupport` / `RA#FrMocked`; then the counter is 24 | |
 
-Skip rule. From chapter 6 a talk whose gate is not met does not wait: a skip block adds 2 (no timer, nothing is said), so the chain reaches talks 11 and 12. It covers talks 5, 7, 8 and 10 (waiting values 8, 12, 14, 18).
+Skip rule. From chapter 6 a talk whose gate is not met does not wait: a skip block adds 2 (no timer, nothing is said), so the chain is never blocked by a gate. It covers talks 5, 7, 8 and 10 (waiting values 8, 12, 14, 18).
 
 Talk 3 has a variant per woman in the party, in the order Elara (after her banter 3), Isolde (after her banter 3), Jaheira, Aerie, Viconia, Mazzy, Nalia, Neera, Hexxat, then none; Elara, Isolde, Jaheira, Aerie and Viconia have a "backed off" variant when her romance with the protagonist is active. Talk 8 has five outcome variants. Talk 9 reads the protagonist's romance in the order Elara, Isolde, Jaheira, Aerie, Viconia, Anomen, none. Talk 12 varies on the flags. Details below.
 

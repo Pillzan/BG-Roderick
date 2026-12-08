@@ -64,7 +64,8 @@ def order(path):
     b = baf_blocks.blocks(path)
     # A friendship raise or skip block may read RA#PoF; it is not a quest block.
     quest = [i for i, x in enumerate(b) if 'RA#PoF"' in x and "RA#Friend" not in x]
-    fr = [i for i, x in enumerate(b) if "RA#Friend" in x or "RA#FrTimer" in x]
+    # The quest blocks that unlock talks 7 and 8 also restart RA#FrTimer; they stay quest blocks.
+    fr = [i for i, x in enumerate(b) if i not in quest and ("RA#Friend" in x or "RA#FrTimer" in x)]
     if not quest or not fr:
         print("no quest blocks (%d) or friendship blocks (%d)" % (len(quest), len(fr)))
         return 1

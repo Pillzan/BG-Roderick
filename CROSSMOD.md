@@ -92,7 +92,7 @@ The friendship talks with the protagonist (Shadows of Amn) leave these. Other mo
 
 `RA#Friend` is stable. To follow his talks, test it with `Global` or `GlobalGT`; do not start a conversation with him from your own script while it is odd, since his own script starts the talk. Read the four flags after the talk that sets them (talks 4, 5, 6 and 7, so `RA#Friend` above 7, 9, 11 and 13 respectively). Roderick never writes an `ED#` or `IS#` global in these talks.
 
-The talks also use these internal globals, which may change: `RA#FrTimer` (a real-time timer of `ra_friend_delay`, 2700 seconds, between the talks), `RA#FrTimerOn` (a latch that starts the first timer) and `RA#FrGap` (a real-time timer of 300 seconds that every quest talk start sets, so that a friendship talk never follows a quest talk at once).
+The talks also use these internal globals, which may change: `RA#FrTimer` (a real-time timer of `ra_friend_delay`, 2700 seconds, between the talks), `RA#FrTimerOn` (a latch that starts the first timer) and `RA#FrGap` (a real-time timer of 300 seconds that every quest talk start and every friendship start sets). A friendship talk never follows a quest talk at once: it waits for `RA#FrGap`; talks 7 and 8, which the quest unlocks (`RA#PoF` 5 and 9), also restart `RA#FrTimer` when they unlock; and the friendship start block never opens the quest's letter, Docks or ledger talks (it carries the negation of their triggers).
 
 Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
 

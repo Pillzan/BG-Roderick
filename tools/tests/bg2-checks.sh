@@ -913,8 +913,8 @@ if decomp RA#VOSS.DLG && decomp RA#RODJ.DLG; then
     || { echo "check: RA#VOSS.d: the reward state does not reach CreateItem RA#LIE3"; FAILED=1; }
   sqv=$(squash_d "$V")
   case "$sqv" in
-    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
-    *) echo "check: RA#VOSS.d: the last transition must destroy RA#LIE2 on Player1-6, give RA#LIE3 to RA#ROD, give 24000 XP, set RA#PoF 9 and close the quest (QUEST_DONE)"; FAILED=1 ;;
+    *'ActionOverride(Player1,DestroyItem("RA#LIE2"))ActionOverride(Player2,DestroyItem("RA#LIE2"))ActionOverride(Player3,DestroyItem("RA#LIE2"))ActionOverride(Player4,DestroyItem("RA#LIE2"))ActionOverride(Player5,DestroyItem("RA#LIE2"))ActionOverride(Player6,DestroyItem("RA#LIE2"))ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))ActionOverride("RA#ROD",EquipMostDamagingMelee())AddexperienceParty(24000)SetGlobal("RA#PoF","GLOBAL",9)RealSetGlobalTimer("RA#FrTimer","GLOBAL",NINE_HOURS)AddJournalEntry('*',QUEST_DONE)~EXIT'*) ;;
+    *) echo "check: RA#VOSS.d: the last transition must destroy RA#LIE2 on Player1-6, give RA#LIE3 to RA#ROD, give 24000 XP, set RA#PoF 9, restart RA#FrTimer and close the quest (QUEST_DONE)"; FAILED=1 ;;
   esac
   [ "$(/usr/bin/grep -c 'AddexperienceParty' "$V")" = 1 ] && [ "$(/usr/bin/grep -c 'CreateItem("RA#LIE3"' "$V")" = 1 ] \
     || { echo "check: RA#VOSS.d: the XP and the sword must be given in exactly one transition"; FAILED=1; }
@@ -1215,6 +1215,41 @@ if decomp RA#ROD.BCS; then
   qa=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"')
   qb=$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#PoF"' "RealSetGlobalTimer(\"RA#FrGap\",\"GLOBAL\",$FR_GAP_D)")
   [ "$qa" -ge 3 ] && [ "$qa" = "$qb" ] || { echo "check: RA#ROD.BCS: a quest start block does not set RA#FrGap (300 s) ($qb of $qa)"; FAILED=1; }
+  # The friendship start block sets the gap too and excludes every quest state of RA#RODJ that would answer first
+  # (the letter talk, the Docks remark, the ledger talk): the exact negation of each trigger, one OR each.
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' "RealSetGlobalTimer(\"RA#FrGap\",\"GLOBAL\",$FR_GAP_D)" \
+    || { echo "check: RA#ROD.BCS friendship start block does not set RA#FrGap"; FAILED=1; }
+  # shellcheck disable=SC2086
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(6)' '!Global("RA#PoF","GLOBAL",0)' 'Global("RA#PoFTimerOn","GLOBAL",0)' '!GlobalTimerExpired("RA#PoFStart","GLOBAL")' \
+      '!GlobalGT("CHAPTER","GLOBAL",'$((Q_CH4 - 3))')' 'Global("CHAPTER","GLOBAL",'$Q_CH4')' 'Global("CHAPTER","GLOBAL",'$Q_CH5')' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the letter talk (negation of the q1 trigger)"; FAILED=1; }
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(6)' '!Global("RA#PoF","GLOBAL",2)' '!Global("RA#PoFDay","GLOBAL",0)' '!AreaCheck("AR0300")' 'TimeOfDay(NIGHT)' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the Docks remark (q3_day)"; FAILED=1; }
+  $BLKQ any "$B" 'StartDialogNoSet(Player1)' 'RA#Friend' 'OR(4)' '!Global("RA#PoF","GLOBAL",3)' '!PartyHasItem("RA#LEDGR")' \
+    || { echo "check: RA#ROD.BCS friendship start block does not exclude the ledger talk (q3_ledger)"; FAILED=1; }
+  # Talks 7 and 8 must not start right after the quest scene that unlocks them: each of the four places that
+  # set RA#PoF 5 (Tomas talk done, Tomas dead) or 9 (Voss reward, Voss dead) restarts RA#FrTimer.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",4)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",5)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block does not restart RA#FrTimer"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",8)' 'Dead("RA#VOSS")' 'SetGlobal("RA#PoF","GLOBAL",9)' "RealSetGlobalTimer(\"RA#FrTimer\",\"GLOBAL\",$FR_DELAY_D)" \
+    || { echo "check: RA#ROD.BCS: the Voss-dead block does not restart RA#FrTimer"; FAILED=1; }
+fi
+# The two dialogue places that set RA#PoF 5 (Tomas talk done) and 9 (Voss reward) restart RA#FrTimer in the same action.
+pof_timer() { # FILE VALUE: some DO ~...~ action holding SetGlobal RA#PoF VALUE also holds the timer
+  python3 -I - "$1" "$2" "$FR_DELAY_D" <<'PYEOF'
+import re, sys
+t = open(sys.argv[1], encoding="latin-1").read()
+want = 'SetGlobal("RA#PoF","GLOBAL",%s)' % sys.argv[2]
+timer = 'RealSetGlobalTimer("RA#FrTimer","GLOBAL",%s)' % sys.argv[3]
+acts = [re.sub(r"\s+", "", a) for a in re.findall(r"DO ~(.*?)~", t, re.S)]
+sys.exit(0 if any(want in a and timer in a for a in acts) else 1)
+PYEOF
+}
+if decomp RA#TOMAS.DLG; then
+  pof_timer "$WORK/out/RA#TOMAS.d" 5 || { echo "check: RA#TOMAS.d: the talk's end (RA#PoF 5) does not restart RA#FrTimer"; FAILED=1; }
+fi
+if decomp RA#VOSS.DLG; then
+  pof_timer "$WORK/out/RA#VOSS.d" 9 || { echo "check: RA#VOSS.d: the reward (RA#PoF 9) does not restart RA#FrTimer"; FAILED=1; }
 fi
 # Text: friendship.tra holds @6000-@6999, every number used by friendship.d is defined, and the source holds no text.
 FRT="$REPO_DIR/RA_Roderick/tra/english/friendship.tra"

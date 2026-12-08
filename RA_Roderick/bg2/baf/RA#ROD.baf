@@ -206,6 +206,7 @@ THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",5)
     SetGlobal("RA#PoFTomasLost","GLOBAL",1)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
     AddJournalEntry(@5391,QUEST)
 END
 
@@ -301,6 +302,7 @@ IF
 THEN
   RESPONSE #100
     SetGlobal("RA#PoF","GLOBAL",9)
+    RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)
     ActionOverride(Player1,DestroyItem("RA#LIE2"))
     ActionOverride(Player2,DestroyItem("RA#LIE2"))
     ActionOverride(Player3,DestroyItem("RA#LIE2"))
@@ -482,7 +484,7 @@ THEN
 END
 
 // The chapter 6 skip. From chapter 6 on, a talk whose gate is not met does not wait:
-// the counter moves past it, so the chain always reaches talks 11 and 12 (a player
+// the counter moves past it, so the chain is never blocked by a gate (a player
 // who never took the quest on gets no talk 5, 7 or 8). Each condition is the exact
 // negation of the talk's raise block above, so a raise and a skip never both fire.
 // No timer: nothing is said, so there is nothing to space out. The counter goes from
@@ -533,9 +535,13 @@ END
 
 // A talk is ready (RA#Friend odd): start it once it is safe to talk. Both can
 // talk, nobody sleeps, no combat, no enemy in sight, and no quest talk has
-// started in the last RA#FrGap seconds (every quest start block sets it). The
-// block repeats every round while the counter is odd, so a start the engine
-// dropped (the dialogue was interrupted) is tried again. The hard stop is above
+// started in the last RA#FrGap seconds (every quest start block sets it; this one
+// sets it too, so a start the engine dropped is retried after the gap, not every
+// round). StartDialogueNoSet opens RA#RODJ, whose first true state wins, and the
+// quest's states (bg2/quest/rod_quest.d: the letter talk q1, the Docks remark q3_day,
+// the ledger talk q3_ledger) come before the friendship ones. Each OR(n) below is the
+// exact negation of one such state's trigger (the chapter 7 stop is already above), so
+// this block never opens a quest talk; the quest's own start block does that. The hard stop is above
 // chapter 7: nothing here fires in Throne of Bhaal.
 IF
   InParty(Myself)
@@ -559,7 +565,27 @@ IF
   CombatCounter(0)
   !See([ENEMY])
   RealGlobalTimerExpired("RA#FrGap","GLOBAL")
+  OR(6)
+    !Global("RA#PoF","GLOBAL",0)
+    Global("RA#PoFTimerOn","GLOBAL",0)
+    !GlobalTimerExpired("RA#PoFStart","GLOBAL")
+    !GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
+  OR(6)
+    !Global("RA#PoF","GLOBAL",2)
+    !Global("RA#PoFDay","GLOBAL",0)
+    !AreaCheck("AR0300")
+    TimeOfDay(NIGHT)
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
+  OR(4)
+    !Global("RA#PoF","GLOBAL",3)
+    !PartyHasItem("RA#LEDGR")
+    Global("CHAPTER","GLOBAL",%ra_ch_4%)
+    Global("CHAPTER","GLOBAL",%ra_ch_5%)
 THEN
   RESPONSE #100
+    RealSetGlobalTimer("RA#FrGap","GLOBAL",300)
     StartDialogueNoSet(Player1)
 END

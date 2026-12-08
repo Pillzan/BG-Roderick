@@ -332,7 +332,10 @@ END
 // --- Talk 4: his rules as a thief --------------------------------------------------
 // RA#Friend 7. The mocking reply exists twice, with the same text and exclusive
 // triggers: while RA#FrSupport is 0 it sets RA#FrMocked 1, otherwise it sets
-// nothing (talk 7 may already have set the other flag; they never both hold).
+// nothing. Talk 4 always comes before talk 7, so RA#FrSupport is still 0 here and the
+// second copy can never run; it is kept as a defensive guard in case the order ever changes.
+// (Talk 7 can add RA#FrSupport after a mocked talk 4: the two flags are exclusive only
+// within talk 7, see there.)
 IF ~Global("RA#Friend","GLOBAL",7)
 !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f4
   SAY @6240
@@ -421,7 +424,9 @@ END
 // 0 = he made the confession, 1 = he never got to and says it now. The support reply sets
 // RA#FrSupport 1. The cold reply exists twice with the same text and exclusive
 // triggers, as in talk 4: while RA#FrSupport is 0 it sets RA#FrMocked 1, otherwise it
-// sets nothing. No path sets both flags.
+// sets nothing. The two flags are exclusive only within this talk: a player who mocked in
+// talk 4 (RA#FrMocked 1) and backs him here (RA#FrSupport 1) ends with both set, and talk
+// 12 then plays the support state (it is first and reads only RA#FrSupport).
 IF ~Global("RA#Friend","GLOBAL",13)
 !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
 Global("RA#PoFTomasLost","GLOBAL",0)~ THEN BEGIN ra_f7
@@ -782,8 +787,8 @@ END
 
 // --- Talk 12: the future ---------------------------------------------------------------
 // RA#Friend 23 (gate in the raise block: chapter 6 or later). Three opening states, the
-// same but for one sentence: RA#FrSupport 1, RA#FrMocked 1 (needs RA#FrSupport 0, so the
-// two never both hold), neither. Replies and answers are shared; every reply carries the
+// same but for one sentence: RA#FrSupport 1 (first, and wins even when RA#FrMocked is 1 too:
+// mocked in talk 4, backed him in talk 7), RA#FrMocked 1 with RA#FrSupport 0, neither. Replies and answers are shared; every reply carries the
 // counter, which takes RA#Friend to 24 (done). No flag is set.
 IF ~Global("RA#Friend","GLOBAL",23)
 !GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)

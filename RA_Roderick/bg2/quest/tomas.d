@@ -69,7 +69,8 @@ END
 
 IF ~~ THEN BEGIN done
   SAY @5350
-  IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",5)~ UNSOLVED_JOURNAL @5390 EXIT
+  IF ~~ THEN DO ~SetGlobal("RA#PoF","GLOBAL",5)
+RealSetGlobalTimer("RA#FrTimer","GLOBAL",%ra_friend_delay%)~ UNSOLVED_JOURNAL @5390 EXIT
 END
 
 // The meeting: Tomas knows the name, Roderick has no speech left, and then he says it.
