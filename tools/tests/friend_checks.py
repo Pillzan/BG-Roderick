@@ -164,7 +164,7 @@ def atom_value(tok, world):
 
 
 # Quest outcome flags are set to 1 only, never to another value.
-BOOL = {"ra#pofunforgiven", "ra#pofjustice", "ra#pofvengeance"}
+BOOL = {"ra#pofunforgiven", "ra#pofjustice", "ra#pofvengeance", "ra#poftomaslost"}
 
 
 def variant_problems(opening, value, ch7, samples=30000):
@@ -272,50 +272,52 @@ REPLY = re.compile(
 )
 
 
-def mock(path, ch7, value=7, support=False):
+def mock(path, ch7, value=7, support=False, want=1):
     text = re.sub(r"/\*.*?\*/", "", open(path, encoding="latin-1").read(), flags=re.S)
     starts = [(s.start(), s.group("label"), sq(s.group("trig"))) for s in STATE.finditer(text)]
     op = [i for i, (_, _, t) in enumerate(starts) if 'Global("RA#Friend","GLOBAL",%d)' % value in t]
-    if len(op) != 1:
-        print("%d opening states on RA#Friend %d" % (len(op), value))
+    if len(op) != want:
+        print("%d opening states on RA#Friend %d (want %d)" % (len(op), value, want))
         return 1
-    pos, label, _ = starts[op[0]]
-    end = starts[op[0] + 1][0] if op[0] + 1 < len(starts) else len(text)
-    body = text[pos:end]
-    rs = [(sq(m.group("cond")), m.group("rt"), sq(m.group("act") or "")) for m in REPLY.finditer(body)]
-    bad = 0
-    setting = [r for r in rs if 'SetGlobal("RA#FrMocked","GLOBAL",1)' in r[2]]
-    if len(setting) != 1:
-        print("%d replies set RA#FrMocked 1 (want 1)" % len(setting)); return 1
-    cond, rt, _ = setting[0]
-    if 'Global("RA#FrSupport","GLOBAL",0)' not in cond or '!Global("RA#FrSupport","GLOBAL",0)' in cond:
-        print("the mocking reply is not under Global(RA#FrSupport,0): %s" % cond); bad = 1
-    twins = [r for r in rs if r[1] == rt and r is not setting[0]]
-    if len(twins) != 1:
-        print("the mocking reply has %d twins (want 1)" % len(twins)); return 1
-    if '!Global("RA#FrSupport","GLOBAL",0)' not in twins[0][0] or "RA#FrMocked" in twins[0][2] or "RA#FrSupport" in twins[0][2]:
-        print("the twin reply is not exclusive or sets a flag: %s / %s" % twins[0][0:3:2]); bad = 1
-    sup = [r for r in rs if 'SetGlobal("RA#FrSupport","GLOBAL",1)' in r[2]]
-    if support:
-        if len(sup) != 1:
-            print("%d replies set RA#FrSupport 1 (want 1)" % len(sup)); return 1
-        if sup[0] is setting[0] or "RA#FrMocked" in sup[0][2] or "RA#FrSupport\",\"GLOBAL\",0" in sup[0][0]:
-            print("the support reply is the mocking reply, sets RA#FrMocked or is under a RA#FrSupport 0 test"); bad = 1
-    for _, _, act in rs:
-        if not support and ("RA#FrSupport\",\"GLOBAL\",1" in act or "RA#FrSupport\",\"GLOBAL\",2" in act):
-            print("the talk sets RA#FrSupport"); bad = 1
-        if 'IncrementGlobal("RA#Friend","GLOBAL",1)' not in act:
-            print("a reply of the talk lacks the counter"); bad = 1
-    # nothing after the opening state sets the flags
-    lbls = set(re.findall(r"GOTO\s+(\S+)", body))
-    for l in lbls:
-        i = [k for k, s in enumerate(starts) if s[1] == l]
-        if i:
-            a = starts[i[0]][0]
-            b = starts[i[0] + 1][0] if i[0] + 1 < len(starts) else len(text)
-            if "RA#FrMocked" in text[a:b] or "RA#FrSupport" in text[a:b]:
-                print("follow-up %s sets a flag" % l); bad = 1
-    return bad
+    def one(oi):
+        pos, label, _ = starts[oi]
+        end = starts[oi + 1][0] if oi + 1 < len(starts) else len(text)
+        body = text[pos:end]
+        rs = [(sq(m.group("cond")), m.group("rt"), sq(m.group("act") or "")) for m in REPLY.finditer(body)]
+        bad = 0
+        setting = [r for r in rs if 'SetGlobal("RA#FrMocked","GLOBAL",1)' in r[2]]
+        if len(setting) != 1:
+            print("%d replies set RA#FrMocked 1 (want 1)" % len(setting)); return 1
+        cond, rt, _ = setting[0]
+        if 'Global("RA#FrSupport","GLOBAL",0)' not in cond or '!Global("RA#FrSupport","GLOBAL",0)' in cond:
+            print("the mocking reply is not under Global(RA#FrSupport,0): %s" % cond); bad = 1
+        twins = [r for r in rs if r[1] == rt and r is not setting[0]]
+        if len(twins) != 1:
+            print("the mocking reply has %d twins (want 1)" % len(twins)); return 1
+        if '!Global("RA#FrSupport","GLOBAL",0)' not in twins[0][0] or "RA#FrMocked" in twins[0][2] or "RA#FrSupport" in twins[0][2]:
+            print("the twin reply is not exclusive or sets a flag: %s / %s" % twins[0][0:3:2]); bad = 1
+        sup = [r for r in rs if 'SetGlobal("RA#FrSupport","GLOBAL",1)' in r[2]]
+        if support:
+            if len(sup) != 1:
+                print("%d replies set RA#FrSupport 1 (want 1)" % len(sup)); return 1
+            if sup[0] is setting[0] or "RA#FrMocked" in sup[0][2] or "RA#FrSupport\",\"GLOBAL\",0" in sup[0][0]:
+                print("the support reply is the mocking reply, sets RA#FrMocked or is under a RA#FrSupport 0 test"); bad = 1
+        for _, _, act in rs:
+            if not support and ("RA#FrSupport\",\"GLOBAL\",1" in act or "RA#FrSupport\",\"GLOBAL\",2" in act):
+                print("the talk sets RA#FrSupport"); bad = 1
+            if 'IncrementGlobal("RA#Friend","GLOBAL",1)' not in act:
+                print("a reply of the talk lacks the counter"); bad = 1
+        # nothing after the opening state sets the flags
+        lbls = set(re.findall(r"GOTO\s+(\S+)", body))
+        for l in lbls:
+            i = [k for k, s in enumerate(starts) if s[1] == l]
+            if i:
+                a = starts[i[0]][0]
+                b = starts[i[0] + 1][0] if i[0] + 1 < len(starts) else len(text)
+                if "RA#FrMocked" in text[a:b] or "RA#FrSupport" in text[a:b]:
+                    print("follow-up %s sets a flag" % l); bad = 1
+        return bad
+    return max(one(oi) for oi in op)
 
 
 def setters(path, value, needles):
@@ -363,7 +365,7 @@ if __name__ == "__main__":
     if a[1] == "variants-src":
         sys.exit(variants_src(a[2], a[3], a[4], a[5], a[6]))
     if a[1] == "mock":
-        sys.exit(mock(a[2], a[3], int(a[4]) if len(a) > 4 else 7, len(a) > 5 and a[5] == "support"))
+        sys.exit(mock(a[2], a[3], int(a[4]) if len(a) > 4 else 7, len(a) > 5 and a[5] == "support", 2 if len(a) > 5 and a[5] == "support" else 1))
     if a[1] == "setters":
         sys.exit(setters(a[2], int(a[3]), a[4:]))
     sys.exit(2)

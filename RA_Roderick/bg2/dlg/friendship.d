@@ -412,12 +412,15 @@ IF ~~ THEN BEGIN ra_f6_joke
 END
 
 // --- Talk 7: what he held back ------------------------------------------------------
-// RA#Friend 13 (gate in the raise block: RA#PoF 5 or more). The support reply sets
+// RA#Friend 13 (gate in the raise block: RA#PoF 5 or more). Two opening states, split on
+// RA#PoFTomasLost (set by the quest block of RA#ROD.baf when Tomas died before the talk):
+// 0 = he made the confession, 1 = he never got to and says it now. The support reply sets
 // RA#FrSupport 1. The cold reply exists twice with the same text and exclusive
 // triggers, as in talk 4: while RA#FrSupport is 0 it sets RA#FrMocked 1, otherwise it
 // sets nothing. No path sets both flags.
 IF ~Global("RA#Friend","GLOBAL",13)
-!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f7
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFTomasLost","GLOBAL",0)~ THEN BEGIN ra_f7
   SAY @6480
   IF ~~ THEN REPLY @6481 DO ~%ra_friend_next% SetGlobal("RA#FrSupport","GLOBAL",1)~ GOTO ra_f7_support
   IF ~Global("RA#FrSupport","GLOBAL",0)~ THEN REPLY @6482 DO ~%ra_friend_next% SetGlobal("RA#FrMocked","GLOBAL",1)~ GOTO ra_f7_cold
@@ -437,6 +440,32 @@ END
 
 IF ~~ THEN BEGIN ra_f7_thanks
   SAY @6486
+  IF ~~ THEN EXIT
+END
+
+// Tomas died before the talk: the same flag rules, with their own text.
+IF ~Global("RA#Friend","GLOBAL",13)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#PoFTomasLost","GLOBAL",1)~ THEN BEGIN ra_f7_lost
+  SAY @6490
+  IF ~~ THEN REPLY @6491 DO ~%ra_friend_next% SetGlobal("RA#FrSupport","GLOBAL",1)~ GOTO ra_f7_lost_support
+  IF ~Global("RA#FrSupport","GLOBAL",0)~ THEN REPLY @6492 DO ~%ra_friend_next% SetGlobal("RA#FrMocked","GLOBAL",1)~ GOTO ra_f7_lost_cold
+  IF ~!Global("RA#FrSupport","GLOBAL",0)~ THEN REPLY @6492 DO ~%ra_friend_next%~ GOTO ra_f7_lost_cold
+  IF ~~ THEN REPLY @6493 DO ~%ra_friend_next%~ GOTO ra_f7_lost_thanks
+END
+
+IF ~~ THEN BEGIN ra_f7_lost_support
+  SAY @6494
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f7_lost_cold
+  SAY @6495
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f7_lost_thanks
+  SAY @6496
   IF ~~ THEN EXIT
 END
 

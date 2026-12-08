@@ -108,6 +108,17 @@
 @6485 = ~(He nods slowly, and the smile that follows is thin but real.) Fair. It isn't yours to hold, and I had no right to hand it to you across a fire. I'll carry it myself. I'm used to the weight. It's having someone watch that I'm not used to. (He pockets the coin.) No harm done.~
 @6486 = ~Keep it, then. That is all I wanted, for it to be in one more place than my own head. (He pockets the coin.) It's lighter already. A little. Not much. A little.~
 
+// Talk 7 when Tomas died before the talk (RA#PoFTomasLost 1): no confession was made. The
+// plain version is told here for the first time, to the protagonist; the same flag rules
+// (@6491 sets RA#FrSupport, @6492 twice sets RA#FrMocked only while it is 0, @6493 nothing).
+@6490 = ~(He is sitting a little apart from the fire, working a coin across his knuckles and back, and not looking at it.) Tomas is dead, and I never got to tell him. I've been practising it in my head ever since, as if that would help. I took the job. I suspected what sort of job it was and I didn't ask, because my family was behind on the rent and the fee was more than my father earned in two years. That's the plain version, and I owed it to him. Here is the part I'd have kept even from him. The night I was paid, my mother cried at the kitchen table. Not from grief. From relief. For one hour it was the happiest night that house had had all year. (The coin stops.) I was about to make a joke of it just now, I could feel it coming. Say something, would you? Anything except "it's all right".~
+@6491 = ~You'd have told him. That counts for something. I'm not going anywhere.~
+@6492 = ~Telling a dead man costs very little. Find someone else to hold it.~
+@6493 = ~Thank you for telling me. I'll keep it.~
+@6494 = ~(The coin goes still in his hand.) Not going anywhere. You say it so easily, and I keep waiting for the catch, and there isn't one. All right. (He pockets the coin.) That will do for tonight. It's more than I'd have asked for, and I'm learning to say thank you for a gift like that instead of arguing it down.~
+@6495 = ~(He nods slowly, and the smile that follows is thin but real.) Fair. Words to the dead are cheap, and I knew it when I started. It isn't yours to hold, and I had no right to hand it to you across a fire. I'll carry it myself. (He pockets the coin.) No harm done.~
+@6496 = ~Keep it, then. That is all I wanted, for it to be in one more place than my own head. (He pockets the coin.) It's lighter already. A little. Not much. A little.~
+
 // --- 8. After the cellar (@6560-@6639) ---
 // Gate: RA#PoF 9. Five opening states on the quest's outcome flags, exclusive and exhaustive
 // (each flag is 0 or 1, Justice and Vengeance never both): Justice 1 with or without

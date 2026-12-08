@@ -1013,7 +1013,7 @@ if decomp RA#RODJ.DLG; then
   J="$WORK/out/RA#RODJ.d"
   CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
   # One opening state each for talks 1, 2 and 4; talk 3 has one per woman and the fallback (below).
-  for n in 1 3 7 9 11 13; do
+  for n in 1 3 7 9 11; do
     a=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | wc -l | tr -d ' ')
     b=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | grep -cF "$CH7G")
     [ "$a" = 1 ] && [ "$b" = 1 ] || { echo "check: RA#RODJ.d: not exactly one opening state on RA#Friend $n with $CH7G ($b of $a)"; FAILED=1; }
@@ -1071,6 +1071,12 @@ if decomp RA#RODJ.DLG; then
   m=$($FRQ mock "$J" "$Q_CH7" 13 support) || { echo "check: RA#RODJ.d talk 7 flags: $m"; FAILED=1; }
   python3 -I "$REPO_DIR/tools/tests/dlg_exclude.py" 'SetGlobal("RA#FrSupport","GLOBAL",1)' 'SetGlobal("RA#FrMocked"' "$J" \
     || { echo "check: RA#RODJ.d: talk 7 sets RA#FrMocked after RA#FrSupport"; FAILED=1; }
+  # Talk 7 has two opening states, split on RA#PoFTomasLost 0 / 1 (the confession was made / Tomas died first), exclusive and exhaustive.
+  T7=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",13)[^~]*~THEN')
+  [ "$(printf '%s\n' "$T7" | grep -c .)" = 2 ] && [ "$(printf '%s\n' "$T7" | grep -cF "$CH7G")" = 2 ] \
+    && [ "$(printf '%s\n' "$T7" | grep -cF 'Global("RA#PoFTomasLost","GLOBAL",0)')" = 1 ] && [ "$(printf '%s\n' "$T7" | grep -cF 'Global("RA#PoFTomasLost","GLOBAL",1)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 7 is not two opening states with $CH7G, split on RA#PoFTomasLost 0 / 1"; FAILED=1; }
+  v=$($FRQ variants "$J" 13 "$Q_CH7") || { echo "check: RA#RODJ.d talk 7 variants: $v"; FAILED=1; }
   # Talk 8 (RA#Friend 15): Justice 1 (forgiven or not), Vengeance 1 (one state: the quest always gives Unforgiven 1 then),
   # neither (forgiven or not): 5 opening states, exclusive and exhaustive over the flags (each 0 or 1).
   T8=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",15)[^~]*~THEN')
@@ -1121,6 +1127,10 @@ if decomp RA#ROD.BCS; then
     || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 12 (timer expired, RA#PoF 5 or more)"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",14)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'Global("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
     || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 14 (timer expired, RA#PoF 9)"; FAILED=1; }
+  # The quest block that moves RA#PoF 4 to 5 without a talk (Tomas dead) says so for talk 7.
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",4)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",5)' 'SetGlobal("RA#PoFTomasLost","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block does not set RA#PoFTomasLost 1"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'SetGlobal("RA#PoFTomasLost"')" = 1 ] || { echo "check: RA#ROD.BCS: RA#PoFTomasLost is set in other than one block"; FAILED=1; }
   # Chapter 6 skip: a waiting value whose talk gate fails is raised by 2 without a talk. The condition is the exact
   # negation of the raise gate (8: RA#PoF 0, 12: RA#PoF below 5, 14: RA#PoF below 9); no timer is needed.
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",8)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'Global("RA#PoF","GLOBAL",0)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
