@@ -1,0 +1,28 @@
+// Roderick's override script in Throne of Bhaal (RA#ROD25). Set by the engine
+// from PDIALOG.2DA (25OVERRIDE) when the game moves to ToB, and written into
+// the summoned creature RA#RODT. Version 1 has no talks.
+//
+// Globals (all GLOBAL):
+//   RA#Summoned    0 never, 1 asked of the Fate Spirit, 2 met in ToB or already
+//                  in a ToB party (no second copy can be summoned)
+//   RA#SpawnPlane  1 once AR4500 has created RA#RODT
+
+// In a ToB party: the Fate Spirit no longer offers him (the carried-over
+// Roderick was never summoned, so RA#Summoned is still 0).
+IF
+  InParty(Myself)
+  !Global("RA#Summoned","GLOBAL",2)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Summoned","GLOBAL",2)
+    Continue()
+END
+
+// The summoned creature greets the player (RA#R25P).
+IF
+  Global("RA#Summoned","GLOBAL",1)
+  !InParty(Myself)
+THEN
+  RESPONSE #100
+    StartDialogNoSet(Player1)
+END
