@@ -83,3 +83,241 @@ THEN
   RESPONSE #100
     StartDialogueNoSet([PC])
 END
+
+// ---------------------------------------------------------------------------
+// The quest The Price of Freedom (bg2/quest/, lib/quest.tpa). These blocks run
+// while he is in the party; the file is compiled with EVALUATE_BUFFER, so
+// %ra_ch_2_less% (lib/platform.tpa) and %ra_q_pause_ok% (no block fires in
+// chapters 4 and 5) are filled in. RA#PoF is the quest's progress (0 not
+// started, 1 the letter told, 2 Voss's lead given, ...).
+// ---------------------------------------------------------------------------
+
+// The first time he is in the party with the quest not begun: the start timer
+// runs for two game days. RA#PoFTimerOn guards it, because a timer nobody set
+// counts as expired.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",0)
+  Global("RA#PoFTimerOn","GLOBAL",0)
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTimerOn","GLOBAL",1)
+    SetGlobalTimer("RA#PoFStart","GLOBAL",TWO_DAYS)
+END
+
+// Step 1: two days after he first joined, in chapter 2 or later, in a city
+// area, nothing going on: he opens the talk about Voss's letter (his joined
+// dialogue, bg2/quest/rod_quest.d, sets RA#PoF to 1). The real-time timer keeps a talk
+// the player broke off from restarting at once.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",0)
+  Global("RA#PoFTimerOn","GLOBAL",1)
+  GlobalTimerExpired("RA#PoFStart","GLOBAL")
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  %ra_q_pause_ok%
+  AreaType(CITY)
+  RealGlobalTimerExpired("RA#PoFRetry","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFRetry","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END
+
+// Voss was killed before he spoke: his note (RA#NOTE1, in his inventory) holds
+// the lead. When the party carries it, the quest goes on as if he had spoken.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",1)
+  Dead("RA#VOSS")
+  PartyHasItem("RA#NOTE1")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",2)
+    AddJournalEntry(@5192,QUEST)
+END
+
+// Step 3: the party comes to the Docks by day with Voss's lead (RA#PoF 2). The
+// smugglers are only there after dark, so he says so once (RA#PoFDay; his joined
+// dialogue, bg2/quest/rod_quest.d, sets it). The real-time timer keeps a talk
+// the player broke off from restarting at once.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",2)
+  Global("RA#PoFDay","GLOBAL",0)
+  %ra_q_pause_ok%
+  AreaCheck("AR0300")
+  !TimeOfDay(NIGHT)
+  RealGlobalTimerExpired("RA#PoFDayT","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFDayT","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END
+
+// Step 3: the smugglers are beaten (RA#PoF 3) and the party carries the ledger,
+// taken from the agent or from the ground where he fell. His joined dialogue
+// reads it and sets RA#PoF 4 and the journal entry. The ledger is in the
+// carrier's inventory (not undroppable) and drops when he dies; a party that
+// leaves without it can come back for it, and the talk starts when it is in the
+// pack, wherever the party is.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",3)
+  PartyHasItem("RA#LEDGR")
+  %ra_q_pause_ok%
+  RealGlobalTimerExpired("RA#PoFLedgerT","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFLedgerT","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END
+
+// Step 4: Tomas was killed before the talk. The ledger names Vandermere's house,
+// so the quest goes on as if the talk were done (RA#PoF 5; RA#PoFTrust stays 0).
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",4)
+  Dead("RA#TOMAS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",5)
+    AddJournalEntry(@5391,QUEST)
+END
+
+// Step 5: Vandermere was killed before the talk (the party met him with swords, or a
+// spell caught him). The captives are freed all the same (the area script of the
+// cellar does that once he is dead) and the quest goes on as if the talk were done:
+// RA#PoF 6, no outcome flag of its own (RA#PoFRedemption stays as it was).
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",5)
+  !Global("RA#PoFFreed","GLOBAL",1)
+  Dead("RA#VANDR")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",6)
+    AddJournalEntry(@5496,QUEST)
+END
+
+// The same, but the captives had been freed (the rescue reply) before he died: the
+// entry says so, and does not claim they are still in the cellar.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",5)
+  Global("RA#PoFFreed","GLOBAL",1)
+  Dead("RA#VANDR")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",6)
+    AddJournalEntry(@5497,QUEST)
+END
+
+// Step 5, vengeance: when it is done he says one thing, once, over his own head.
+IF
+  InParty(Myself)
+  Global("RA#PoFVengeance","GLOBAL",1)
+  Global("RA#PoFVengLine","GLOBAL",0)
+  Dead("RA#VANDR")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFVengLine","GLOBAL",1)
+    DisplayStringHead(Myself,@5460)
+END
+
+// Step 5: the captives have been freed (the area script of the cellar sets
+// RA#PoFCaptOut) and the talk with Vandermere is over, however it ended: the house is
+// done (RA#PoF 7). It waits for Vandermere to be dead or gone, because after
+// rescue-first he may still be alive. Tomas is waiting to hear of it. The reward gold,
+// 2500 from his strongbox, is paid here, once: every path to RA#PoF 7 goes through
+// this block, and its value guard (RA#PoF 6) makes it fire once. Vengeance (he
+// surrendered and was killed) is listed too, whatever the Dead/!Exists test sees.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",6)
+  Global("RA#PoFCaptOut","GLOBAL",1)
+  %ra_q_pause_ok%
+  OR(3)
+    Dead("RA#VANDR")
+    !Exists("RA#VANDR")
+    Global("RA#PoFVengeance","GLOBAL",1)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",7)
+    GiveGoldForce(2500)
+    AddJournalEntry(@5495,QUEST)
+END
+
+// Step 6: Tomas was killed before the closing talk (RA#PoF 7). The quest goes on as
+// if it were done, with no forgiveness to be had: RA#PoF 8 and RA#PoFUnforgiven.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",7)
+  Dead("RA#TOMAS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",8)
+    SetGlobal("RA#PoFUnforgiven","GLOBAL",1)
+    AddJournalEntry(@5622,QUEST)
+END
+
+// Step 6: Voss is dead when the reward is due (RA#PoF 8). The sword reward must not
+// dead-end, so the quest closes here the way his closing state would: Roderick gets
+// RA#LIE3, every RA#LIE2 in the party is destroyed, the party gets 24000 XP once, and
+// RA#PoF 9 closes the quest. (The same actions are in the last state of voss.d.)
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",8)
+  Dead("RA#VOSS")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",9)
+    ActionOverride(Player1,DestroyItem("RA#LIE2"))
+    ActionOverride(Player2,DestroyItem("RA#LIE2"))
+    ActionOverride(Player3,DestroyItem("RA#LIE2"))
+    ActionOverride(Player4,DestroyItem("RA#LIE2"))
+    ActionOverride(Player5,DestroyItem("RA#LIE2"))
+    ActionOverride(Player6,DestroyItem("RA#LIE2"))
+    ActionOverride("RA#ROD",CreateItem("RA#LIE3",0,0,0))
+    ActionOverride("RA#ROD",EquipMostDamagingMelee())
+    AddexperienceParty(24000)
+    AddJournalEntry(@5661,QUEST_DONE)
+END
+
+// The quest is under way (RA#PoF 1-8) and the party is in Chapter 4 (Brynnlaw and
+// Spellhold, where the quest is paused): one journal entry says the search waits,
+// once (RA#PoFPauseNote).
+IF
+  InParty(Myself)
+  GlobalGT("RA#PoF","GLOBAL",0)
+  GlobalLT("RA#PoF","GLOBAL",9)
+  Global("RA#PoFPauseNote","GLOBAL",0)
+  Global("CHAPTER","GLOBAL",%ra_ch_4%)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFPauseNote","GLOBAL",1)
+    AddJournalEntry(@5498,QUEST)
+END

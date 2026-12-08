@@ -10,12 +10,15 @@
 
 // The Honest Lie is unique. A Roderick the Fate Spirit brings (RA#Summoned 1,
 // not yet in the party) whose copy would be a second one, because the party
-// already carries RA#LIE2, gives his up. Continue() lets the blocks below run.
+// already carries a Honest Lie (RA#LIE2, or RA#LIE3 from the quest), gives his
+// RA#LIE2 up. Continue() lets the blocks below run.
 IF
   Global("RA#Summoned","GLOBAL",1)
   !InParty(Myself)
   HasItem("RA#LIE2",Myself)
-  PartyHasItem("RA#LIE2")
+  OR(2)
+    PartyHasItem("RA#LIE2")
+    PartyHasItem("RA#LIE3")
 THEN
   RESPONSE #100
     DestroyItem("RA#LIE2")

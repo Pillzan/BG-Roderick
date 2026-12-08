@@ -98,7 +98,7 @@ if decomp RA#ROD25.BCS; then
   B="$WORK/out/RA#ROD25.baf"
   $BLK nth 1 "$B" 'Global("RA#EETTobXP","LOCALS",0)' 'InParty(Myself)' 'XPLT(Myself,2500000)' 'SetGlobal("RA#EETTobXP","LOCALS",1)' 'ChangeStat(Myself,XP,2500000,SET)' 'Continue()' \
     || { echo "check: RA#ROD25.BCS block 1 is not the ToB XP floor"; FAILED=1; }
-  $BLK any "$B" 'PartyHasItem("RA#LIE2")' 'DestroyItem("RA#LIE2")' 'Continue()' \
+  $BLK any "$B" 'PartyHasItem("RA#LIE2")' 'PartyHasItem("RA#LIE3")' 'DestroyItem("RA#LIE2")' 'Continue()' \
     || { echo "check: RA#ROD25.BCS lost the duplicate-sword block"; FAILED=1; }
 fi
 
@@ -154,6 +154,80 @@ if decomp AR4500.BCS; then
       has "$B" "$dv" "AR4500.BCS lost the blocks of the mod that uses $dv"
     fi
   done
+fi
+
+# The quest on EET: chapter numbers are SoA's plus 12 (start from CHAPTER above 13,
+# paused in 16 and 17), and Voss's block is in AR0313 under its BG2 name.
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",0)' 'GlobalGT("CHAPTER","GLOBAL",13)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'StartDialogNoSet(Player1)' \
+    || { echo "check: RA#ROD.BCS: the quest start block does not use the EET chapters 13/16/17"; FAILED=1; }
+fi
+if decomp AR0313.BCS; then
+  $BLK any "$WORK/out/AR0313.baf" 'Global("RA#PoF","GLOBAL",1)' 'CreateCreature("RA#VOSS",' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0313.BCS: the Voss block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+# Step 3: the smuggler tiers switch at EET chapter 18 (Chapter 6), the pause is 16/17, and the
+# Docks keep their BG2 name (AR0300), where the blocks are.
+if decomp AR0300.BCS; then
+  $BLK any "$WORK/out/AR0300.baf" 'CreateCreature("RA#SMUG1",' 'GlobalLT("CHAPTER","GLOBAL",18)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",2)' \
+    || { echo "check: AR0300.BCS: the tier-0 smuggler block does not use the EET chapters 18/16/17"; FAILED=1; }
+  $BLK any "$WORK/out/AR0300.baf" 'CreateCreature("RA#SMUB1",' 'GlobalGT("CHAPTER","GLOBAL",17)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",2)' \
+    || { echo "check: AR0300.BCS: the tier-1 smuggler block does not use the EET chapters 18/16/17"; FAILED=1; }
+fi
+
+# Step 4: Tomas is created in the Temple of Ilmater (AR0408 keeps its BG2 name); the pause is 16/17.
+if decomp AR0408.BCS; then
+  $BLK any "$WORK/out/AR0408.baf" 'CreateCreature("RA#TOMAS",' 'GlobalGT("RA#PoF","GLOBAL",3)' 'GlobalLT("RA#PoF","GLOBAL",8)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0408.BCS: the Tomas block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#TOMAS.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#TOMAS.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#TOMAS.d" \
+    || { echo "check: RA#TOMAS.d: the first meeting does not use the EET chapters 16/17"; FAILED=1; }
+fi
+
+# Step 5: Vandermere's house keeps its BG2 names (AR0527, AR0528, AR0500); the tiers switch at chapter 18, the pause is 16/17.
+if decomp AR0527.BCS; then
+  $BLK any "$WORK/out/AR0527.baf" 'CreateCreature("RA#VGRD1",' 'GlobalLT("CHAPTER","GLOBAL",18)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0527.BCS: the tier-0 guard block does not use the EET chapters 18/16/17"; FAILED=1; }
+  $BLK any "$WORK/out/AR0527.baf" 'CreateCreature("RA#VGRB1",' 'GlobalGT("CHAPTER","GLOBAL",17)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0527.BCS: the tier-1 guard block does not use the EET chapters 18/16/17"; FAILED=1; }
+fi
+if decomp AR0528.BCS; then
+  $BLK any "$WORK/out/AR0528.baf" 'CreateCreature("RA#VANDR",' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'Global("RA#PoF","GLOBAL",5)' \
+    || { echo "check: AR0528.BCS: the Vandermere block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp AR0500.BCS; then
+  $BLK any "$WORK/out/AR0500.baf" 'Global("RA#PoFHouseNote","GLOBAL",0)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0500.BCS: the house's map note does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#VANDR.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#VANDR.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#VANDR.d" \
+    || { echo "check: RA#VANDR.d: the first meeting does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",5)' 'Dead("RA#VANDR")' 'SetGlobal("RA#PoF","GLOBAL",6)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Vandermere-dead block does not use the EET chapters 16/17"; FAILED=1; }
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",6)' 'Global("RA#PoFCaptOut","GLOBAL",1)' 'SetGlobal("RA#PoF","GLOBAL",7)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the RA#PoF 7 block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+
+# Step 6 and the reward on EET: the closing talks and the fallbacks use the EET chapters 16/17 (the sword
+# is the same file, RA#LIE3, restricted to RA#ROD).
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",7)' 'Dead("RA#TOMAS")' 'SetGlobal("RA#PoF","GLOBAL",8)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Tomas-dead block (RA#PoF 7) does not use the EET chapters 16/17"; FAILED=1; }
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",8)' 'Dead("RA#VOSS")' 'SetGlobal("RA#PoF","GLOBAL",9)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: RA#ROD.BCS: the Voss-dead block (RA#PoF 8) does not use the EET chapters 16/17"; FAILED=1; }
+fi
+if decomp RA#TOMAS.DLG; then
+  /usr/bin/grep -qF 'Global("RA#PoF","GLOBAL",7)' "$WORK/out/RA#TOMAS.d" && /usr/bin/grep -qF 'IsValidForPartyDialogue("RA#ROD")' "$WORK/out/RA#TOMAS.d" \
+    || { echo "check: RA#TOMAS.d: the closing state (RA#PoF 7) is missing"; FAILED=1; }
+fi
+if decomp RA#VOSS.DLG; then
+  /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",16)' "$WORK/out/RA#VOSS.d" && /usr/bin/grep -qF '!Global("CHAPTER","GLOBAL",17)' "$WORK/out/RA#VOSS.d" \
+    || { echo "check: RA#VOSS.d: the first meeting and the reward do not use the EET chapters 16/17"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'CreateItem("RA#LIE3",0,0,0)' "$WORK/out/RA#VOSS.d")" = 1 ] \
+    || { echo "check: RA#VOSS.d: the reward does not give RA#LIE3 to RA#ROD exactly once"; FAILED=1; }
 fi
 
 exit $FAILED

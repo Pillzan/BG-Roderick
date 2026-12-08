@@ -1,0 +1,37 @@
+// Gerrit Voss's script (RA#VOSS.BCS): he starts the first talk (RA#PoF 1) and the
+// reward talk (RA#PoF 8) himself when Roderick is in the party and can talk
+// (IsValidForPartyDialogue, because Roderick's lines are CHAINed into the talk) and
+// the party is near. Without him Voss waits for the player to click him (the
+// dialogue says Roderick should be there). The
+// timer keeps a talk the player broke off from restarting at once. Chapters 4
+// and 5 pause the quest (%ra_q_pause_ok% from lib/platform.tpa).
+IF
+  Global("RA#PoF","GLOBAL",1)
+  IsValidForPartyDialogue("RA#ROD")
+  %ra_q_pause_ok%
+  See([PC])
+  Range([PC],10)
+  CombatCounter(0)
+  RealGlobalTimerExpired("RA#PoFVossTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFVossTimer","GLOBAL",30)
+    StartDialogueNoSet([PC])
+END
+
+// Step 6: Tomas's closing talk is done (RA#PoF 8). He starts the reward talk the same
+// way, with the same timer; the quest closes at RA#PoF 9 (voss.d). If he is dead,
+// the block in RA#ROD.BCS closes it instead.
+IF
+  Global("RA#PoF","GLOBAL",8)
+  IsValidForPartyDialogue("RA#ROD")
+  %ra_q_pause_ok%
+  See([PC])
+  Range([PC],10)
+  CombatCounter(0)
+  RealGlobalTimerExpired("RA#PoFVossTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFVossTimer","GLOBAL",30)
+    StartDialogueNoSet([PC])
+END

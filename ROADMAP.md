@@ -2,7 +2,13 @@
 
 What is done, what comes next and what comes later. Every task that changes the mod updates this file. The story and character notes are in `docs/character-design.md`.
 
-## Done (v0.1.0)
+## Done
+
+### v0.2.0
+
+- [x] **The quest "The Price of Freedom"** in Shadows of Amn and EET, with the spoiler guide `WALKTHROUGH.md`. Six steps in Athkatla: a letter from Gerrit Voss, the Sea's Bounty, the smugglers' warehouse on the Docks (at night), Tomas in the Temple of Ilmater, Vandermere's house in the Bridge District (AR0527 and the cellar AR0528), and the closing talks with Tomas and Voss. Four remembered outcomes (redemption, justice, vengeance, unforgiven). Reward: The Honest Lie +3, 2500 gold and 24000 party XP. Stronger fights from Chapter 6, a pause in Chapters 4 and 5, and fallbacks when Voss, Tomas or Vandermere are dead.
+
+### v0.1.0
 
 - [x] Roderick the Swashbuckler: a level 8 Thief with the design's abilities, skills and equipment. Script name `RA#ROD` on BG2:EE and EET.
 - [x] The Honest Lie +2: +10 Open Locks, +1 to saves against spells, Luck once per day, only Roderick can wield it.
@@ -14,11 +20,10 @@ What is done, what comes next and what comes later. Every task that changes the 
 - [x] Twelve banters with Elara Dawnshield and twelve with Isolde Ashveil in Shadows of Amn, and four banters among the three (only if their mods are installed before Roderick).
 - [x] `README.md`, `CROSSMOD.md`, `DEVELOPMENT.md`, the packaging script and the install and check scripts.
 
-Not in version 1: friendship talks, the quest, banters with other companions, interjections, and any content in Throne of Bhaal.
+Not in version 1: friendship talks, banters with other companions, interjections, and any content in Throne of Bhaal.
 
 ## Next
 
-- [ ] **The quest "The Price of Freedom"** in Shadows of Amn, with a `WALKTHROUGH.md` that comes with it. Five acts in Athkatla (a familiar name, debts of the past, the boy who remembered, a thief's redemption, the weight of a promise), with four possible outcomes (redemption, justice, vengeance, unforgiven; they do not exclude each other) that later dialogue remembers. The exact local cast and interiors are still open; existing areas will be used.
 - [ ] **Friendship talks with the player** in Shadows of Amn: a believable close friendship, regardless of the player's gender, class or romance choices. Roderick has no romance with the player.
 
 ## Later
@@ -29,10 +34,10 @@ Not in version 1: friendship talks, the quest, banters with other companions, in
 - [ ] **The arcs with Elara and Isolde continued into Throne of Bhaal.**
 - [ ] **The final friendship talk** with the protagonist at the end of Throne of Bhaal.
 - [ ] **Epilogues**, shaped by the quest outcomes and by the protagonist's own ending. No romance with Elara or Isolde.
-- [ ] **The Honest Lie upgrade** to +3 or +4 later in the saga (source and properties not yet fixed; the Luck theme stays).
+- [ ] **The Honest Lie upgrade** to +4 later in the saga (the +3 comes from the quest; the Luck theme stays).
 - [ ] **A Throne of Bhaal portrait.**
 - [ ] **Interjections for The Testament of the Dead God** (guilt, coercion and the treatment of the innocent). He has no hidden connection to the expansion, and his presence is never needed for it.
-- [ ] Open design items: his final skill targets, exact quest cast and rewards, and the dialogue counts.
+- [ ] Open design items: his final skill targets and the dialogue counts.
 
 ## Known follow-ups
 
@@ -49,3 +54,23 @@ Small things in version 1 that are not fixed yet.
 - `tools/dev-install.sh` could still wait forever if the EET_end uninstall stalls.
 - On EET, `tob/baf/rod_switch.baf` (line 18) sets the dialogue `RA#R25J`, but `EET_end` merges R25J into `RA#RODJ`: once ToB joined talks exist it must point at `RA#RODJ` there.
 - Ruling 8 risk: `PartyHasItem` may not see a sword inside a container, so a second Honest Lie (`RA#LIE2`) could appear. Low cost.
+
+### From The Price of Freedom
+
+To check in game (these were built from the file formats and the engine's documentation, and are not yet seen running):
+
+- [ ] `StartDialogueNoSet` from `RA#ROD.BCS` opens `RA#RODJ` (the letter, the daylight remark and the ledger talk), with the player as the other speaker.
+- [ ] Voss's script starts his talks by itself (the first meeting and the reward) when the party is near.
+- [ ] `NearLocation` range 25 (`ra_q_ware_range`) is right: the smugglers appear when someone stands at the warehouse door, and not from across the street.
+- [ ] `EquipMostDamagingMelee()` puts The Honest Lie +3 in Roderick's hand after the reward.
+- [ ] `DestroyItem("RA#LIE2")` through `ActionOverride` removes the sword even when it is equipped.
+- [ ] The 2500 gold arrives in the party's purse when the house is done (`GiveGoldForce(2500)` in `RA#ROD.BCS`, once).
+
+Deferred minors:
+
+- [ ] Vandermere's bribe names no sum and no gold changes hands.
+- [ ] No smith character: the reforging is told in dialogue only.
+- [ ] If Tomas is dead before the first talk, the trust stays 0, so the ending is Unforgiven. A later version could set the trust from the first step.
+- [ ] The map notes (warehouse door, house) are placed once and not removed when the step is done.
+- [ ] The quest has no content for a Roderick who dies in the party. As for any companion, he is lost, and the quest waits.
+- [ ] No Throne of Bhaal follow-up yet: Tomas, Voss and the outcomes are not mentioned there.

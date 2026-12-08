@@ -156,8 +156,8 @@ if decomp RA#ROD25.BCS; then
   has "$B" 'Global("RA#Summoned","GLOBAL",1)' "RA#ROD25.BCS: greeting is not keyed on RA#Summoned 1"
   # The Honest Lie is unique: the first block removes his copy when the party has one,
   # and lets the blocks below run (Continue).
-  python3 -I "$REPO_DIR/tools/tests/baf_blocks.py" first "$B" 'Global("RA#Summoned","GLOBAL",1)' '!InParty(Myself)' 'HasItem("RA#LIE2",Myself)' 'PartyHasItem("RA#LIE2")' 'DestroyItem("RA#LIE2")' 'Continue()' \
-    || { echo "check: RA#ROD25.BCS: first block is not the duplicate-sword removal (RA#Summoned 1, !InParty, PartyHasItem RA#LIE2, DestroyItem, Continue)"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/baf_blocks.py" first "$B" 'Global("RA#Summoned","GLOBAL",1)' '!InParty(Myself)' 'HasItem("RA#LIE2",Myself)' 'OR(2)' 'PartyHasItem("RA#LIE2")' 'PartyHasItem("RA#LIE3")' 'DestroyItem("RA#LIE2")' 'Continue()' \
+    || { echo "check: RA#ROD25.BCS: first block is not the duplicate-sword removal (RA#Summoned 1, !InParty, PartyHasItem RA#LIE2 or RA#LIE3, DestroyItem, Continue)"; FAILED=1; }
 fi
 
 exit $FAILED

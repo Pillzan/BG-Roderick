@@ -1,0 +1,78 @@
+// The ground floor of Vandermere's house (AR0527), which has no script in the
+// game: the ARE header gets the name AR0527 and this file is compiled to
+// AR0527.BCS by RA_AREA_BLOCK (EVALUATE_BUFFER: the %ra_q_*% values come from
+// lib/config.tpa, %ra_ch_6%, %ra_ch_6_less% and %ra_q_pause_ok% from
+// lib/platform.tpa). The quest's step 5.
+//
+// RA#PoF 5 (Tomas has told where the captives are): the guards and the hired
+// mage are on the ground floor, created once when the party comes in with
+// Roderick. Two guards and the mage before Chapter 6 (RA#VGRD1-2, RA#VMAGE), three
+// guards and the mage from Chapter 6 (RA#VGRB1-3, RA#VMAGB); RA#PoFTier is set from
+// the chapter here, once. RA#PoFHouse makes the creation once-only; the value
+// guard RA#PoF 5, !Exists and !Dead for every one of the seven stems keep a wave
+// from following another (a tier-1 wave after a tier-0 one, say). Nothing is
+// created in chapters 4 and 5. They are enemies from the start and fight at sight
+// (RA#VGRD.BCS).
+
+// Before Chapter 6.
+IF
+  Global("RA#PoF","GLOBAL",5)
+  Global("RA#PoFHouse","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  GlobalLT("CHAPTER","GLOBAL",%ra_ch_6%)
+  !Exists("RA#VGRD1")
+  !Dead("RA#VGRD1")
+  !Exists("RA#VGRD2")
+  !Dead("RA#VGRD2")
+  !Exists("RA#VMAGE")
+  !Dead("RA#VMAGE")
+  !Exists("RA#VGRB1")
+  !Dead("RA#VGRB1")
+  !Exists("RA#VGRB2")
+  !Dead("RA#VGRB2")
+  !Exists("RA#VGRB3")
+  !Dead("RA#VGRB3")
+  !Exists("RA#VMAGB")
+  !Dead("RA#VMAGB")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTier","GLOBAL",0)
+    SetGlobal("RA#PoFHouse","GLOBAL",1)
+    CreateCreature("RA#VGRD1",[%ra_q_vgrd1_x%.%ra_q_vgrd1_y%],%ra_q_house_face%)
+    CreateCreature("RA#VGRD2",[%ra_q_vgrd2_x%.%ra_q_vgrd2_y%],%ra_q_house_face%)
+    CreateCreature("RA#VMAGE",[%ra_q_vmage_x%.%ra_q_vmage_y%],%ra_q_house_face%)
+    Continue()
+END
+
+// From Chapter 6: one more guard, all stronger.
+IF
+  Global("RA#PoF","GLOBAL",5)
+  Global("RA#PoFHouse","GLOBAL",0)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  !Exists("RA#VGRD1")
+  !Dead("RA#VGRD1")
+  !Exists("RA#VGRD2")
+  !Dead("RA#VGRD2")
+  !Exists("RA#VMAGE")
+  !Dead("RA#VMAGE")
+  !Exists("RA#VGRB1")
+  !Dead("RA#VGRB1")
+  !Exists("RA#VGRB2")
+  !Dead("RA#VGRB2")
+  !Exists("RA#VGRB3")
+  !Dead("RA#VGRB3")
+  !Exists("RA#VMAGB")
+  !Dead("RA#VMAGB")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTier","GLOBAL",1)
+    SetGlobal("RA#PoFHouse","GLOBAL",1)
+    CreateCreature("RA#VGRB1",[%ra_q_vgrd1_x%.%ra_q_vgrd1_y%],%ra_q_house_face%)
+    CreateCreature("RA#VGRB2",[%ra_q_vgrd2_x%.%ra_q_vgrd2_y%],%ra_q_house_face%)
+    CreateCreature("RA#VGRB3",[%ra_q_vgrd3_x%.%ra_q_vgrd3_y%],%ra_q_house_face%)
+    CreateCreature("RA#VMAGB",[%ra_q_vmage_x%.%ra_q_vmage_y%],%ra_q_house_face%)
+    Continue()
+END

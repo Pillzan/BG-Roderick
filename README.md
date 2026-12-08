@@ -16,6 +16,7 @@ Roderick has no romance with the player character. He is a friend, and he stays 
 - **The Honest Lie +2.** A slender short sword, +2, with +10 to Open Locks and +1 to saves against spells while he wears it. It casts Luck once per day. Only Roderick can wield it.
 - **Ready to fight.** He joins with studded leather armor, a shortbow with eighty arrows, three Potions of Healing and a few more potions.
 - **A meeting at the Docks.** From Chapter 2 on, you find him in the Docks District, in the middle of an argument with two debt collectors. There are six ways to end it (see *Meeting Roderick*).
+- **A quest, "The Price of Freedom".** From Chapter 2 on, a letter from the moneylender Gerrit Voss sends Roderick back to the slave trade of Athkatla and to the people who paid for it. Three fights, one talk with a man he wronged, four ways to end it and a new sword (see *The Price of Freedom*). **Spoilers:** the [walkthrough](WALKTHROUGH.md) tells all of it.
 - **Banters with Elara Dawnshield.** If you also play the [Elara Dawnshield](https://github.com/Pillzan/Baldursgate1Mods) mod, the two share twelve banters in Shadows of Amn.
 - **Banters with Isolde Ashveil.** If you also play the [Isolde Ashveil](https://github.com/Pillzan/BG-Isolde) mod, the two share twelve banters in Shadows of Amn.
 - **Banters with both.** With both mods installed, and all three travelling together, there are four more banters among the three of them.
@@ -43,13 +44,24 @@ If you part ways later, you can tell him to wait where he is (not in Chapters 4 
 
 **Installing it.** Install the Shadows of Amn component (see *Installation*). Start a new game, or load a save from Chapter 2 or later, from before you first visit the Docks. A game that is already past the start of Chapter 2 gets him on its first visit to the Docks.
 
+## The Price of Freedom
+
+**Spoiler note.** This section says how the quest begins, what it asks of you and what it pays. The [walkthrough](WALKTHROUGH.md) covers every step, every choice and every ending. **It contains spoilers.**
+
+Roderick's quest in Shadows of Amn begins about two days after he joins, in Chapter 2 or later, with a letter from Gerrit Voss, the moneylender from the Docks. It takes you through four districts of Athkatla: the Sea's Bounty and the Docks, the Slums and the Bridge District. There are fights at the Docks and in a house, and one conversation that does not end in a fight. The choices you make (and Roderick's own) decide how it ends, and four outcomes are remembered: redemption, justice, vengeance and unforgiven.
+
+- **Keep Roderick in the party.** The quest only moves while he is with you, and it waits in Chapters 4 and 5.
+- **Reward.** The Honest Lie +3 (+3 to hit and damage, +10 to Open Locks, +2 to saves against spells, Luck twice per day, replaces the +2 sword), 24000 experience points for the party and 2500 gold from Vandermere's strongbox, paid when the house is done.
+- **Chapter 6 and later.** The fights are harder: stronger enemies and one more of them.
+- **Stuck?** The journal names the next place to go. The walkthrough ends with what to do if a step does not trigger.
+
 ## Roderick in Throne of Bhaal
 
 The second component follows him into the last act of the story. It needs the Shadows of Amn component.
 
 - **Baldur's Gate II: Enhanced Edition.** If Roderick has not joined you, or you left him behind, ask the Fate Spirit in the pocket plane to bring him. If you dismissed him in Throne of Bhaal and left him waiting, the Fate Spirit can bring him from there. He greets old friends as friends and strangers as strangers. The Roderick the Fate Spirit brings is a level 21 Thief with The Honest Lie; one carried over from Shadows of Amn keeps his own level.
 - **EET.** One installation carries him through the whole campaign. If he is in your party at the end of Shadows of Amn, he comes along. If he is not, the Fate Spirit brings the Roderick who exists, wherever he waits, to his own place in the pocket plane. If he has joined you before, it is that same Roderick; if not, the Fate Spirit brings a new one.
-- **What he does there.** In version 1 he dismisses and rejoins, and he can be summoned. He has no new talks or banters in Throne of Bhaal yet. See [ROADMAP.md](ROADMAP.md).
+- **What he does there.** For now he dismisses and rejoins, and he can be summoned. He has no new talks or banters in Throne of Bhaal yet. See [ROADMAP.md](ROADMAP.md).
 
 ## Roderick, Elara and Isolde
 
@@ -92,7 +104,7 @@ You need Baldur's Gate II: Enhanced Edition or the Enhanced Edition Trilogy (EET
 
 The same download works for both games. Unzip it into the game you want him in. The installer shows only the components that fit that game.
 
-1. From the [latest release](../../releases/latest), download `RA_Roderick-v0.1.0.zip`.
+1. From the [latest release](../../releases/latest), download `RA_Roderick-v0.2.0.zip`.
 2. Unzip it into your game folder, the one that contains `chitin.key`.
 3. Run the installer:
    - On Windows, double-click `setup-RA_Roderick.exe`. It is the official WeiDU v251 and is included in the zip.
@@ -114,11 +126,11 @@ If you write content that involves Roderick, see [CROSSMOD.md](CROSSMOD.md): his
 
 ## Planned
 
-Version 1 is the first step. The quest *The Price of Freedom*, friendship talks, banters with the rest of the companions, interjections and the Throne of Bhaal content are all planned. See [ROADMAP.md](ROADMAP.md) for what is done and what comes next.
+The quest *The Price of Freedom* is in. Friendship talks, banters with the rest of the companions, interjections and the Throne of Bhaal content are all planned. See [ROADMAP.md](ROADMAP.md) for what is done and what comes next.
 
 ## About this version
 
-Version 0.1.0: the meeting at the Docks, recruitment and dismissal in Shadows of Amn, banters with Elara and Isolde, and a first Throne of Bhaal shell (the Fate Spirit, dismissal and rejoining) on Baldur's Gate II: Enhanced Edition and on EET.
+Version 0.2.0 adds the quest *The Price of Freedom* in Shadows of Amn (and so on EET), with a spoiler walkthrough ([WALKTHROUGH.md](WALKTHROUGH.md)), The Honest Lie +3 and four remembered outcomes. Version 0.1.0: the meeting at the Docks, recruitment and dismissal in Shadows of Amn, banters with Elara and Isolde, and a first Throne of Bhaal shell (the Fate Spirit, dismissal and rejoining) on Baldur's Gate II: Enhanced Edition and on EET.
 
 ## Credits and licence
 

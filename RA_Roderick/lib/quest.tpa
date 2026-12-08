@@ -1,0 +1,512 @@
+// Roderick Ashford - the quest The Price of Freedom (BG2:EE and EET, component 0
+// and component 2). Included at the end of lib/bg2.tpa, so lib/config.tpa,
+// lib/platform.tpa and lib/shared.tpa have run. Text: tra/english/quest.tra
+// (@5000-@5999). Spec: docs/superpowers/specs/2026-12-08-price-of-freedom-design.md.
+//
+//   RA_QUEST_CRE      the function every quest creature is made with
+//   RA#NOTE1.ITM      Voss's note, on his body (the lead, if he is killed before he talks)
+//   RA#VOSS.CRE/.DLG/.BCS  Gerrit Voss (bg2/quest/voss.d, voss.baf)
+//   RA#LEDGR.ITM      the smugglers' ledger, carried by RA#SMUG1 and RA#SMUB1
+//   RA#SMUG1-3.CRE    the smugglers on the Docks before Chapter 6 (two thieves, a fighter);
+//   RA#SMUB1-4.CRE    from Chapter 6: the same three stronger and a mage (8-char stems)
+//   RA#SMUG.DLG/.BCS  their one exchange and their fighting script (bg2/quest/smug.d, smug.baf)
+//   AR0300.BCS        gets the warehouse block (bg2/quest/ar0300q.baf), added by lib/bg2.tpa
+//                     just before the recruitment spawn block so that block stays first
+//   RA#ROD.BCS        gets the quest's blocks (bg2/baf/RA#ROD.baf)
+//   RA#RODJ.DLG       gets the letter talk (bg2/quest/rod_quest.d)
+//   AR0313.BCS        gets the block that creates Voss (bg2/quest/ar0313.baf)
+//   RA#TOMAS.CRE/.DLG/.BCS  Tomas, Marianne's son (bg2/quest/tomas.d, tomas.baf); step 6 closes with him
+//   RA#LIE3.ITM       The Honest Lie +3, the reward (Voss's closing talk, bg2/quest/voss.d)
+//   AR0408.BCS        the Temple of Ilmater has no script in the game: created from
+//                     the block that creates Tomas (bg2/quest/ar0408.baf)
+//   RA#VANDR.CRE/.DLG/.BCS  Edric Vandermere (bg2/quest/vandr.d, vandr.baf), step 5
+//   RA#VGRD1-2, RA#VMAGE.CRE  his guards and mage on the ground floor before Chapter 6;
+//   RA#VGRB1-3, RA#VMAGB.CRE  from Chapter 6: stronger, and a third guard (8-char stems)
+//   RA#VGRD.BCS       their fighting script (bg2/quest/vgrd.baf)
+//   RA#CAPT1-3.CRE    the three captives in the cellar (no dialogue; they are freed by script)
+//   AR0527.BCS, AR0528.BCS  the house has no scripts in the game: created from the blocks
+//                     that create the guards and Vandermere (bg2/quest/ar0527.baf, ar0528.baf);
+//                     the ARE headers get the script name. AR0500.BCS gets the map note (bg2/quest/ar0500q.baf).
+//
+// Globals (all GLOBAL): RA#PoF is the progress, 0 not begun, 1 Roderick told the
+// party about the letter (Voss is created in the Sea's Bounty), 2 Voss gave the
+// lead, 3 the smugglers are on the Docks, 4 the party has the ledger (Tomas is
+// created in the Temple of Ilmater), 5 the talk with Tomas is done (or Tomas is
+// dead), 6 the talk with Vandermere is done (or he is dead), 7 the captives are
+// out and Vandermere is dead or gone, 8 Tomas's closing talk is done (or he is
+// dead), 9 Voss has given the reward: the quest is done. RA#PoFTrust is 2, 1 or 0
+// from the talk with Tomas (support, silence, rebuke). RA#PoFRedemption,
+// RA#PoFJustice, RA#PoFVengeance and RA#PoFUnforgiven are the outcome flags (0/1);
+// RA#PoFUnforgiven is set at PoF 8 when Vengeance is 1, Redemption is 0 or the
+// trust is 0.
+// RA#PoFTomasT is the real-time timer of Tomas's script.
+// RA#PoFTier is 0 before Chapter 6 and 1 from then on (set when the smugglers or
+// the house's guards are created); RA#PoFFight is 1 once the Docks fight has
+// begun. RA#PoFTimerOn and the timer RA#PoFStart (game time, two days) start it;
+// RA#PoFRetry and RA#PoFVossTimer (real time) keep a broken-off talk from
+// restarting at once; RA#PoFDay (the day-time remark on the Docks), RA#PoFWareNote
+// (the map note) and the timers RA#PoFDayT, RA#PoFLedgerT and RA#PoFSmugT belong
+// to step 3.
+
+// -----------------------------------------------------------------------------
+// Voss's note: a copy of the scroll SCRL2Z (a plain misc scroll with no effects
+// and no abilities) with its own name and text. Movable and not critical, so it
+// can be dropped, sold or put away.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#NOTE1.ITM~
+  SAY NAME1 @5800
+  SAY NAME2 @5800
+  SAY UNIDENTIFIED_DESC @5801
+  SAY IDENTIFIED_DESC @5801
+  READ_LONG 0x18 ra_flags
+  WRITE_LONG 0x18 ((ra_flags BAND (BNOT 0x1)) BOR 0x4)   // not critical, movable
+  WRITE_LONG 0x34 0                                      // price
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
+// The smugglers' ledger: another copy of SCRL2Z, with its own name and text.
+// Movable and not critical, so it can be dropped, sold or put away, and a body
+// that carries it drops it when it dies. Made before the creatures that carry it.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~SCRL2Z.ITM~ ~override/RA#LEDGR.ITM~
+  SAY NAME1 @5810
+  SAY NAME2 @5810
+  SAY UNIDENTIFIED_DESC @5811
+  SAY IDENTIFIED_DESC @5811
+  READ_LONG 0x18 ra_flags
+  WRITE_LONG 0x18 ((ra_flags BAND (BNOT 0x1)) BOR 0x4)   // not critical, movable
+  WRITE_LONG 0x34 0                                      // price
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
+// The Honest Lie +3, the reward (bg2/quest/voss.d). Made from RA#LIE2 (lib/bg2.tpa,
+// which has run: that file builds the sword from SW1H09 and this one reuses its
+// whole structure, the equipped effects, the Luck ability header and the opcode 319
+// restriction to RA#ROD) with these changes: enchantment 3 (0x60), THAC0 and damage
+// +3 in the melee header (header offset 0x14 and 0x1a), +2 to saving throws vs.
+// spells (opcode 37 parameter 1), and Luck twice a day (charges of the second
+// header, offset 0x22). Open Locks stays +10.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~RA#LIE2.ITM~ ~override/RA#LIE3.ITM~
+  SAY NAME1 @1005                   // unidentified: the same plain blade as the +2
+  SAY UNIDENTIFIED_DESC @1006
+  SAY NAME2 @5700                   // identified name
+  SAY DESC @5701
+  WRITE_LONG 0x60 3                 // enchantment
+  READ_LONG  0x64 ra_hdr_off
+  WRITE_SHORT (ra_hdr_off + 0x14) 3 // THAC0 bonus of the melee header
+  WRITE_SHORT (ra_hdr_off + 0x1a) 3 // damage bonus of the melee header
+  WRITE_SHORT (ra_hdr_off + 0x38 + 0x22) 2   // Luck: two charges, recharged by rest
+  LPF ALTER_EFFECT INT_VAR match_opcode = 37 parameter1 = 2 END
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
+// Quest creatures. Built from an empty CRE (CREATE CRE) in the layout of
+// RA_DEBT_CRE (lib/bg2.tpa), and made with the same values the vanilla tables
+// give (XPLEVEL.2DA, THAC0.2DA, SAVEWAR.2DA, HPCONBON.2DA).
+//   INT_VAR  name_ref (a RESOLVE_STR_REF), level, xp (current XP), kill_xp (XP
+//            the party gets), hp, thac0, ac (natural and effective AC), saves
+//            s_*, abilities str..cha, colour bytes major, minor (default 160),
+//            skin and hair (palette indexes), gold, anim (ANIMATE.IDS), class
+//            (CLASS.IDS), ea (EA.IDS: 128 neutral, 255 enemy, 4 ally), align
+//            (ALIGNMEN.IDS), gender (1 male, 2 female: the SEX stat and GENDER)
+//   STR_VAR  stem (resref and script name, 8 characters at most), dlg_file,
+//            script (override script, resref), weapon, armor, shield (empty =
+//            none), items (resrefs separated by spaces: up to four extra items
+//            in the inventory slots, droppable like any creature's gear),
+//            spells (wizard spells as RESREF:COUNT separated by spaces, e.g.
+//            "SPWI215:2 SPWI112:4": each is known and memorized COUNT times at
+//            the level in its name, SPWI2xx being level 2)
+// -----------------------------------------------------------------------------
+DEFINE_ACTION_FUNCTION RA_QUEST_CRE
+  INT_VAR name_ref = 0 level = 1 xp = 0 kill_xp = 30 hp = 1 thac0 = 20 ac = 10
+          s_death = 16 s_wands = 18 s_poly = 17 s_breath = 20 s_spell = 19
+          str = 12 dex = 10 con = 10 int = 9 wis = 9 cha = 9
+          major = 0 minor = 160 skin = 0 hair = 0 gold = 0
+          anim = 0x6100 class = 2 ea = 128 align = 0x12 gender = 1
+  STR_VAR stem = ~~ dlg_file = ~~ script = ~~ weapon = ~~ armor = ~~ shield = ~~
+          items = ~~ spells = ~~
+BEGIN
+  CREATE CRE ~%stem%~
+    WRITE_LONG  0x08 name_ref     // long name
+    WRITE_LONG  0x0c name_ref     // short name
+    FOR (i = 0xa4; i < 0x234; i += 4) BEGIN   // no sounds
+      WRITE_LONG i (0 - 1)
+    END
+    WRITE_LONG  0x10 0x1          // flags: show long name
+    WRITE_LONG  0x14 kill_xp      // XP value when killed
+    WRITE_LONG  0x18 xp           // current XP
+    WRITE_LONG  0x1c gold         // gold
+    WRITE_SHORT 0x24 hp           // current HP
+    WRITE_SHORT 0x26 hp           // maximum HP
+    WRITE_LONG  0x28 anim         // animation
+    WRITE_BYTE  0x2c 58           // metal: dull steel
+    WRITE_BYTE  0x2d minor        // minor: dark brown
+    WRITE_BYTE  0x2e major        // major
+    WRITE_BYTE  0x2f skin         // skin
+    WRITE_BYTE  0x30 160          // leather: dark brown
+    WRITE_BYTE  0x31 164          // armor: worn leather
+    WRITE_BYTE  0x32 hair         // hair
+    WRITE_SHORT 0x46 ac           // natural AC (the items give the rest)
+    WRITE_SHORT 0x48 ac           // effective AC
+    WRITE_BYTE  0x52 thac0        // THAC0
+    WRITE_BYTE  0x53 1            // attacks per round
+    WRITE_BYTE  0x54 s_death      // saves
+    WRITE_BYTE  0x55 s_wands
+    WRITE_BYTE  0x56 s_poly
+    WRITE_BYTE  0x57 s_breath
+    WRITE_BYTE  0x58 s_spell
+    WRITE_BYTE  0x234 level       // level, first class
+    WRITE_BYTE  0x237 gender      // SEX stat
+    WRITE_BYTE  0x238 str         // STR
+    WRITE_BYTE  0x23a int         // INT
+    WRITE_BYTE  0x23b wis         // WIS
+    WRITE_BYTE  0x23c dex         // DEX
+    WRITE_BYTE  0x23d con         // CON
+    WRITE_BYTE  0x23e cha         // CHA
+    WRITE_BYTE  0x23f 12          // morale
+    WRITE_BYTE  0x240 8           // morale break
+    WRITE_BYTE  0x241 255         // racial enemy: none
+    WRITE_SHORT 0x242 60          // morale recovery time
+    WRITE_ASCIIE 0x248 ~%script%~ #8 // override script
+    WRITE_ASCII 0x268 ~~ #8          // default script: none
+    WRITE_BYTE  0x270 ea          // EA
+    WRITE_BYTE  0x271 1           // GENERAL: HUMANOID
+    WRITE_BYTE  0x272 1           // RACE: HUMAN
+    WRITE_BYTE  0x273 class       // CLASS
+    WRITE_BYTE  0x275 gender      // GENDER
+    WRITE_BYTE  0x27b align       // ALIGNMENT
+    WRITE_ASCIIE 0x280 ~%stem%~ #32   // script name / death variable
+    WRITE_ASCIIE 0x2cc ~%dlg_file%~ #8  // dialogue file
+    PATCH_IF (~%weapon%~ STRING_COMPARE_CASE ~~) BEGIN
+      ADD_CRE_ITEM ~%weapon%~ #0 #0 #0 ~IDENTIFIED~ ~WEAPON1~ EQUIP
+    END
+    PATCH_IF (~%armor%~ STRING_COMPARE_CASE ~~) BEGIN
+      ADD_CRE_ITEM ~%armor%~  #0 #0 #0 ~IDENTIFIED~ ~ARMOR~
+    END
+    PATCH_IF (~%shield%~ STRING_COMPARE_CASE ~~) BEGIN
+      ADD_CRE_ITEM ~%shield%~ #0 #0 #0 ~IDENTIFIED~ ~SHIELD~
+    END
+    // The extra items: split the list at its spaces, one inventory slot each.
+    SET ra_slot = 1
+    SPRINT ra_rest ~%items%~
+    WHILE ((STRING_LENGTH ~%ra_rest%~) > 0 AND ra_slot < 5) BEGIN
+      SET ra_sp = INDEX(~ ~ ~%ra_rest%~)
+      PATCH_IF (ra_sp < 0) BEGIN
+        SPRINT ra_item ~%ra_rest%~
+        SPRINT ra_rest ~~
+      END ELSE BEGIN
+        SET ra_len = STRING_LENGTH ~%ra_rest%~
+        INNER_PATCH_SAVE ra_item ~%ra_rest%~ BEGIN
+          DELETE_BYTES ra_sp (ra_len - ra_sp)
+        END
+        INNER_PATCH_SAVE ra_rest ~%ra_rest%~ BEGIN
+          DELETE_BYTES 0 (ra_sp + 1)
+        END
+      END
+      PATCH_IF ((STRING_LENGTH ~%ra_item%~) > 0) BEGIN
+        ADD_CRE_ITEM ~%ra_item%~ #0 #0 #0 ~IDENTIFIED~ ~INV%ra_slot%~
+        SET ra_slot += 1
+      END
+    END
+    // The wizard spells: RESREF:COUNT, split at the spaces like the items.
+    SPRINT ra_rest ~%spells%~
+    WHILE ((STRING_LENGTH ~%ra_rest%~) > 0) BEGIN
+      SET ra_sp = INDEX(~ ~ ~%ra_rest%~)
+      PATCH_IF (ra_sp < 0) BEGIN
+        SPRINT ra_tok ~%ra_rest%~
+        SPRINT ra_rest ~~
+      END ELSE BEGIN
+        SET ra_len = STRING_LENGTH ~%ra_rest%~
+        INNER_PATCH_SAVE ra_tok ~%ra_rest%~ BEGIN
+          DELETE_BYTES ra_sp (ra_len - ra_sp)
+        END
+        INNER_PATCH_SAVE ra_rest ~%ra_rest%~ BEGIN
+          DELETE_BYTES 0 (ra_sp + 1)
+        END
+      END
+      SET ra_co = INDEX(~:~ ~%ra_tok%~)
+      PATCH_IF (ra_co > 0) BEGIN
+        SET ra_len = STRING_LENGTH ~%ra_tok%~
+        INNER_PATCH_SAVE ra_cnt ~%ra_tok%~ BEGIN
+          DELETE_BYTES 0 (ra_co + 1)
+        END
+        INNER_PATCH_SAVE ra_spell ~%ra_tok%~ BEGIN
+          DELETE_BYTES ra_co (ra_len - ra_co)
+        END
+        INNER_PATCH_SAVE ra_lv ~%ra_spell%~ BEGIN
+          DELETE_BYTES 5 (STRING_LENGTH ~%ra_spell%~ - 5)
+          DELETE_BYTES 0 4
+        END
+        SET ra_lvl = %ra_lv% - 1
+        SET ra_times = %ra_cnt%
+        ADD_KNOWN_SPELL ~%ra_spell%~ (ra_lvl) ~wizard~
+        ADD_MEMORIZED_SPELL ~%ra_spell%~ (ra_lvl) ~wizard~ (ra_times)
+      END
+    END
+END
+
+// -----------------------------------------------------------------------------
+// Gerrit Voss, the moneylender, Marianne's brother-in-law. A man of fifty in a
+// merchant's coat (animation NOBLE_MAN, 0xCA00), neutral, hard and ashamed;
+// a Fighter 2 in name only, so a party that attacks him wins at once: XP 2000
+// (XPLEVEL.2DA, Fighter 2), THAC0 19 (THAC0.2DA), saves 14/16/15/17/17
+// (SAVEWAR.2DA, levels 1-2), 14 HP (10 + 0 at level 1, then the average 5.5
+// rounded down for level 2; Constitution 11 gives no bonus in HPCONBON.2DA),
+// a dagger, no armor, 60 gold, and his note RA#NOTE1 in his inventory.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5000) level = 2 xp = 2000 kill_xp = 0 hp = 14 thac0 = 19
+          s_death = 14 s_wands = 16 s_poly = 15 s_breath = 17 s_spell = 17
+          str = 10 dex = 10 con = 11 int = 14 wis = 13 cha = 8
+          skin = 11 hair = 160 gold = 60 anim = 0xCA00 ac = 10 align = 0x12
+  STR_VAR stem = ~RA#VOSS~ dlg_file = ~RA#VOSS~ script = ~RA#VOSS~ weapon = ~DAGG01~ armor = ~~
+          items = ~RA#NOTE1~
+END
+
+// -----------------------------------------------------------------------------
+// The smugglers on the Docks (step 3). Neutral until the party has spoken to the
+// first of them (bg2/quest/smug.baf), then enemies. Humans in vanilla animations,
+// neutral evil (0x23). Values from the vanilla tables, as for Voss:
+// XPLEVEL.2DA (current XP), THAC0.2DA, SAVEROG/SAVEWAR/SAVEWIZ.2DA (thief,
+// fighter, mage), HPCONBON.2DA and the hit dice (thief d6, fighter d10, mage d4,
+// each average rounded down; the hit dice stop at level 10 for a thief and 9 for
+// a fighter, and the Constitution bonus stops with them). The ledger is in the first one's inventory, droppable.
+//
+// Tier 0 (before Chapter 6; a party of levels 8-10), three of them:
+//   RA#SMUG1  Smuggler Agent, thief 7, 31 HP (6 + 6 x 3 + 7 for Con 15), THAC0 17
+//   RA#SMUG2  Smuggler, thief 8, 35 HP (6 + 7 x 3 + 8), THAC0 17
+//   RA#SMUG3  Smuggler Bruiser, fighter 9, 68 HP (10 + 8 x 5 + 9 x 2 for Con 16), THAC0 12
+// Tier 1 (from Chapter 6): four more levels and a quarter more HP than the
+// tier-0 stem it follows (rounded down), plus a mage. These have their own 8-char
+// stems because a resref holds eight characters:
+//   RA#SMUB1  thief 11, 38 HP, THAC0 15      RA#SMUB2  thief 12, 43 HP, THAC0 15
+//   RA#SMUB3  fighter 13, 85 HP, THAC0 8     RA#SMUB4  mage 12, 35 HP (the mage
+//   is the one new body, so it gets the HP of a hardened level-12 caster, not the
+//   22 a plain d4 mage would roll, which one blow would end), THAC0 17, with Web,
+//   Stinking Cloud and Magic Missile (SPWI215, SPWI213, SPWI112) in two, two and
+//   four castings.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5001) level = 7 xp = 40000 kill_xp = 900 hp = 31 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 12 dex = 17 con = 15 int = 12 wis = 9 cha = 10
+          skin = 11 hair = 160 gold = 80 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG1~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H07~ armor = ~LEAT01~
+          items = ~RA#LEDGR~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5002) level = 8 xp = 70000 kill_xp = 1000 hp = 35 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 13 dex = 18 con = 15 int = 11 wis = 8 cha = 9
+          skin = 9 hair = 237 gold = 60 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG2~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~DAGG01~ armor = ~LEAT01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5003) level = 9 xp = 250000 kill_xp = 1400 hp = 68 thac0 = 12
+          s_death = 8 s_wands = 10 s_poly = 9 s_breath = 9 s_spell = 11
+          str = 17 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 100 anim = 0x6100 class = 2 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUG3~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5001) level = 11 xp = 220000 kill_xp = 1500 hp = 38 thac0 = 15
+          s_death = 11 s_wands = 10 s_poly = 10 s_breath = 14 s_spell = 11
+          str = 12 dex = 18 con = 15 int = 12 wis = 9 cha = 10
+          skin = 11 hair = 160 gold = 160 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB1~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H07~ armor = ~LEAT01~
+          items = ~RA#LEDGR~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5002) level = 12 xp = 440000 kill_xp = 1600 hp = 43 thac0 = 15
+          s_death = 11 s_wands = 10 s_poly = 10 s_breath = 14 s_spell = 11
+          str = 13 dex = 18 con = 15 int = 11 wis = 8 cha = 9
+          skin = 9 hair = 237 gold = 120 anim = 0x6300 class = 4 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB2~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~DAGG01~ armor = ~LEAT01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5003) level = 13 xp = 1250000 kill_xp = 2200 hp = 85 thac0 = 8
+          s_death = 5 s_wands = 7 s_poly = 6 s_breath = 5 s_spell = 8
+          str = 18 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 200 anim = 0x6100 class = 2 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB3~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5004) level = 12 xp = 750000 kill_xp = 2000 hp = 35 thac0 = 17
+          s_death = 11 s_wands = 7 s_poly = 9 s_breath = 11 s_spell = 8
+          str = 9 dex = 14 con = 12 int = 17 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 150 anim = 0x6200 class = 1 ea = 128 align = 0x23
+  STR_VAR stem = ~RA#SMUB4~ dlg_file = ~RA#SMUG~ script = ~RA#SMUG~ weapon = ~STAF01~
+          spells = ~SPWI215:2 SPWI213:2 SPWI112:4~
+END
+
+// -----------------------------------------------------------------------------
+// Tomas (step 4), twenty, Marianne Voss's son, a helper in the Temple of Ilmater.
+// A commoner (the animation and class of the vanilla ILMAN01 in the same temple:
+// 0xC900, class 155), neutral good, level 1: XP 0 (XPLEVEL.2DA), THAC0 20
+// (THAC0.2DA), the saves of a level-0 man (16/17/18/20/19, as ILMAN01), 6 HP, no
+// weapon, no armor, nothing to drop, and no XP for killing him.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5005) level = 1 xp = 0 kill_xp = 0 hp = 6 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 10 dex = 12 con = 11 int = 12 wis = 13 cha = 11
+          skin = 11 hair = 237 gold = 0 anim = 0xC900 class = 155 ea = 128 align = 0x21
+  STR_VAR stem = ~RA#TOMAS~ dlg_file = ~RA#TOMAS~ script = ~RA#TOMAS~
+END
+
+// -----------------------------------------------------------------------------
+// Vandermere's house (step 5): the guards and mage on the ground floor, Edric
+// Vandermere and the captives in the cellar. Values from the vanilla tables as
+// above (XPLEVEL.2DA, THAC0.2DA, SAVEWAR/SAVEWIZ/SAVEROG.2DA, HPCONBON.2DA and the
+// hit dice: fighter d10 (average 5), mage d4 (average 2); the dice stop at level 9
+// for a fighter and 10 for a mage). The guards are enemies from the start (EA 255)
+// and fight at sight; lawful evil (0x13) is the alignment of a hired house guard.
+//
+// Tier 0 (before Chapter 6; a party of levels 8-10):
+//   RA#VGRD1  Vandermere's Guard, fighter 9, 68 HP (10 + 8 x 5 + 9 x 2 for Con 16),
+//             THAC0 12, long sword, chain mail and shield
+//   RA#VGRD2  Vandermere's Guard, fighter 8, 53 HP (10 + 7 x 5 + 8 for Con 15),
+//             THAC0 13
+//   RA#VMAGE  Vandermere's Mage, mage 9, 20 HP (4 + 8 x 2), THAC0 18, with Slow,
+//             Flame Arrow and Magic Missile (SPWI312, SPWI303, SPWI112) in two,
+//             three and four castings
+// Tier 1 (from Chapter 6): four more levels and a quarter more HP than the tier-0
+// stem it follows (rounded down), plus one more guard, with their own 8-char stems:
+//   RA#VGRB1  fighter 13, 85 HP, THAC0 8      RA#VGRB2  fighter 12, 66 HP, THAC0 9
+//   RA#VGRB3  fighter 12, 66 HP, THAC0 9 (the extra guard)
+//   RA#VMAGB  mage 13, 25 HP, THAC0 16, the same spells and two Confusion (SPWI401)
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 9 xp = 250000 kill_xp = 1400 hp = 68 thac0 = 12
+          s_death = 8 s_wands = 10 s_poly = 9 s_breath = 9 s_spell = 11
+          str = 17 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 100 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRD1~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 8 xp = 125000 kill_xp = 1100 hp = 53 thac0 = 13
+          s_death = 10 s_wands = 12 s_poly = 11 s_breath = 12 s_spell = 13
+          str = 16 dex = 13 con = 15 int = 9 wis = 8 cha = 8
+          skin = 9 hair = 237 gold = 80 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRD2~ script = ~RA#VGRD~ weapon = ~SW1H07~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5008) level = 9 xp = 135000 kill_xp = 1500 hp = 20 thac0 = 18
+          s_death = 13 s_wands = 9 s_poly = 11 s_breath = 13 s_spell = 10
+          str = 9 dex = 14 con = 12 int = 17 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 120 anim = 0x6200 class = 1 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VMAGE~ script = ~RA#VGRD~ weapon = ~STAF01~
+          spells = ~SPWI312:2 SPWI303:3 SPWI112:4~
+END
+
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 13 xp = 1250000 kill_xp = 2200 hp = 85 thac0 = 8
+          s_death = 5 s_wands = 7 s_poly = 6 s_breath = 5 s_spell = 8
+          str = 18 dex = 12 con = 16 int = 8 wis = 8 cha = 7
+          skin = 10 hair = 160 gold = 200 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB1~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 12 xp = 1000000 kill_xp = 1900 hp = 66 thac0 = 9
+          s_death = 7 s_wands = 9 s_poly = 8 s_breath = 8 s_spell = 10
+          str = 17 dex = 13 con = 15 int = 9 wis = 8 cha = 8
+          skin = 9 hair = 237 gold = 160 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB2~ script = ~RA#VGRD~ weapon = ~SW1H07~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5007) level = 12 xp = 1000000 kill_xp = 1900 hp = 66 thac0 = 9
+          s_death = 7 s_wands = 9 s_poly = 8 s_breath = 8 s_spell = 10
+          str = 17 dex = 12 con = 15 int = 9 wis = 8 cha = 8
+          skin = 10 hair = 160 gold = 160 anim = 0x6100 class = 2 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VGRB3~ script = ~RA#VGRD~ weapon = ~SW1H01~ armor = ~CHAN01~ shield = ~SHLD01~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5008) level = 13 xp = 1125000 kill_xp = 2300 hp = 25 thac0 = 16
+          s_death = 11 s_wands = 7 s_poly = 9 s_breath = 11 s_spell = 8
+          str = 9 dex = 14 con = 12 int = 18 wis = 10 cha = 9
+          skin = 11 hair = 0 gold = 180 anim = 0x6200 class = 1 ea = 255 align = 0x13
+  STR_VAR stem = ~RA#VMAGB~ script = ~RA#VGRD~ weapon = ~STAF01~
+          spells = ~SPWI312:2 SPWI303:3 SPWI112:4 SPWI401:2~
+END
+
+// -----------------------------------------------------------------------------
+// Edric Vandermere: a merchant of fifty-five in a good coat (animation NOBLE_MAN,
+// 0xCA00), lawful evil, a Thief 8 who has done his own dealing: the values of
+// RA#SMUG2 (same class and level): XP 70000, THAC0 17, saves 12/12/11/15/13, 35 HP
+// (6 + 7 x 3 + 8 for Con 15), a dagger, no armor, 500 gold. He is neutral until the
+// talk and turns hostile only in the branches that end in a fight.
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5006) level = 8 xp = 70000 kill_xp = 2000 hp = 35 thac0 = 17
+          s_death = 12 s_wands = 12 s_poly = 11 s_breath = 15 s_spell = 13
+          str = 11 dex = 15 con = 15 int = 16 wis = 12 cha = 15
+          major = 38 minor = 22 skin = 11 hair = 8 gold = 500 anim = 0xCA00 class = 4 ea = 128 align = 0x13
+  STR_VAR stem = ~RA#VANDR~ dlg_file = ~RA#VANDR~ script = ~RA#VANDR~ weapon = ~DAGG01~
+END
+
+// -----------------------------------------------------------------------------
+// The captives (animation SLAVE, 0xCB00): three commoners of level 1 like Tomas
+// (XP 0, THAC0 20, the saves of a level-0 man, 4 HP), neutral, no weapon, nothing
+// to drop and no XP for killing them. They have no dialogue: the area script
+// frees them (bg2/quest/ar0528.baf).
+// -----------------------------------------------------------------------------
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 9 dex = 11 con = 10 int = 10 wis = 11 cha = 10
+          skin = 11 hair = 237 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT1~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 10 dex = 12 con = 10 int = 9 wis = 10 cha = 10
+          skin = 10 hair = 160 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT2~
+END
+LAF RA_QUEST_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@5009) level = 1 xp = 0 kill_xp = 0 hp = 4 thac0 = 20
+          s_death = 16 s_wands = 17 s_poly = 18 s_breath = 20 s_spell = 19
+          str = 9 dex = 10 con = 11 int = 11 wis = 12 cha = 10
+          skin = 9 hair = 0 gold = 0 anim = 0xCB00 class = 155 ea = 128 align = 0x22
+  STR_VAR stem = ~RA#CAPT3~
+END
+
+// Dialogue and scripts (EVALUATE_BUFFER: they hold %ra_*% values).
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/rod_quest.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/voss.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/smug.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/tomas.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/quest/vandr.d~
+COPY ~RA_Roderick/bg2/quest/voss.baf~ ~override/RA#VOSS.BCS~
+  EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/smug.baf~ ~override/RA#SMUG.BCS~
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/tomas.baf~ ~override/RA#TOMAS.BCS~
+  EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/vandr.baf~ ~override/RA#VANDR.BCS~
+  EVALUATE_BUFFER
+  COMPILE_BAF_TO_BCS
+
+COPY ~RA_Roderick/bg2/quest/vgrd.baf~ ~override/RA#VGRD.BCS~
+  COMPILE_BAF_TO_BCS
+
+// Voss is created in the Sea's Bounty (AR0313).
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0313~ baf = ~RA_Roderick/bg2/quest/ar0313.baf~ END
+
+// Tomas is created in the Temple of Ilmater (AR0408), which has no script in the game.
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0408~ baf = ~RA_Roderick/bg2/quest/ar0408.baf~ END
+
+// The map note on the Bridge District (AR0500), and Vandermere's house. AR0527 and
+// AR0528 have an empty script slot in their ARE headers: RA_AREA_BLOCK writes the
+// area name there and creates the script (AR0527.BCS, AR0528.BCS).
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0500~ baf = ~RA_Roderick/bg2/quest/ar0500q.baf~ END
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0527~ baf = ~RA_Roderick/bg2/quest/ar0527.baf~ END
+LAF RA_AREA_BLOCK STR_VAR area = ~AR0528~ baf = ~RA_Roderick/bg2/quest/ar0528.baf~ END

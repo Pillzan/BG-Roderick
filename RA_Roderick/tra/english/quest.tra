@@ -1,0 +1,296 @@
+// Roderick Ashford: the quest The Price of Freedom. Range @5000-@5999.
+//
+//   @5000-@5009  names
+//   @5010-@5099  step 1, the letter (Roderick's joined talk, bg2/quest/rod_quest.d) and its journal entry
+//   @5100-@5199  step 2, Gerrit Voss in the Sea's Bounty (bg2/quest/voss.d) and its journal entries
+//   @5200-@5299  step 3, the smugglers' warehouse on the Docks (bg2/quest/smug.d, rod_quest.d), the ledger talk, its journal entry and map note
+//   @5300-@5399  step 4, Tomas in the Temple of Ilmater (bg2/quest/tomas.d) and its journal entries
+//   @5400-@5599  step 5, Vandermere's house in the Bridge District (bg2/quest/vandr.d, vandr.baf, ar0528.baf, RA#ROD.baf): his talk, the journal entries, the captives' words and the map note
+//   @5600-@5649  step 6, Tomas's closing talk (bg2/quest/tomas.d, RA#ROD.baf) and its journal entries
+//   @5650-@5699  step 6, Voss's closing talk and the reward (bg2/quest/voss.d, RA#ROD.baf) and its journal entries
+//   @5700-@5799  the reward item (RA#LIE3)
+//   @5800-@5899  items (RA#NOTE1, RA#LEDGR)
+//
+// Gerrit Voss is a hard man who is ashamed of what he did and says so as
+// little as he can. Roderick is relaxed, warm and quick; when he stops joking
+// the scene is serious.
+
+// --- Names ---
+@5000 = ~Gerrit Voss~
+@5001 = ~Smuggler Agent~
+@5002 = ~Smuggler~
+@5003 = ~Smuggler Bruiser~
+@5004 = ~Smuggler Mage~
+@5005 = ~Tomas~
+@5006 = ~Edric Vandermere~
+@5007 = ~Vandermere's Guard~
+@5008 = ~Vandermere's Mage~
+@5009 = ~Captive~
+
+// --- Step 1: the letter ---
+@5010 = ~Got a minute? A boy ran up and pushed a letter into my hand, and he was gone before I could find him a coin. It's from Gerrit Voss, the moneylender from the Docks. He wants to see me at the Sea's Bounty. Politely, which is new, and I trust it about as far as I could throw a strongbox.~
+@5011 = ~Got a minute? There was a letter waiting for me, and it's from Voss. After the Docks I'd have bet a good coat he'd send a knife before he sent a letter. It's a letter. Four lines, no greeting, no threat, which is almost worse. He wants me at the Sea's Bounty.~
+@5012 = ~That much I could shrug off. But there's a last line, and it isn't about money at all. It says: "I know who sold Marianne."~
+
+@5020 = ~You went quiet at that name. Who is Marianne?~
+@5021 = ~It could be a trap. Voss has his reasons to dislike you.~
+@5022 = ~Then let's go and hear what he has to say.~
+
+@5030 = ~Nobody. A name. Voss collects names the way other men collect coins, and I'd say he's fishing. We'll go, we'll listen, and we won't make a ceremony of it.~
+@5031 = ~A trap? Voss would sooner ruin me with an obliging ledger than with a knife. And I'd like it to be a trap. A trap is simple.~
+@5032 = ~Straight to it. I'd like to say I admire that. Mostly I'm working out how to say this properly before we're standing in his taproom.~
+
+@5040 = ~All right. That was a lie, and a poor one, and you've been decent enough not to say so. I'll say it once. Marianne was a friend, the oldest I had. We grew up three streets apart, and she was the only one who never believed I'd amount to nothing. Years ago she and her boy disappeared, and I've never stopped looking. I never told you. I'm telling you now because if Voss really knows something, I'm not sure what face I'll be wearing.~
+@5041 = ~If I start making jokes in there, take a step back from me. That's how you'll know it's bad. Come on. The Sea's Bounty, on the Docks.~
+
+@5090 = ~The Price of Freedom
+
+A boy gave Roderick a letter from Gerrit Voss, the moneylender he met on the Docks. Voss wants to see him at the Sea's Bounty, the tavern in the Docks District of Athkatla, and the last line says he knows who sold a woman called Marianne. Roderick says she was his oldest friend, and that she and her young son vanished years ago. We should go to the Sea's Bounty and hear what Voss has to say.~
+
+// --- Step 2: Gerrit Voss in the Sea's Bounty ---
+@5100 = ~Where is Ashford? What I have to say is for him, and I won't say it twice. Come back when he's with you.~
+@5105 = ~Not today. What I have to say is for Ashford's ears, and I'd sooner not do it hurried. Come back when there's time.~
+
+@5110 = ~Ashford. And the one who talked Hobb down on my own docks. Hobb told me you spoke well, and I told him that proved nothing. I've had time to change my mind.~
+@5111 = ~So you're the one who read my books. Yes. The Halloran ledger was crooked. They had paid, and I wrote down a debt that wasn't there, and I would have gone on writing it. I won't plead for that. Hobb says you put it plainly in front of him, and he hasn't looked me in the eye since.~
+@5112 = ~Three hundred gold, paid without a word of protest by a stranger. I took it, and I wrote you a receipt, and I'm not proud of either. Hobb tells me you counted it out yourself. Sit down, both of you. I'd rather say this once.~
+@5113 = ~Hobb is dead or hiding, and Dunstan walked out of my door and hasn't come back. I could call the Watch, or hire other men. I won't. What I have to say matters more than what was done on my docks. Hear it, then do as you like with me.~
+@5114 = ~You walked away from my collectors and left Ashford to run. I'd have done the same in your place. And you've come here anyway. That counts for more than you think. Sit.~
+@5115 = ~You stood with my men on the Docks, and I haven't forgotten it. It doesn't make us friends. It means you can listen to a hard man without flinching, which is what I need today. Ashford, I'm glad you came.~
+@5116 = ~I know who you are, Ashford, and I know what you did to my strongbox. I won't dwell on it. I sent for you for another reason.~
+
+@5120 = ~Marianne Voss was my brother's widow. Twelve years ago slavers took her and her son, and a man I trusted told me they could be bought back. He was lying, and so was the next one, and the next. I paid every one of them. To keep paying I squeezed every debtor in Athkatla as hard as I could, and the Hallorans were only the latest. No boy ever came home. The last of them stopped answering me altogether.~
+@5121 = ~I know where they take the payment. A warehouse on the Docks, and only after dark. Their agents come for the coin and leave before the tide turns. It's the only door I've ever found. Go there at night with a blade ready, because they're not friendly. And take whatever they carry off them. I'd bet my strongbox it names the man behind it all.~
+
+@5130 = ~Why tell us now? You've paid these people for years.~
+@5131 = ~We'll find the warehouse.~
+
+@5140 = ~Because I'm finished. I have a house full of other people's furniture and not one answer. I gave my brother's wife to men who laughed at me, and I took bread from a family that had already paid. Do what you like with the warehouse. I can't go myself. I wouldn't know how to stand there.~
+@5141 = ~Then go after dark. And Ashford: whatever you find, I'd rather hear it from you than guess.~
+
+@5150 = ~The warehouse on the Docks, after dark. I've nothing to add. Find the men who take the payment, and tell me what you find.~
+@5160 = ~I've nothing more to ask of you. Go well.~
+
+@5190 = ~The Price of Freedom
+
+Gerrit Voss, in the Sea's Bounty on the Docks, told us what he knows. Marianne's husband was his brother. For years he paid slavers who swore they would sell her and her son back, and none did. He gave us one lead: a warehouse on the Docks where the slavers' agents collect payment after dark. We should go there at night and take whatever the agents carry.~
+@5192 = ~The Price of Freedom
+
+Gerrit Voss lies dead in the Sea's Bounty, but a note on his body gives what he knew. The slavers' agents collect payment at a warehouse on the Docks, after dark. Whatever they carry may name the man behind them.~
+
+// --- Step 3: the warehouse on the Docks ---
+@5200 = ~That's far enough. The door is shut after dark, and the men behind it don't take to company. Turn round and go back the way you came.~
+@5201 = ~We know what this door is for. We've come for the men who collect Voss's money.~
+@5202 = ~We're only passing. We'll go.~
+@5203 = ~Voss's money. So the old man found his nerve at last. That makes you a loose end, and we cut loose ends. Boys!~
+@5204 = ~Passing? You've seen the door, and you've seen our faces. Nobody walks away from that. Boys!~
+@5205 = ~Enough talk.~
+
+@5210 = ~It's still daylight. Look at the quay: carters, gulls, fishwives with nothing to do but watch us. Nobody buys or sells a person in front of that. Voss said after dark, and I'd say he knows the hours. We come back when the lamps are lit.~
+
+@5220 = ~Wait. Before we go anywhere, let me look at that ledger. Give me a moment.~
+@5221 = ~Names and sums in a clerk's neat hand, week by week, and every payment goes out through that door on the Docks. And above them all, in the margin, one name written out in full: Edric Vandermere, of the Bridge District. A respectable merchant. I've drunk his wine at a wedding.~
+@5222 = ~And lower down, a line with a cross through it: "T. Voss, escaped, Ilmater's house, Slums." Voss said the slavers took Marianne and her boy. The boy was called Tomas.~
+
+@5230 = ~Tomas. Alive, then, and free?~
+@5231 = ~Vandermere. Is he the man who sold Marianne?~
+@5232 = ~Roderick, are you all right?~
+
+@5240 = ~Free, or this ledger is lying. A line crossed out can also mean a man was buried. I won't hope for it until I see him. But if it's true, he's been walking round Athkatla for two years while I paid my debts and bought drinks. I find I'd like to sit down.~
+@5241 = ~I don't know. The ledger says he paid, and that he takes a share, and it doesn't say whose sale it was. A man can fund a trade without ever seeing what's sold. That doesn't make him innocent. It makes him a name, and I'd like to put a face to it.~
+@5242 = ~No. But ask me again after the Slums. I can carry a ledger. I'm less sure about carrying that name.~
+@5243 = ~The Slums first. A temple of Ilmater, and a man who ought to be twenty now. After that, Vandermere's door in the Bridge District. Let's not tell Voss anything until we know what's behind both.~
+
+@5290 = ~The Price of Freedom
+
+On the Docks of Athkatla, at the warehouse door the slavers' agents guard after dark, we fought them and took their ledger. It names a merchant of the Bridge District, Edric Vandermere, as the money behind the trade, and holds one line crossed out: "T. Voss, escaped, Ilmater's house, Slums". Marianne's son was called Tomas. We should go to the Temple of Ilmater in the Slums and find out whether he is alive.~
+@5295 = ~The slavers' warehouse door. After dark, agents collect Gerrit Voss's payments here.~
+
+// --- Step 4: Tomas in the Temple of Ilmater ---
+// Tomas is twenty, Marianne Voss's son. He is quiet, exact and tired. He does not owe
+// Roderick forgiveness and does not hurry to give any. Roderick has no jokes here.
+@5300 = ~You've come without Ashford. What I have to say to that man I'll say with him standing in front of me, not through anyone else. Find him, and come back.~
+@5301 = ~The house in the Bridge District, and the cellar under it. Go. I'll be here. I'm always here.~
+@5302 = ~I've nothing more to say to you today. The temple has people who need me.~
+
+@5310 = ~Ashford. Don't trouble to introduce yourself; I know the name. My mother said it when she was frightened, and the men who kept us said it when they wanted to laugh. "The locksmith's boy who opened the door for us." I'm Tomas. Marianne Voss was my mother.~
+@5311 = ~Tomas. You have her chin. I had a speech ready, and I've just lost the whole of it. I'm sorry, and that's all I've got, and it's the least useful thing I could say.~
+@5312 = ~Then I'll say the useful part. The papers you took weren't ledgers. They were a list of families who had paid a broker to get them out of Amn, and ours was on the second page. Eleven days after a thief emptied that office, men came to our door in the night. I was eight. I counted the days afterwards, so I know the number.~
+@5313 = ~I told myself for twelve years that I didn't know what was in them. That's the story I tell, and I'm not going to tell it to you.~
+@5314 = ~I didn't read them. I was told the client wanted something that couldn't be asked about, and the fee was more than my father made in two years, and my family was a month behind on the rent. I knew what sort of job it was. Not what was in the papers, but the shape of it, and I didn't ask because I didn't want the answer to cost me the money. I took it. You were eight, and I took it.~
+@5315 = ~Twelve years I've waited for someone to say that without a "but" on the end. Now it's said, and I find it weighs nothing. Don't take it for payment. I haven't decided what you are to me, and nobody gets to hurry me. And you, who came in with him. Have you something to say?~
+
+@5320 = ~Roderick told you the truth when a lie was easier. Whatever you decide, that was honest.~
+@5321 = ~(Say nothing. This is not yours to answer.)~
+@5322 = ~Roderick, you knew and you took the money. Saying it twelve years late doesn't change that.~
+
+@5330 = ~A true thing is still a small thing, and I won't pretend it's more. But I heard it, and I heard who stood beside him while he said it.~
+@5331 = ~You don't have to give me anything. I'd have understood the other answer.~
+@5332 = ~Nobody speaks. Good. I've spent two years in rooms where people tell me how I ought to feel.~
+@5333 = ~I'd rather have the quiet than a kindness I haven't earned.~
+@5334 = ~That is the plain account of it. I didn't need it said for me, but it was true before you said it.~
+@5335 = ~They're right, Tomas, and so are you. I knew. I'll go on knowing it.~
+
+@5340 = ~Since you're here, here is what the ledger didn't tell you. Edric Vandermere keeps his stock in a house in the Bridge District. There's a cellar under the ground floor, with a door that locks from outside. I got out of it one night two years ago, through a drain the guards had forgotten, and a priest of Ilmater found me in the Slums half dead. There are still people down there. Guards on the ground floor, and a hired mage who sits up with them. I won't go back. This house is full of people who got out, and I'm needed here.~
+@5341 = ~I'll go. I'm not asking you to come, and I'm not asking you for anything. Tell me what you want from me, and if it's that I never come through this door again, I'll do that too.~
+@5342 = ~Free them. That's what I want, and I'd want it from anyone. Whether I'll want it from you, I don't know yet.~
+@5343 = ~Then that's what I'll do.~
+@5350 = ~Go. Come back and tell me whether they're out. I'm not promising you anything beyond that.~
+
+@5390 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we met Tomas, Marianne Voss's son. He is twenty, alive, and works for the priests. He holds Roderick responsible for the papers that sent his family to the slavers, and Roderick told him the truth: he suspected the job was wrong and took the money anyway. Tomas will not come with us, but he told us where Edric Vandermere keeps his captives: in the cellar of his house in the Bridge District, with guards and a hired mage on the ground floor. We should go there and free them.~
+@5391 = ~The Price of Freedom
+
+Tomas, Marianne Voss's son, lies dead in the Temple of Ilmater in the Slums, and whatever he might have told us died with him. The smugglers' ledger still names Edric Vandermere of the Bridge District, and Voss's lead points to his house: the captives must be in a cellar there. We should go to the house in the Bridge District.~
+
+// --- Step 5: Vandermere's house in the Bridge District ---
+// Edric Vandermere is a smooth, unhurried merchant who calls it all business and
+// bargains for everything, including the lives in his cellar. He is not a brute,
+// and he never raises his voice. Roderick has no jokes left; he does not blame the
+// party or Vandermere for what he did, and in every branch it is his own choice.
+@5400 = ~Whoever you are, you have the look of Ashford's people, and I talk terms with the man himself or with nobody. Fetch him.~
+@5401 = ~We have said everything there is to say. What comes next comes without more conversation.~
+
+@5410 = ~Ashford. The locksmith's boy, grown tall, and standing in my cellar with his mouth shut for once. You'll forgive me if I don't rise. I had the door oiled this morning in case a fool came down the stairs, and I see I was right about the fool and wrong about who it would be.~
+@5411 = ~Vandermere. You paid me more than my father earned in two years to open a broker's strongbox and bring you what was inside. I've had twelve years to wonder what you did with it.~
+@5412 = ~What any man does with a list of customers: I called on them. Every family on it had paid a broker to be carried out of Amn, and a broker is only a middleman who hasn't found his buyer yet. I found one. The buyers across the border pay handsomely for hands, and not one person in the Bridge District ever missed any of them. It's business, Ashford. You, of all people, know how a business looks when it is done properly.~
+@5413 = ~But we are two sensible men, and sensible men settle. Whatever you did to my staff upstairs can be forgiven; staff is cheap. Name a fair sum and you will have my word on it: you climb those stairs, forget which house this is, and leave my stock where it stands. The alternative is arithmetic you won't enjoy: I have friends in the Council who owe me favours, and you have a ledger and a grudge.~
+
+@5420 = ~Open those cells first. Nothing else gets said while they're locked in.~
+@5421 = ~This ledger carries your name in its margin. You'll answer to the Amnish guard.~
+@5422 = ~You sold Marianne Voss and a hundred like her. Roderick, he's yours.~
+@5423 = ~Name your price, and we walk.~
+@5424 = ~Nothing you can pay for. Draw your blade.~
+
+@5430 = ~Them first? You have an odd sense of order, Ashford, but I won't fight over a few hours of stock. The key hangs on the nail by the door, where it has hung for two years, and nobody thought to ask for it.~
+@5431 = ~Easy now. Nobody is going to hurt you. Up the stairs, out into the street, and keep walking until you are among people.~
+@5432 = ~There. My stock has walked off, and I am a poorer man by three heads and an afternoon. Now that you've had your way, what is it you want of me? I notice you are still standing between me and the stairs.~
+
+@5440 = ~The guard. How charming. Half the sergeants in the Bridge District have eaten at my table, and the other half would like to. But I can count, Ashford, and I count a ledger and three armed people against one old merchant. I'll come quietly.~
+@5441 = ~Quietly is how you did everything. This time there is a ledger and a witness to go with you.~
+@5442 = ~Then I shall walk to the guard house on my own legs. Mind the stairs: they were built for carrying stock, not for looking noble. I expect to be dining in my own house before the week is out.~
+
+@5450 = ~Wait. Wait! I yield. You all heard me yield. I'll sign over the house, the warehouse, every ledger, the name of every man who ever bought from me. Ashford, you're not a killer. I know what you are. I paid you.~
+@5451 = ~You paid me, and I took it, and I didn't ask. I did that, and I'll do this, and it is nobody's doing but mine. Nobody is giving him to me. I'm taking him.~
+@5452 = ~No. No, no. I have money, I have friends, I have twelve years of good business, and I am telling you it can all be yours.~
+
+@5470 = ~Then we have a bargain, and you will have my word on the sum once we are upstairs. A sensible answer, and I do enjoy people who understand arithmetic.~
+@5471 = ~No. Not with his word in my pocket, and not walking past those cells on it. You can't be serious.~
+@5472 = ~Settle it between you. My word is good, but my patience is not.~
+@5473 = ~Roderick, we can't free a cellar by ourselves. Let it go.~
+@5474 = ~You're right. Not like this.~
+@5475 = ~There, a bargain. And now forgive me for being a practical man: you know my name, my house and my cellar, and I can't let that walk up my stairs. Why should I pay for a silence I can have for nothing?~
+@5476 = ~I won't be bought, Vandermere, and I won't be taken back either.~
+@5477 = ~Pity. I did like your face, Ashford. Now it will be a different kind of business.~
+
+@5481 = ~Then we do it with iron. I did hope it wouldn't come to that.~
+
+@5460 = ~That one stays with me. Nobody else has to carry it.~
+
+@5490 = ~The Price of Freedom
+
+In the cellar of Edric Vandermere's house in the Bridge District we showed him the smugglers' ledger. He gave himself up to the Amnish guard and left by the stairs. The captives in the cellar will be freed.~
+@5491 = ~The Price of Freedom
+
+In the cellar of Edric Vandermere's house in the Bridge District he surrendered, and Roderick chose to kill him all the same. Nobody gave the order. Roderick says it was his own doing and that he will carry it.~
+@5492 = ~The Price of Freedom
+
+In the cellar of Edric Vandermere's house in the Bridge District the talk with him ended in steel. He has to be beaten before the captives in the cellar can leave.~
+@5495 = ~The Price of Freedom
+
+The captives from the cellar of Edric Vandermere's house in the Bridge District are free and have gone up the stairs into the city. His strongbox was open, and the 2500 gold in it is ours now. Tomas, in the Temple of Ilmater in the Slums, is waiting to hear that they are out.~
+@5496 = ~The Price of Freedom
+
+Edric Vandermere lies dead in the cellar of his house in the Bridge District, killed before he could be made to answer. The captives in the cellar can leave now. Tomas, in the Temple of Ilmater in the Slums, is waiting to hear that they are out.~
+@5497 = ~The Price of Freedom
+
+Edric Vandermere lies dead in the cellar of his house in the Bridge District. He died after the captives had been freed, and he answered for nothing. Tomas, in the Temple of Ilmater in the Slums, is waiting to hear that they are out.~
+@5498 = ~The Price of Freedom
+
+Roderick's search must wait until we are back in Athkatla.~
+
+@5500 = ~Is it true? We can go?~
+@5501 = ~Thank you. Thank you. Don't let them shut it again.~
+@5502 = ~I can't feel my legs. Please, don't leave me down here.~
+@5505 = ~Edric Vandermere's house. He keeps his captives in the cellar.~
+
+// --- Step 6: the weight of a promise, Tomas (Temple of Ilmater, Slums) ---
+// Roderick does not claim the rescue erases anything, and Tomas never forgives on
+// the spot: the best he gives is a door that is not locked from outside.
+@5600 = ~Ashford. You came through that door on your own feet, which I'll count for something. Are they out?~
+@5601 = ~All three, up the cellar stairs and into the street. I watched them go until I couldn't tell them from the crowd. I'm not telling you it settles anything, Tomas. I'm telling you what happened.~
+@5602 = ~Out. For two years I've said that word to myself in the dark, and it's smaller than I thought it would be. Thank you for not making a speech of it.~
+@5603 = ~I won't. And I won't ask you to weigh it against what I did, because it doesn't go on that scale. But if the temple has work that wants hands, a roof, a wall, the accounts nobody likes to read, I'll do it, and I won't ask what it earns me.~
+@5605 = ~Not now. Another day, when the city is quiet and you can stay long enough to tell me properly. I'm not going anywhere.~
+
+@5610 = ~Come back. Not tomorrow. When the street has sent the priests more people than they have hands for, come back and carry something. We'll see. I'm not saying yes. I'm saying the door isn't locked from the outside.~
+@5611 = ~That's more than I came for. I'll knock.~
+@5612 = ~No. Don't mistake me: I'm glad they're out, and I'll light a candle for every one of them. But I can't forgive you, not today and perhaps not ever. What you did and what you did afterwards are two things, and the second doesn't pay for the first. Please don't come back to ask.~
+@5613 = ~No. It doesn't, does it. I hoped, a little, and I'm ashamed of the hope. Good deeds aren't a coin I can spend on being forgiven. I'll do them anyway. Be well, Tomas.~
+@5614 = ~I heard what happened in that cellar: a man who had yielded, and you killed him all the same. I won't pretend I'm sorry he's dead, and I won't pretend that makes it right. It doesn't bring my mother back, and it doesn't make you someone I can forgive. Go.~
+@5615 = ~No. It didn't make me anyone. I thought it would feel like closing a door, and it feels like the door was never mine to close. I'll go.~
+
+@5620 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we told Tomas that the captives from Vandermere's cellar are free. He has not forgiven Roderick, but he said to come back and carry something, and then they will see: the door is not locked. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+@5621 = ~The Price of Freedom
+
+In the Temple of Ilmater in the Slums we told Tomas that the captives from Vandermere's cellar are free. He is glad of it and cannot forgive Roderick, and Roderick says good deeds do not buy absolution and that he will do them anyway. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+@5622 = ~The Price of Freedom
+
+Tomas lies dead in the Temple of Ilmater in the Slums, and he will never say whether he could have forgiven Roderick. The captives from Vandermere's cellar are free. Gerrit Voss, in the Sea's Bounty on the Docks, is waiting to hear how it ended, and has something for Roderick.~
+
+// --- Step 6: Voss, the reward ---
+// Voss hears that his brother's son is alive, and keeps his promise to pay in iron.
+@5650 = ~Ashford. News gets to the Sea's Bounty faster than the tide: a house in the Bridge District, a cellar standing open, Edric Vandermere's name on every tongue. I'd rather hear it from you than from the street. Tell me all of it.~
+@5651 = ~They're out, Gerrit, all three. And there's something you never learned: the boy is alive. Tomas. He's twenty, he works for the priests of Ilmater, and he knows exactly who I am. He hasn't forgiven me. He told me to come back and we'd see, which is more than I came for. Where he is, is his to tell you, not mine.~
+@5652 = ~Alive. Twelve years of coin, and a thief tells me across my own table that he's alive. I won't ask you where. If he wants an old man who paid the wrong people for twelve years, he knows where the Sea's Bounty is. Thank you, Ashford. I'll say it once, because I'm no good at it.~
+@5653 = ~They're out, Gerrit, all three. And there's something you never learned: the boy is alive. Tomas. He's twenty, he works for the priests of Ilmater, and he can't forgive me. He's right not to. Where he is, is his to tell you, not mine.~
+@5654 = ~Alive. And he can't forgive you, and I can't name one man living who has earned the right to ask him to. I won't ask where. If he wants me, he knows the Sea's Bounty. You did what you could, Ashford. It wasn't enough, and it was more than I ever did.~
+@5655 = ~One thing more, and don't argue, because I've had it ready since I sent you to the Docks. I know a smith who owes me more than money. Give me the sword you carry, the short one with the writing on the guard, and he'll take the iron apart and set it again: a truer edge, a sweeter balance, and nothing in it that wasn't there before. It's an hour's work. I would sooner pay a debt in iron than in speeches.~
+@5656 = ~It's called the Honest Lie, Gerrit. Try not to make it too honest; I'd be out of work. Here. An hour.~
+@5658 = ~An hour, as I said. The old blade went into the smith's fire, and this came out of it. Take it, Ashford. The grip is the one you know and the rest is better. Go well, both of you. And Ashford: when you see the boy, say nothing from me that he hasn't asked for.~
+@5659 = ~Not today. The smith can wait, and so can I. Come back when you can stand here for an hour.~
+
+@5660 = ~The Price of Freedom
+
+In the Sea's Bounty on the Docks Gerrit Voss learned that his brother's son is alive, and Roderick would not say where: that is for Tomas to tell. Voss had his smith reforge the Honest Lie, and Roderick now carries it as the Honest Lie +3. The captives from Vandermere's cellar are free. Roderick says none of it settles what he owes Tomas, and he is right: that will take longer than an afternoon.~
+@5661 = ~The Price of Freedom
+
+Gerrit Voss lies dead in the Sea's Bounty on the Docks, and he never learned that his brother's son is alive. The Honest Lie was reforged all the same, by a smith of the Docks Roderick knew from the old days, and he now carries it as the Honest Lie +3. The captives from Vandermere's cellar are free. Roderick says it settles nothing he owes Tomas.~
+
+// --- The reward: The Honest Lie +3 ---
+@5700 = ~The Honest Lie +3~
+@5701 = ~The old blade has been taken apart and put together again, and it shows. The edge is truer, the balance sweeter, and the grip is the one Roderick Ashford has worn smooth over the years. Nothing was taken out that was in it before: the inscription on the guard is the one it always carried, "Fortune favours the honest. Sometimes." Under it, in smaller letters, someone has scratched: "Paid in iron. G.V."
+
+STATISTICS:
+
+Equipped abilities:
+– +10 to Open Locks
+– +2 to saving throws vs. spells
+
+Charge abilities:
+– Luck twice per day
+
+THAC0: +3
+Damage: 1d6+3
+Damage type: Piercing
+Speed Factor: 1
+Proficiency Type: Short Sword
+Type: One-handed
+Requires:
+ 5 Strength
+
+Weight: 2
+
+Usable only by:
+ Roderick~
+
+// --- Items ---
+@5800 = ~Voss's Note~
+@5801 = ~A hurried note in a hard, upright hand.
+
+"They come to the warehouse on the Docks after dark, when the lamps are lit, to be paid. The agents carry the books. I have never seen the man who pays for them, only the ones he pays. G.V."~
+@5810 = ~The Smugglers' Ledger~
+@5811 = ~A ledger of black cloth, kept in a clerk's careful hand. Payments to the door on the Docks fill every page, week after week. In the margin of the last one a name is written out in full and underlined, the name of a merchant of the Bridge District: Edric Vandermere. Lower down a line has been crossed out: "T. Voss, escaped, Ilmater's house, Slums."~

@@ -73,6 +73,73 @@ OUTER_SET    ra_wait_y       = 576
 OUTER_SET    ra_plane_x      = 1939
 OUTER_SET    ra_plane_y      = 1218
 
+// -----------------------------------------------------------------------------
+// The quest The Price of Freedom (lib/quest.tpa, bg2/quest/).
+//
+// Gerrit Voss waits in the Sea's Bounty (AR0313, the tavern of the Docks; the
+// area script is "ar0313" in the ARE header). He stands at the east end of the
+// room, away from the bar.
+//
+// Checked against AR0313 as shipped (960 x 768 px, search-map cell 16 x 12 px,
+// 4-bit BMP, walkable = index 7):
+//   - (816,348) is walkable with its whole 3 x 3 cell neighbourhood (+-16 px,
+//     +-12 px).
+//   - Nearest actors: Gracie (664,350) 152 px, the patron at (689,251) 160 px,
+//     Noblewoman (643,236) 206 px; the others over 240 px away. Nearest
+//     entrance: Exit0300 (589,411) 236 px. Nearest region: Tran0300
+//     (x 589-697, y 410-586) 134 px; the other regions over 300 px. The one
+//     door ("Secret 1") is 887 px away.
+//   - 400 px from the point where Roderick waits when dismissed (480,576).
+// He faces west, towards the room.
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_voss_x     = 816
+OUTER_SET    ra_q_voss_y     = 348
+OUTER_SET    ra_q_voss_face  = 4
+
+// -----------------------------------------------------------------------------
+// The quest, step 3: the slavers' warehouse on the Docks (AR0300). The door is
+// Door0415 (to AR0415, an empty house with a cat; no mod or vanilla script
+// touches it) on the north-east side of the district, about [3358.1089]. The
+// party "nears" it when someone is within ra_q_ware_range of the point just
+// outside it, Exit0415 [3342.1121]. Ammon Varrel's warehouse in Elara's quest is
+// a different door (Door0318, [1705.535]); the two are 1700 px apart.
+//
+// Checked against AR0300 as shipped (ARE, AR0300SR.BMP, 5120 x 3840 px, search-map
+// cell 16 x 12 px, walkable = index 7):
+//   - every point stands on index 7 with its whole 3 x 3 cell neighbourhood
+//     (+-16 px, +-12 px) walkable; the door itself is not walkable, which is why
+//     the trigger point is the entrance outside it.
+//   - at least 103 px from every ARE actor (the nearest is the Commoner at
+//     [3438.1245]): 131, 103, 103 and 140 px; at least 70 px from the trap and
+//     guard trigger regions (BODHITRAP2 at [3229.1231], Gith Trap 01 at
+//     [3221.1254], Guard7 at [3253.1322]): 74, 111, 97 and 70 px; at least 108 px
+//     from the Tran0415 region and 140 px from every other entrance (the nearest
+//     is Exit0332 at [3475.1149]); 79 to 155 px from Exit0415, the warehouse's own
+//     entrance, so they stand in the street and not in the doorway.
+//   - 1460 px or more from the point where Roderick is recruited
+//     (ra_spawn_x/y) and 1740 px or more from Elara's map note. The area's
+//     random-spawn point [3200.1280] is 100 to 166 px away: that is the vanilla
+//     ambient spawn, left alone.
+// The four stand in a loose knot south of the door (35 to 83 px apart), facing S
+// (0), towards the street. The first holds the ledger and speaks for them.
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_ware_x      = 3342
+OUTER_SET    ra_q_ware_y      = 1121
+// NearLocation counts in the engine's range units, about one search-map cell (16 x 12
+// px here), not in pixels: 25 is a party member within a street's width of the point.
+OUTER_SET    ra_q_ware_range  = 25
+OUTER_SET    ra_q_note_x      = 3358
+OUTER_SET    ra_q_note_y      = 1089
+OUTER_SET    ra_q_smug1_x     = 3310
+OUTER_SET    ra_q_smug1_y     = 1215
+OUTER_SET    ra_q_smug2_x     = 3345
+OUTER_SET    ra_q_smug2_y     = 1200
+OUTER_SET    ra_q_smug3_x     = 3335
+OUTER_SET    ra_q_smug3_y     = 1240
+OUTER_SET    ra_q_smug4_x     = 3300
+OUTER_SET    ra_q_smug4_y     = 1270
+OUTER_SET    ra_q_smug_face   = 0
+
 // Gold the player pays to settle his debt in the recruitment dialogue.
 OUTER_SET    ra_bribe        = 300
 
@@ -93,3 +160,76 @@ OUTER_SPRINT ra_voice        ~MALE2~
 // test one less than the setting above. Do not edit.
 OUTER_SET    ra_bribe_less   = ra_bribe - 1
 OUTER_SET    ra_persuade_less = ra_persuade_min - 1
+
+// -----------------------------------------------------------------------------
+// The quest, step 4: Tomas in the Temple of Ilmater (AR0408, the Slums). The
+// temple is one room, 800 x 600 px; its script slot is empty in the game (the ARE
+// header names AR0408, no BCS exists). Checked against AR0408 as shipped (ARE,
+// AR0408SR.BMP, 50 x 50 cells of 16 x 12 px, walkable = index 7):
+//   - (456,462) stands on index 7 with its whole 3 x 3 cell neighbourhood
+//     (+-16 px, +-12 px) walkable.
+//   - Actors: Beggar (292,396) 177 px, Commoner (533,358) 129 px, Priest of
+//     Ilmater (426,285) 180 px. Containers: Barrel 1 (418,285) 181 px, Barrel 2
+//     (540,343) 146 px. The one entrance, Exit0400 (314,392), is 158 px away; the
+//     one region, Tran0400 (the travel region to AR0400, x 140-325, y 391-566),
+//     ends 131 px west of the point. The area has no doors.
+// He stands in the lower floor, 158 px from the door the party comes through,
+// facing it (NWW, 5).
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_tomas_x     = 456
+OUTER_SET    ra_q_tomas_y     = 462
+OUTER_SET    ra_q_tomas_face  = 5
+
+// -----------------------------------------------------------------------------
+// The quest, step 5: Edric Vandermere's house in the Bridge District. The door is
+// Door0527 on AR0500 (to AR0527, the ground floor; the stairs lead down to AR0528,
+// the cellar). Neither house area has a script, an actor or a reference anywhere
+// in the game. The door and its travel region are the same as those of the
+// other houses of AR0500 (door flags 0x40 = unlocked, region flags 0x800), so no
+// block has to unlock or activate anything; the map note sits on the region
+// (AR0500 Tran0527, x 2944-3009, y 709-817), just north of its entrance
+// Exit0527 [2948.825].
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_house_note_x = 2976
+OUTER_SET    ra_q_house_note_y = 763
+
+// Ground floor, AR0527 (search map AR0527SR.BMP, 52 x 54 cells of 16 x 12 px,
+// walkable = index 7). The party arrives at Exit0500 [452.372]; the stairs down
+// are Tran0528 (x 122-234, y 343-400), arriving from the cellar at Exit0528
+// [301.336]. Checked: every point stands on index 7 with its whole 3 x 3 cell
+// neighbourhood (+-16 px, +-12 px) walkable; the area has no actors and no doors;
+// the nearest container is 55 px away (Table 1 [556.270], 59 px from its
+// bounds); 31 px or more from the travel region of the front door (Tran0500,
+// x 462-564, y 367-532), 194 px or more from the trap region Trap01 (x 323-374,
+// y 264-412) and 334 px or more from the stairs. They stand east of the front
+// door, 121 to 191 px from where the party arrives, in
+// sight of it, facing west (4). Tier 0 has VGRD1, VGRD2 and the mage; tier 1 has
+// VGRB1-3 (the third is the extra guard) and the mage.
+OUTER_SET    ra_q_vgrd1_x      = 568
+OUTER_SET    ra_q_vgrd1_y      = 336
+OUTER_SET    ra_q_vgrd2_x      = 592
+OUTER_SET    ra_q_vgrd2_y      = 312
+OUTER_SET    ra_q_vgrd3_x      = 616
+OUTER_SET    ra_q_vgrd3_y      = 360
+OUTER_SET    ra_q_vmage_x      = 640
+OUTER_SET    ra_q_vmage_y      = 336
+OUTER_SET    ra_q_house_face   = 4
+
+// Cellar, AR0528 (AR0528SR.BMP, same size and cell). The party arrives at Exit0527
+// [299.452]. Checked as above: index 7 with the whole 3 x 3 neighbourhood; no
+// actors, doors or spawn points; at least 63 px from the bounds of every container
+// (the nearest are Chest 1 [485.272] and the locked Drawer 3 [615.253], 71 px
+// from the first captive), 268 px or more from the arrival and 304 px or more
+// from the travel region back upstairs (Tran0527). Vandermere stands in the east
+// of the cellar facing west (4), the three captives in a loose row behind him,
+// 34 px apart, facing south (0).
+OUTER_SET    ra_q_vandr_x      = 544
+OUTER_SET    ra_q_vandr_y      = 344
+OUTER_SET    ra_q_vandr_face   = 4
+OUTER_SET    ra_q_capt1_x      = 592
+OUTER_SET    ra_q_capt1_y      = 320
+OUTER_SET    ra_q_capt2_x      = 616
+OUTER_SET    ra_q_capt2_y      = 344
+OUTER_SET    ra_q_capt3_x      = 640
+OUTER_SET    ra_q_capt3_y      = 320
+OUTER_SET    ra_q_capt_face    = 0

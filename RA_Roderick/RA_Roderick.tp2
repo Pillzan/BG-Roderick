@@ -19,7 +19,7 @@
 
 BACKUP ~weidu_external/backup/RA_Roderick~
 SUPPORT ~See README.md~
-VERSION ~v0.1.0~
+VERSION ~v0.2.0~
 
 AUTO_TRA ~RA_Roderick/tra/%s~
 
@@ -31,6 +31,7 @@ LANGUAGE ~English~ ~english~
   ~RA_Roderick/tra/english/bg2_isolde.tra~
   ~RA_Roderick/tra/english/bg2_trio.tra~
   ~RA_Roderick/tra/english/tob.tra~
+  ~RA_Roderick/tra/english/quest.tra~
 
 BEGIN @1
 DESIGNATED 0

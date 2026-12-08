@@ -26,10 +26,13 @@ Roderick has one script name on every platform, since he has no BG1 counterpart.
 | Post (dismissed) / joined / banter, ToB | `RA#R25P`, `RA#R25J`, `RA#R25B` |
 | Override script SoA, ToB; dream script | `RA#ROD.BCS`, `RA#ROD25.BCS`, `RA#RODD.BCS` |
 | The Honest Lie +2 | `RA#LIE2.ITM` |
+| The Honest Lie +3 (the quest's reward; replaces `RA#LIE2`) | `RA#LIE3.ITM`, restricted to `RA#ROD` |
+| Quest people (SoA, Athkatla) | `RA#VOSS` (Gerrit Voss), `RA#TOMAS`, `RA#VANDR` (Edric Vandermere); enemies `RA#SMUG1-3` (before Chapter 6), `RA#SMUB1-4` (from Chapter 6), `RA#VGRD1-2`, `RA#VGRB1-3`, `RA#VMAGE`, `RA#VMAGB`; captives `RA#CAPT1-3` |
+| Quest items | `RA#NOTE1` (Voss's note), `RA#LEDGR` (the smugglers' ledger) |
 | Debt collectors | `RA#DEBT1.CRE` (Hobb Tarrow), `RA#DEBT2.CRE` (Dunstan Pike), dialogue `RA#DEBT.DLG`, script `RA#DEBT.BCS` |
 | Portraits | `RA#RODL`, `RA#RODM`, `RA#RODS` (BMP) |
 
-The `RA#` prefix is on every new resource and global. `RA#RODJ`, `RA#R25J` and `RA#R25B` each hold one state that cannot be entered in version 1; dismissal and rejoining are in `RA#RODP` and `RA#R25P`. The banters with Elara and Isolde live in `RA#RODB` and are appended to `ED#E2B` and `IS#I2B`.
+The `RA#` prefix is on every new resource and global. Dismissal and rejoining are in `RA#RODP` and `RA#R25P`. The banters with Elara and Isolde live in `RA#RODB` and are appended to `ED#E2B` and `IS#I2B`.
 
 On BG2:EE the dialogue tables carry his row (`PDIALOG.2DA`, `INTERDIA.2DA`, and their ToB columns). On EET the rows are in `PDIALOG.2DA`, `25DIALOG.2DA`, `INTERDIA.2DA` and `25BANTER.2DA`, with one row key `RA#ROD`.
 
@@ -57,6 +60,24 @@ All globals use the `GLOBAL` scope. Read them, do not write them.
 | `RA#BElara` | Banters played with Elara in SoA, 0-12 |
 | `RA#BIsolde` | Banters played with Isolde in SoA, 0-12 |
 | `RA#BTrio` | Three-way banters played with Elara and Isolde in SoA, 0-4 |
+
+The quest *The Price of Freedom* (Shadows of Amn, Athkatla) leaves these, all 0/1 unless noted:
+
+| Global | Meaning |
+|---|---|
+| `RA#PoF` | Progress, 0 not begun to 9 done (8: Tomas's closing talk is over; 9: Voss has given the reward) |
+| `RA#PoFRedemption` | 1 if the captives were freed first, before anything else was said to Vandermere |
+| `RA#PoFJustice` | 1 if Vandermere was handed to the Amnish guard with the ledger |
+| `RA#PoFVengeance` | 1 if Roderick killed Vandermere after he had surrendered |
+| `RA#PoFUnforgiven` | 1 if Tomas could not forgive Roderick (vengeance, no rescue-first, a rebuke, or Tomas dead); set when `RA#PoF` reaches 8 |
+| `RA#PoFTrust` | 0, 1 or 2: how the player answered Roderick's confession to Tomas (rebuke, silence, support) |
+| `RA#PoFTier` | 0 if the quest's fights were set up before Chapter 6, 1 from Chapter 6 on (stronger enemies, one more) |
+
+The four outcome flags (`RA#PoFRedemption`, `RA#PoFJustice`, `RA#PoFVengeance`, `RA#PoFUnforgiven`) and `RA#PoFTrust` are stable and may be read by other mods: they are the quest's results. Read `RA#PoF` 9 first (the quest is done); `RA#PoFUnforgiven` is set when `RA#PoF` reaches 8. `RA#PoFTier` and `RA#PoF` itself are stable too. Do not write any of them.
+
+The quest has more globals; they are internal and may change: `RA#PoFStart` (a game-time timer, two days), `RA#PoFTimerOn`, `RA#PoFRetry`, `RA#PoFVossTimer`, `RA#PoFTomasT`, `RA#PoFVandT`, `RA#PoFSmugT`, `RA#PoFLedgerT`, `RA#PoFDayT` (real-time timers), `RA#PoFDay` (the daylight remark at the Docks was made), `RA#PoFFight` (the smugglers' fight has begun), `RA#PoFHouse`, `RA#PoFCellar` (the house actors were created), `RA#PoFFreed` (the captives were ordered out), `RA#PoFCaptOut` (they have left), `RA#PoFBribed` (the bribe was insisted on; a marker only), `RA#PoFWareNote`, `RA#PoFHouseNote` (map notes placed), `RA#PoFVengLine` (Roderick's line after a killing was said), `RA#PoFPauseNote` (the journal entry that the search waits, written once when the party reaches Chapter 4 with the quest under way).
+
+Redemption can combine with Justice or Vengeance; Justice and Vengeance never both. `RA#LIE3` (The Honest Lie +3) replaces `RA#LIE2` when the quest is done.
 
 Other globals (`RA#Scene`, `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, the `*Timer` globals and the EET carry-over globals) are internal and may change.
 
