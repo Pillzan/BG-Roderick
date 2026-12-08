@@ -1,0 +1,95 @@
+// Roderick Ashford - installation settings.
+//
+// Values here are read by lib/bg2.tpa, lib/tob.tpa and lib/eet.tpa. Coordinates
+// are area pixels (the same numbers as in BAF scripts); the facing is a DIR.IDS
+// number (S 0, SW 2, W 4, NW 6, N 8, NE 10, E 12, SE 14).
+
+// -----------------------------------------------------------------------------
+// Where the player meets him: the Docks (AR0300, the same name on EET), on the
+// street south of the Sea's Bounty (AR0313, entered through Tran0313 at x
+// 2066-2152, y 2069-2153). Roderick and the two debt collectors stand in a
+// loose knot, he facing west towards them and they east towards him.
+//
+// Checked against AR0300 as shipped (ARE, WED, AR0300SR.BMP, 5120 x 3840 px, so one
+// search-map cell = 16 x 12 px; walkable cells are palette index 7) and against
+// the other mods that use this area:
+//   - Every point stands on index 7 with its whole 3 x 3 cell neighbourhood
+//     (+-16 px, +-12 px) walkable: Roderick (2250,2290), Hobb (2170,2255),
+//     Dunstan (2200,2295).
+//   - At least 100 px from every ARE actor (people, rats and gulls alike) and
+//     every entrance: Roderick 126 px (Harlet at 2317,2183), Hobb 108 px (the
+//     entrance Exit0314 at 2210,2155), Dunstan 146 px (Exit0314). At least
+//     100 px from every transition region: Roderick 158 px (Tran0314), Hobb
+//     104 px (Tran0313), Dunstan 152 px (Tran0313). The closest door is
+//     Door0314 (to AR0314), 145-177 px away.
+//   - Elara's caravan quest puts a map note at [1705.535] (north side of the
+//     district, bg2/baf/docks.baf in ED_Elara): over 1700 px from all three.
+//     Isolde's scripts only test AreaCheck("AR0300"); she has no point here.
+//   - The two area random-spawn points are [1920.320] and [3200.1280], more
+//     than 1300 px away.
+// The knot is 60-80 px across: Hobb and Dunstan 50 px apart, Roderick 80 px
+// from Hobb and 60 px from Dunstan.
+// -----------------------------------------------------------------------------
+OUTER_SPRINT ra_spawn_area   ~AR0300~
+OUTER_SET    ra_spawn_x      = 2250
+OUTER_SET    ra_spawn_y      = 2290
+OUTER_SET    ra_spawn_face   = 4
+OUTER_SET    ra_debt1_x      = 2170
+OUTER_SET    ra_debt1_y      = 2255
+OUTER_SET    ra_debt1_face   = 12
+OUTER_SET    ra_debt2_x      = 2200
+OUTER_SET    ra_debt2_y      = 2295
+OUTER_SET    ra_debt2_face   = 12
+
+// -----------------------------------------------------------------------------
+// Where he waits when the player sends him back: inside the Sea's Bounty
+// (AR0313: its actors are the SB* patrons and Gracie, SBWENCH). The tavern's
+// door is the transition Tran0300/entrance Exit0300 at [589.411], and the
+// stairs to the rooms (AR0314) are in the west.
+//
+// Checked against AR0313 as shipped (960 x 768 px, search-map cell 16 x 12 px):
+//   - (480,576) is walkable (index 7) with its 3 x 3 cell neighbourhood.
+//   - It is 138 px from the nearest actor (Officer Dirth at 355,634), 174 px
+//     from The Thumb (335,480), 225 px from Baron Ployer (480,351), 198 px from
+//     the entrance Exit0300 (589,411) and 109 px from the region Tran0300
+//     (x 589-697, y 410-586); the other entrances are over 270 px away.
+// -----------------------------------------------------------------------------
+OUTER_SPRINT ra_wait_area    ~AR0313~
+OUTER_SET    ra_wait_x       = 480
+OUTER_SET    ra_wait_y       = 576
+
+// -----------------------------------------------------------------------------
+// EET only: where the pocket plane (AR4500) puts him when the Fate Spirit is
+// asked for him (a moved Roderick, or RA#RODT if he was never created). On
+// EET the vanilla summoning point [1999.1218] is where ED_Elara puts Elara, and
+// IS_Isolde uses [2059.1218], 60 px east of it; his point is 60 px west of
+// Elara's, so none of the three stands on another.
+// Checked against AR4500SR.BMP as shipped (244 x 283 cells of 16 x 12 px,
+// walkable = index 7): the point and its 3 x 3 cell neighbourhood are walkable.
+// AR4500.ARE has two actors, none within 400 px; the Fate Spirit (1993,1101)
+// is 117 px north (y offset only) and 54 px east of the point, about 129 px away. (BG2:EE keeps [1999.1218] in
+// tob/baf/ar4500.baf.)
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_plane_x      = 1939
+OUTER_SET    ra_plane_y      = 1218
+
+// Gold the player pays to settle his debt in the recruitment dialogue.
+OUTER_SET    ra_bribe        = 300
+
+// Minimum Charisma for the persuade option in the recruitment dialogue.
+OUTER_SET    ra_persuade_min = 14
+
+// Real-time seconds between his banters with other companions
+// (1200 = 20 minutes of real time).
+OUTER_SET    ra_banter_delay = 1200
+
+// Voice: a vanilla player voice column from CHARSND.2DA. BG2:EE has the male
+// columns MALE, MALE1-MALE5; MALE2 is the one chosen for a warm, wry man in
+// his thirties. It is a BG2 column, so it is the same on EET (his creature is
+// a BG2 creature; only BG1 creatures need the BGMALEn columns).
+OUTER_SPRINT ra_voice        ~MALE2~
+
+// Derived: the dialogue's gold and Charisma tests are "greater than", so they
+// test one less than the setting above. Do not edit.
+OUTER_SET    ra_bribe_less   = ra_bribe - 1
+OUTER_SET    ra_persuade_less = ra_persuade_min - 1

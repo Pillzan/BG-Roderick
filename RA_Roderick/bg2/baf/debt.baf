@@ -1,0 +1,120 @@
+// The debt collectors' script (RA#DEBT1 Hobb Tarrow, RA#DEBT2 Dunstan Pike),
+// compiled to RA#DEBT.BCS and used by both. RA#Scene is the scene's phase
+// (bg2/dlg/RA#ROD.d): 0 not begun, 1 talking, 2 settled peacefully, 3 fight,
+// 4 the party walked away, 5 over. RA#Leaving (LOCALS) is set once a collector
+// has started to leave, so the walk to the exit is ordered only once.
+
+// The scene begins: Hobb starts the dialogue when the party is near.
+IF
+  Name("RA#DEBT1",Myself)
+  Global("RA#Scene","GLOBAL",0)
+  !Dead("RA#ROD")
+  See([PC])
+  Range([PC],10)
+THEN
+  RESPONSE #100
+    StartDialogueNoSet([PC])
+END
+
+// Roderick died before the scene was settled (killed by others, or the party
+// came to him dead): there is nothing left to collect, so they leave by the
+// Scene 2 path below.
+IF
+  Dead("RA#ROD")
+  OR(2)
+    Global("RA#Scene","GLOBAL",0)
+    Global("RA#Scene","GLOBAL",1)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Scene","GLOBAL",2)
+END
+
+// Settled without a fight (mediated, investigated, paid, or sided with them):
+// they leave.
+IF
+  Global("RA#Scene","GLOBAL",2)
+  Global("RA#Leaving","LOCALS",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Leaving","LOCALS",1)
+    EscapeArea()
+END
+
+// Action queues are not saved: a collector already leaving whose queue is
+// empty (a game saved and loaded on the way out) is sent off again.
+IF
+  Global("RA#Leaving","LOCALS",1)
+  ActionListEmpty()
+  OR(2)
+    Global("RA#Scene","GLOBAL",2)
+    Global("RA#Scene","GLOBAL",4)
+THEN
+  RESPONSE #100
+    EscapeArea()
+END
+
+// The party walked away: after a few moments they give up and leave. The
+// outcome is recorded here (RA#Recruit 5).
+IF
+  Global("RA#Scene","GLOBAL",4)
+  GlobalTimerExpired("RA#WalkTimer","GLOBAL")
+  Global("RA#Leaving","LOCALS",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Leaving","LOCALS",1)
+    SetGlobal("RA#Recruit","GLOBAL",5)
+    EscapeArea()
+END
+
+// The fight. They turn hostile at once and fight whoever is hostile to them.
+IF
+  Global("RA#Scene","GLOBAL",3)
+  Global("RA#Leaving","LOCALS",0)
+  !Allegiance(Myself,ENEMY)
+THEN
+  RESPONSE #100
+    ChangeEnemyAlly(Myself,ENEMY)
+END
+
+// A fight that lasts too long (the party left it, or never came back) is
+// given up: one game hour (300 seconds) after it began they stop being
+// hostile and leave, so nobody stays hostile forever, even after a long
+// absence of the party.
+IF
+  Global("RA#Scene","GLOBAL",3)
+  Global("RA#FightTimerOn","GLOBAL",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#FightTimerOn","GLOBAL",1)
+    SetGlobalTimer("RA#FightTimer","GLOBAL",ONE_HOUR)
+END
+
+IF
+  Global("RA#Scene","GLOBAL",3)
+  GlobalTimerExpired("RA#FightTimer","GLOBAL")
+  Global("RA#Leaving","LOCALS",0)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Leaving","LOCALS",1)
+    ChangeEnemyAlly(Myself,NEUTRAL)
+    EscapeArea()
+END
+
+IF
+  Global("RA#Scene","GLOBAL",3)
+  Global("RA#Leaving","LOCALS",0)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    AttackReevaluate(NearestEnemyOf(Myself),30)
+END
+
+// The same for a collector who gave up a fight that lasted too long.
+IF
+  Global("RA#Scene","GLOBAL",3)
+  Global("RA#Leaving","LOCALS",1)
+  ActionListEmpty()
+THEN
+  RESPONSE #100
+    EscapeArea()
+END

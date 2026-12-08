@@ -1,0 +1,47 @@
+// Roderick's three-way banters with Elara Dawnshield and Isolde Ashveil in Shadows
+// of Amn (bg2/dlg/trio.d). Range @4600-@4799 is reserved for this file: banter N
+// uses @4600 + 20*(N-1). Text only. Roderick opens 1 and 4 (RA#RODB), Elara opens
+// 2 (ED#E2B), Isolde opens 3 (IS#I2B). Banter 4 is the quiet one. Nobody flirts:
+// the flirts ended in banter 3 of each pair, and nothing here assumes a romance.
+
+// --- 1. The joke, finished for him (Roderick opens) ---
+@4600 = ~A knight, a priestess and a thief walk into an inn. It's the start of a very old joke, ladies, and at last I've found the ending. May I tell it?~
+@4601 = ~I believe I know it already. The knight pays the bill, the priestess says grace, and the thief has left by the window.~
+@4602 = ~With the spoons. That is the part I have always liked.~
+@4603 = ~That is not the ending. In the ending the thief picks up the bill, out of pure devotion to the company. It's very moving.~
+@4604 = ~It would be moving if there were a precedent.~
+@4605 = ~There is one, in my register, under "unlikely events". The page is blank.~
+@4606 = ~Two critics and no tact between you. I'll keep the joke, thank you. A joke is never spoilt by an audience that finishes it for you. It's only improved, at my expense.~
+
+// --- 2. The clerk's two coins (Elara opens) ---
+@4620 = ~Roderick, you shall settle a dispute. The clerk at the south gate demanded a fee for the road that is written in no statute. I mean to lay a complaint before the magistrate. Isolde says it is a waste of an afternoon.~
+@4621 = ~It is. The magistrate will charge a fee to hear about the fee. Pay the clerk his two coins, Elara, and keep the afternoon. I have seen what zeal costs. The bill goes to the next of kin.~
+@4622 = ~Isolde, with respect, that's how a clerk learns his two coins are a right. Next week it's four, and the week after he's charging by the foot. A law that nobody holds a man to is only a suggestion with a seal on it.~
+@4623 = ~Then name the army that will hold him to it. The magistrate dines at the clerk's cousin's table. A law you cannot enforce is a decoration, and I have buried a great many people who trusted decorations.~
+@4624 = ~(Turning to the other side, without a pause.) Elara, in fairness to the lady, I've stood in that queue. A day for a two-coin complaint, and the clerk remembers your face for ever. Sometimes the wise thing is to pay, curse quietly and take the road.~
+@4625 = ~A moment ago you told Isolde that a law nobody enforces is a suggestion with a seal on it. You cannot say that, and then advise me to pay. I shall keep the first speech, Roderick, and leave you the second.~
+@4626 = ~I believe that's called losing an argument. I'd like it noted that I lost it to both of you, on both sides, in under a minute. It must be a record.~
+@4627 = ~It is. I shall enter it in the register under "cause of death: consistency".~
+@4628 = ~We shall do both. I will pay the two coins, since the road is long, and tonight I shall write the complaint. Roderick, you may carry the ink.~
+
+// --- 3. The innkeeper's candles (Isolde opens) ---
+@4640 = ~Roderick. Elara and I have added up the innkeeper's bill again, and the sum is correct. You owe each of us a week of the washing-up. I mention it so that you may prepare yourself.~
+@4641 = ~Then you've both missed the candles. The second night's candles are charged twice. Three coins, if I'm any judge, and I am. Arithmetic is the first thing a thief learns, after where the doors are.~
+@4642 = ~Candles. (A pause, and the sound of a page being turned.) He is right. They are on the bill twice. Isolde, he is right.~
+@4643 = ~So I see. I read that line eleven times and counted it as one. (Dryly.) Enter it in the register: Roderick Ashford, correct, before witnesses.~
+@4644 = ~A modest victory. Let's not make a ceremony of it.~
+@4645 = ~Nonsense. It was handsomely done, and I shall say so to the innkeeper's face. You are excused the washing-up, Roderick. Both weeks, by both of us.~
+@4646 = ~I shall have the bill framed. "The day the thief out-counted the priestess." I may charge visitors.~
+@4647 = ~Please stop. You are enjoying this a great deal more than I am. I feel like a man being congratulated for finding his own boots.~
+@4648 = ~It is called being proud of a friend. You must learn to endure it.~
+
+// --- 4. What comes after (Roderick opens; quiet) ---
+@4660 = ~(The fire has burned low, and for once he isn't performing.) May I ask you both something, and not have it turned into a joke? When this is over, whatever "over" proves to be, what will you do?~
+@4661 = ~I have thought of it more than I have said. My father's forge will need a hand before the winter, and I shall give him one. After that, a plain post at a plain gate, where a watch is wanted and the work is honest. I need no more than that.~
+@4662 = ~The records. Someone must keep them, and I am good at it. A small room with one window, and I shall leave the window open. I have spent a great deal of my life with doors that close. (A pause.) And you?~
+@4663 = ~"Ashford, Locks and Keys" hung out again over a shop door, with "Honest" in the smaller letters. And a bench in the back with three chairs, two of them for people who might one day walk in without knocking.~
+@4664 = ~I shall knock. I shall inspect your locks, and then I shall knock, and you will let me in.~
+@4665 = ~I shall not knock. I shall come in the dead of winter, sit by the window, and tell you that the stew is to die for, and mean it as the finest compliment I know.~
+@4666 = ~(After a moment.) Then I'll leave the door on the latch.~
+@4667 = ~Then it is settled. (Quietly.) Whatever else comes, there will be a door.~
+@4668 = ~I shall write it down. In my experience, what is written down is very hard to undo.~

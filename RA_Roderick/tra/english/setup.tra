@@ -1,0 +1,12 @@
+// Installer strings for Roderick Ashford. Range @1-@99.
+
+@1    = ~Roderick Ashford for BG2:EE (Shadows of Amn)~
+@2    = ~This component requires Baldur's Gate II: Enhanced Edition.~
+@3    = ~Roderick Ashford for BG2:EE (Throne of Bhaal)~
+@4    = ~This component requires the Shadows of Amn component (Roderick Ashford for BG2:EE) to be installed first.~
+@5    = ~Roderick Ashford for EET (Shadows of Amn and Throne of Bhaal)~
+@6    = ~This component requires the Enhanced Edition Trilogy (EET).~
+@7    = ~EET_end is already installed. Uninstall EET_end, install this component, and then install EET_end again: EET_end must be the last mod.~
+@8    = ~Elara Dawnshield (ED_Elara) is not installed, so the banters between Roderick and Elara are skipped. To get them, install Elara first and then reinstall Roderick.~
+@9    = ~Isolde Ashveil (IS_Isolde) is not installed, so the banters between Roderick and Isolde are skipped. To get them, install Isolde first and then reinstall Roderick.~
+@10   = ~Elara Dawnshield (ED_Elara) and Isolde Ashveil (IS_Isolde) are not both installed, so the three-way banters between Roderick, Elara and Isolde are skipped. To get them, install both mods first and then reinstall Roderick.~

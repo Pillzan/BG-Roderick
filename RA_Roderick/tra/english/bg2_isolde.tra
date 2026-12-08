@@ -1,0 +1,121 @@
+// Roderick's banters with Isolde Ashveil in Shadows of Amn (bg2/dlg/isolde.d).
+// Range @4300-@4599 is reserved for this file: banter N uses @4300 + 20*(N-1).
+// Text only. Roderick opens 1, 3, 6, 8, 10 and 12; Isolde opens 2, 4, 5, 7, 9
+// and 11. Banters 4, 7, 9 and 11 are the quiet ones.
+
+// --- 1. Beautiful eyes (Roderick opens) ---
+@4300 = ~Isolde, has anyone ever told you that you have beautiful eyes? I ask as a man who has studied a great many eyes, mostly across card tables.~
+@4301 = ~Yes. Several people. Most were more subtle.~
+@4302 = ~A damning review of my life's work.~
+@4303 = ~I trust you will recover. Men in your trade generally do.~
+@4304 = ~Is that a refusal, or merely an observation?~
+@4305 = ~An observation. I'm told the refusal is longer, and I haven't needed it yet.~
+
+// --- 2. To die for (Isolde opens) ---
+@4320 = ~You told the innkeeper last night that his stew was "to die for". I thought you should know he took it as a compliment. So far the evidence is on your side.~
+@4321 = ~I meant it in the strictest sense. A man who serves that stew is trading in mortality.~
+@4322 = ~Then you'll understand that I keep a register of such trades. Your name is in it, under "cause of death: wit".~
+@4323 = ~Wit? You're generous. I'd have put "misadventure with a bad pie".~
+@4324 = ~Misadventure is for the unlucky. You would be entered as "died as he lived, in the middle of a sentence".~
+@4325 = ~I yield. I'd only ask that the sentence be a good one.~
+@4326 = ~It will be. I have an excellent view of how they end.~
+
+// --- 3. The plot of ground (Roderick opens; the flirt ends here) ---
+@4340 = ~Isolde, I've been composing this since the last bridge, so I'd ask you to hear it out. Think of me as a plot of ground. Modest, a little overgrown, but with good drainage and a fine view of the willows. You'd only have to visit on feast days. I'd stay put. I'd even keep the weeds down.~
+@4341 = ~(She does not smile, though it plainly costs her something.) That was well made, Roderick, and I mean it. The answer is no. Not on feast days, not in spring, not by candlelight, not at all.~
+@4342 = ~Unmistakable. I'll admit I had hoped for a clause or two of appeal.~
+@4343 = ~There is no appeal. I would sooner you knew it today than spent a year hoping. You're good company, and I should like to keep you as that.~
+@4344 = ~Then you shall. (He bows, and means it.) The plot is withdrawn from sale. The matter is closed, and I'll not raise it again. You have my word, such as it's worth.~
+@4345 = ~It's worth more than you think. It is a rare man who hears no the first time. I shall note it in your favour.~
+@4346 = ~In the register? Under what heading?~
+@4347 = ~"Survives." It is the highest I give.~
+
+// --- 4. The jokes (Isolde opens; quiet) ---
+@4360 = ~Roderick. A small observation, and you may ignore it. When the carter spoke of his debts, you made three jokes in a row. When the guards spoke of the lost records, you made two. You are quickest with a jest when something has come near.~
+@4361 = ~Isolde, you flatter me. It's a very small pattern, and I assure you it's a pure love of the form.~
+@4362 = ~(Patiently.) I'm not asking the reason. I'm saying I noticed, and that I noticed it kindly.~
+@4363 = ~...Kindly. (A short silence, and no smile.) Did you see that cloud? I'd swear it's shaped like a bishop.~
+@4364 = ~It is a cloud. (She lets it go, gently.) Very well. A bishop. I'll leave the door on the latch, Roderick. I'm in no hurry.~
+@4365 = ~Thank you. I'll remember it's there.~
+
+// --- 5. The washing-up (Isolde opens) ---
+@4380 = ~You've been looking at that deck all evening as though it owed you money. Deal. I'll play you for the washing-up.~
+@4381 = ~The washing-up? Isolde, I've been fleecing taverns since I was seventeen. You're a priestess. I'd feel the weight of it on my conscience.~
+@4382 = ~Your conscience will cope. It has had practice.~
+@4383 = ~(After a good many hands.) That's seven in a row. I'd like to examine your sleeves.~
+@4384 = ~They are black and they hold nothing but my arms. I grew up between a gravedigger and a priest of Jergal, Roderick. Nobody tells you how long the vigils are. You learn to count cards, or you lose your mind.~
+@4385 = ~Counting cards at a wake. Tymora preserve us.~
+@4386 = ~You owe me the washing-up, and two pots from last night. Deal again?~
+@4387 = ~Deal. And this time I'm watching your hands.~
+@4388 = ~Watch the cards. My hands are not what is beating you.~
+
+// --- 6. One hand (Roderick opens) ---
+@4400 = ~(He lays down a card with great ceremony.) Isolde. Look at the table. Look at it very carefully. That is a winning hand, and it's mine.~
+@4401 = ~(She studies it for a long moment.) So it is. (Dryly.) Shall I have it framed, or merely arrange the funeral?~
+@4402 = ~Let the record show that on this day, in this inn, the thief beat the priestess. I want it read out. Slowly, with a pause for gasps.~
+@4403 = ~(The corner of her mouth moves, very slightly.) I'll have it read at your funeral. "He won once."~
+@4404 = ~Once is plenty. A man could retire on it.~
+@4405 = ~Enjoy it. It is the first rule of my trade: let the living keep their small victories. They get so few.~
+
+// --- 7. The coin (Isolde opens) ---
+@4420 = ~You kissed that coin before you flipped it. Is that Tymora's custom, or yours?~
+@4421 = ~Mine, mostly. She doesn't ask for it, but she hasn't complained. Luck is the one goddess who likes to be flattered. (He pockets it.) And yours? Jergal asks nothing so frivolous, I imagine.~
+@4422 = ~Jergal asks only that we arrive, and that we are written down. I find it a comfort. You need not hope for the dice. The ending is settled.~
+@4423 = ~Which is exactly why I prefer her. Your god tells me the last page. Mine lets me believe it's still an open question. I'd rather bet on a door that might open than a wall I'm certain of.~
+@4424 = ~The door is also settled. It only seems open because you have not reached it yet. (A pause.) But I confess the wager is pleasant. Certainty is restful. It is not always kind to the people standing in it.~
+@4425 = ~Then we make a fair pair. A woman who knows the last page, and a man still hoping for a different book.~
+@4426 = ~Or two people reading the same one, who disagree about the lamp.~
+
+// --- 8. The stone (Roderick opens) ---
+@4440 = ~I've decided what I want on my stone. "Here lies Roderick Ashford. He was always about to pay you back." Rather good, I think. You're the expert. What would you write?~
+@4441 = ~It is good. Short. Affectionate. A little dishonest. The stonemason would charge double for the wit.~
+@4442 = ~High praise, from you. But yours. I want yours.~
+@4443 = ~(She actually thinks about it.) "Here lies Roderick Ashford, who stole a great deal and gave most of it away. The accounts balance. Jergal has checked."~
+@4444 = ~(After a pause, without a joke ready.) ...That's better than mine. Considerably. I'd ask for a second check, but I concede.~
+@4445 = ~The accounts will bear one. I'll leave a little room beneath it for the pie.~
+
+// --- 9. What he carries (Isolde opens; serious) ---
+@4460 = ~Roderick. May I ask you something plainly? You needn't answer. What are you carrying?~
+@4461 = ~(He starts to smile, and stops.) That's not a question I'm often asked straight. People tend to give me the chance to go round it.~
+@4462 = ~I have known many who grieve. The ones who carry something worse than grief walk differently. I am not asking for a name. I'm asking whether you mean to carry it alone.~
+@4463 = ~(After a long silence.) Something I did, a long time ago, for money. I told myself I needn't look at it too closely. I looked later. Other people paid for it, and they weren't people who deserved to.~
+@4464 = ~Then you have told me more than you meant to. I won't press for the rest.~
+@4465 = ~I'd tell you the rest, but I haven't yet said it to myself in a way I could bear to hear. When I can, you'll be among the first.~
+@4466 = ~I keep the records of the dead, Roderick. I am very good at waiting. Whenever you are ready. Or never, if never is what you need.~
+
+// --- 10. A roof first (Roderick opens) ---
+@4480 = ~(Rain runs off the brim of his hat.) Isolde, I have heard your views on death, on honour and on soup, and I've disagreed with most of them. I'd like to propose one thing we agree on.~
+@4481 = ~I'm listening. Warily.~
+@4482 = ~That a good bed is worth more than a good sermon. Dry sheets. A pillow that doesn't smell of its last owner. Nothing else on this earth matters half so much when it rains.~
+@4483 = ~(A very long pause.) ...Yes. I have slept on crypt floors, and in a vigil chair that held opinions about my spine. A mattress without lumps is the nearest thing to grace I've found. I withdraw all objections.~
+@4484 = ~I knew it. You're a hedonist under all that black.~
+@4485 = ~I'm a woman who has been rained on, Roderick. It isn't hedonism. It's arithmetic.~
+@4486 = ~Then let's find the first inn with a roof, and not ask about the stew.~
+@4487 = ~Ask about the stew. Always ask about the stew. But yes. A roof first.~
+
+// --- 11. Warmer than she lets on (Isolde opens; quiet) ---
+@4500 = ~You have gone quiet. In you, that's a medical event. Are you ill?~
+@4501 = ~Thinking, mostly. There's something I want to say, and it isn't a jest, so I'll say it quickly. You do a very good impression of a closed door, Isolde. Dry as a crypt, solemn, a little frightening. But you were the first to notice when I wasn't well, and you've never once let a living person fall out of your records. You're warmer than you let anyone see.~
+@4502 = ~(She is silent a moment.) That is an unwarranted accusation.~
+@4503 = ~I'll withdraw it, if you tell me it's false.~
+@4504 = ~(She looks away, down the road.) ...I shall neither confirm nor deny it. Nobody is to repeat it. If this reaches the others, I'll have you buried in the wrong cemetery.~
+@4505 = ~Understood. I've a good memory for what I'm not meant to repeat.~
+@4506 = ~(Quietly.) Thank you, Roderick. I am not often told. People assume.~
+
+// --- 12. The one about <CHARNAME> (Roderick opens) ---
+// The opening line is common. Variant 1: her romance with <CHARNAME> is active
+// (IS#I2RomActive 1). Variant 2: any other value; nothing is assumed.
+@4520 = ~Isolde, a thought, and I promise it isn't a flourish. I've watched <CHARNAME> lead this rabble of ours across half of Amn, and I find I have opinions.~
+@4521 = ~(She raises one eyebrow.) Do I want to hear them?~
+@4522 = ~Only that I've noticed how you look up when <CHARNAME> comes into the room, and how little of the stern priestess is left when you've found each other. I'm not prying. I'm glad. And not a word to anyone, I swear it by Tymora.~
+@4523 = ~(After a pause.) You are observant, for a man who loses to me at cards.~
+@4524 = ~Noticing what people think they're hiding is my trade. Advice, if it's ever wanted, will be dreadful, so I'll offer none. I'll only say that you deserve it.~
+@4525 = ~I know what I deserve. I am still learning to believe it. (Quietly.) But I'll accept the gladness, privately.~
+@4526 = ~Then I'll keep to my own business, where I do least harm.~
+@4527 = ~You would be dreadful at anything else.~
+@4531 = ~That of all the people who've fallen in with <CHARNAME>, we are the least likely pair. A thief and a priestess of the dead. A man who bets on the weather and a woman who knows how it ends. I'd not have wagered a copper on it.~
+@4532 = ~I would have wagered a great deal against it, and Jergal would have recorded the loss with relish. (A faint smile.) You weren't what I expected.~
+@4533 = ~What did you expect?~
+@4534 = ~A man with a joke where his conscience should be. I found one where he keeps it, which is better.~
+@4535 = ~I'd call that the nicest thing you've said to me, but you would file it.~
+@4536 = ~Filed. Under "friends, few".~

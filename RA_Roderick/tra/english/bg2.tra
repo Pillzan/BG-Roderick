@@ -1,0 +1,50 @@
+// Roderick Ashford: creature and his sword. Range @1000-@1099.
+
+// Creature
+@1000 = ~Roderick~
+
+@1001 = ~RODERICK ASHFORD, called "the Honest Thief" by those who find it funny and by some who do not, is a good-hearted thief, an accomplished swordsman, a former smuggler and a thoroughly unreliable card player. He is a worldly, sociable man who has learned that the law and what is right are not always the same thing.
+
+He grew up in a poor district of Athkatla, the son of a locksmith and a tavern maid, and learned about locks, mechanisms and the habits of people before he learned to read. At twenty he was taken on by a small criminal operation with ties to the Shadow Thieves, and for years he worked as a burglar, a courier and a smuggler, avoiding blood whenever he could and telling himself that his victims could afford their losses.
+
+One job changed that. Several families disappeared in its wake, and among them were a childhood friend and her young son. Roderick left the organisation, spent years on the road, and has used his talents ever since to help people who cannot protect themselves, while still accepting honest work and the occasional dishonest one. He has never stopped looking for them.
+
+He is a dreadful singer who sings anyway, and he has a soft spot for dogs.~
+
+// The Honest Lie +2
+@1002 = ~The Honest Lie +2~
+
+@1003 = ~The slender blade of this sword has seen more than its share of narrow alleys, troublesome taverns and disputes that could not be settled with words. Though its enchantments are modest, it is exceptionally well balanced and seems almost eager to reward a fortunate stroke.
+
+Roderick Ashford claims to have acquired the weapon in at least six different ways, depending upon the audience and how much he has had to drink. Whatever its true history, he guards it with unusual care.
+
+A small inscription upon the guard reads: "Fortune favours the honest. Sometimes."
+
+STATISTICS:
+
+Equipped abilities:
+– +10 to Open Locks
+– +1 to saving throws vs. spells
+
+Charge abilities:
+– Luck once per day
+
+THAC0: +2
+Damage: 1d6+2
+Damage type: Piercing
+Speed Factor: 1
+Proficiency Type: Short Sword
+Type: One-handed
+Requires:
+ 5 Strength
+
+Weight: 2
+
+Usable only by:
+ Roderick~
+
+@1004 = ~Only Roderick may wield The Honest Lie.~
+
+@1005 = ~Slender Short Sword~
+
+@1006 = ~The sword is a slender, practical blade with a modest guard and a worn grip.~

@@ -1,0 +1,3 @@
+// Roderick's SoA dream script (PDIALOG.2DA DREAM_SCRIPT_FILE), run when the
+// party rests. Version 1 has no dreams: this file is empty, and exists because
+// the NPC table row names it. Later versions add the blocks.

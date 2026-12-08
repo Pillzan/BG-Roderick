@@ -1,0 +1,19 @@
+// EET only: added to the top of his ToB override script RA#ROD25.BCS by
+// lib/eet.tpa (EXTEND_TOP, after tob.tpa compiled it).
+//
+// The ToB XP floor, as EET's own XP_ToB block (EET_functions.tph): in the
+// party with less than 2500000 XP, raised once (LOCALS). It matters for the
+// Roderick the pocket plane moves from SoA (tob/baf/eet_ar4500.baf), who was
+// not in the party when EET raised the others; RA#RODT starts at 2500000. The
+// raise is what lets the player level him up in ToB: his creature keeps the
+// level-8 values until then.
+IF
+  Global("RA#EETTobXP","LOCALS",0)
+  InParty(Myself)
+  XPLT(Myself,2500000)
+THEN
+  RESPONSE #100
+    SetGlobal("RA#EETTobXP","LOCALS",1)
+    ChangeStat(Myself,XP,2500000,SET)
+    Continue()
+END

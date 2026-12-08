@@ -1,0 +1,53 @@
+// Roderick Ashford - platform variables.
+//
+// What differs between BG2:EE and EET (Enhanced Edition Trilogy: BG1, SoD,
+// SoA and ToB in one BG2:EE install) is held in the variables below. The
+// .tpa, .d and .baf code uses the variables instead of the literal names, and
+// every .d/.baf that names one is compiled with EVALUATE_BUFFER. A text that
+// holds a %variable% and is written into a resource uses WRITE_ASCIIE, never
+// WRITE_ASCII.
+//
+// Roderick's own script name is RA#ROD on every platform (he has no BG1
+// counterpart), so there is no variable for it. The tp2 includes this file,
+// and this file includes lib/config.tpa.
+//
+//   Variable          BG2:EE (component 0, 1)       EET (component 2)
+//   is_eet            0                              1
+//   ra_elara_dv       ED#E2                          ED#ELARA
+//   ra_isolde_dv      IS#I2                          IS#ISOL
+//   ra_ch_<n>         n                              n + 12
+//
+// ra_ch_<n> is the value of the global CHAPTER in Shadows of Amn chapter n
+// (EET numbers its chapters on from Baldur's Gate and Siege of Dragonspear;
+// the same offset as Isolde's is_ch_<n>). Only the chapters the dialogue
+// needs are defined: 1 (the spawn waits for chapter 2), 3 (the last banter with
+// Elara waits for the chapter after it), 4 (Brynnlaw and
+// Spellhold) and 5 (the Underdark), where "wait here" has no way back, and 7
+// (the last chapter of Shadows of Amn: Throne of Bhaal is every chapter above
+// it, which tob/baf/rod_switch.baf tests on EET).
+//
+// The script names of the other two NPCs are those their mods give them on
+// each platform (see their CROSSMOD.md files).
+//
+INCLUDE ~RA_Roderick/lib/config.tpa~
+
+OUTER_SET is_eet = GAME_IS ~eet~ ? 1 : 0
+
+ACTION_IF is_eet BEGIN
+  OUTER_SPRINT ra_elara_dv  ~ED#ELARA~
+  OUTER_SPRINT ra_isolde_dv ~IS#ISOL~
+END ELSE BEGIN
+  OUTER_SPRINT ra_elara_dv  ~ED#E2~
+  OUTER_SPRINT ra_isolde_dv ~IS#I2~
+END
+
+OUTER_SET ra_ch_1 = is_eet ? 13 : 1
+OUTER_SET ra_ch_3 = is_eet ? 15 : 3
+OUTER_SET ra_ch_4 = is_eet ? 16 : 4
+OUTER_SET ra_ch_5 = is_eet ? 17 : 5
+OUTER_SET ra_ch_7 = is_eet ? 19 : 7
+
+// Where he stands in the pocket plane (AR4500): the vanilla summoning point on
+// BG2:EE, his own point on EET (lib/config.tpa ra_plane_x, ra_plane_y).
+OUTER_SET ra_pocket_x = is_eet ? ra_plane_x : 1999
+OUTER_SET ra_pocket_y = is_eet ? ra_plane_y : 1218

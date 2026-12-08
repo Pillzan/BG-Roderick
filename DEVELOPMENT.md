@@ -1,0 +1,144 @@
+# Roderick Ashford: development notes
+
+Technical notes for working on the mod. For players, see `README.md`; for other mods, `CROSSMOD.md`; for what is planned, `ROADMAP.md`. The story is in `docs/character-design.md`, the design of version 1 in `docs/superpowers/specs/`. This is shorter than the notes of the Elara and Isolde mods, whose layout it follows.
+
+## Layout
+
+```
+RA_Roderick/
+  RA_Roderick.tp2        components 0 (SoA), 1 (ToB, needs 0), 2 (EET)
+  lib/
+    config.tpa           settings: spawn and wait points, bribe, Charisma, banter delay, voice
+    platform.tpa         BG2:EE vs EET variables (script names of Elara and Isolde, chapter offsets); includes config.tpa
+    shared.tpa           RA_PORTRAITS, RA_AREA_BLOCK (adds a block to an area's script)
+    bg2.tpa              creature, sword, collectors, dialogue, scripts, NPC rows, spawn (components 0 and 2)
+    tob.tpa              RA#RODT, ToB dialogue and script, Fate Spirit, pocket plane (components 1 and 2)
+    eet.tpa              EET-only: 25DIALOG/25BANTER rows, the switch to the ToB script, EET Fate Spirit and pocket plane
+  bg2/dlg/               RA#ROD.d, RA#RODP.d, RA#RODJ.d, RA#RODB.d, elara.d, isolde.d, trio.d
+  bg2/baf/               RA#ROD.baf, RA#RODD.baf, debt.baf, spawn.baf
+  tob/dlg/               RA#R25.d, fatesp.d, eet_fatesp.d
+  tob/baf/               RA#ROD25.baf, ar4500.baf, eet_ar4500.baf, eet_tob_xp.baf, rod_switch.baf
+  tra/english/           setup, bg2, bg2_recruit, bg2_elara, bg2_isolde, bg2_trio, tob
+  portraits/             RA#RODL/M/S.bmp
+tools/
+  weidu/                 WeiDU v251 for macOS (arm64) and Windows, with COPYING
+  dev-install.sh         copy the mod into a game folder and (re)install it
+  package.sh             build dist/RA_Roderick-VERSION.zip
+  make_portraits.py      make the three portraits from Roderick.png (Pillow)
+  tests/                 check scripts (see Testing)
+```
+
+## Resources
+
+| Resource | What | Made by |
+|---|---|---|
+| `RA#ROD.CRE` | SoA creature, Thief 8 (Swashbuckler), script name `RA#ROD` | `bg2.tpa` (`CREATE CRE`) |
+| `RA#RODT.CRE` | ToB creature, a copy of `RA#ROD` raised to Thief 21 | `tob.tpa` |
+| `RA#LIE2.ITM` | The Honest Lie +2, from `SW1H09`, restricted by opcode 319 to `RA#ROD` | `bg2.tpa` |
+| `RA#DEBT1.CRE`, `RA#DEBT2.CRE` | Hobb Tarrow, Dunstan Pike | `bg2.tpa` (`RA_DEBT_CRE`) |
+| `RA#ROD.DLG` | pre-join dialogue; `RA#DEBT.DLG` is compiled from the same file | `bg2/dlg/RA#ROD.d` |
+| `RA#RODP/J/B.DLG` | post, joined, banter (SoA) | `bg2/dlg/` |
+| `RA#R25P/J/B.DLG` | post, joined, banter (ToB) | `tob/dlg/RA#R25.d` |
+| `RA#ROD.BCS`, `RA#DEBT.BCS`, `RA#RODD.BCS`, `RA#ROD25.BCS` | override scripts and the empty dream script | `bg2/baf/`, `tob/baf/` |
+| `RA#RODL/M/S.BMP` | portraits | `RA_PORTRAITS` |
+
+Patched in place, restored on uninstall: `AR0300.BCS` (the spawn block, on top of whichever script the area names in its ARE header), `PDIALOG.2DA`, `INTERDIA.2DA`, `ED#E2B.DLG`, `IS#I2B.DLG` (banters), and for ToB `FATESP.DLG`, `AR4500.BCS`, and on EET also `25DIALOG.2DA`, `25BANTER.2DA` and `RA#ROD.BCS`/`RA#ROD25.BCS` extensions.
+
+## Text ranges
+
+All player-visible text is in `tra/english/*.tra`; none in `.tp2`, `.tpa`, `.d` or `.baf`.
+
+| Range | File | Used for |
+|---|---|---|
+| `@1-@99` | `setup.tra` | installer strings |
+| `@1000-@1999` | `bg2.tra` | creature name and bio, the sword |
+| `@2000-@2999` | `bg2_recruit.tra` | the Docks scene, his dialogues |
+| `@3000-@3999` | `tob.tra` | Throne of Bhaal |
+| `@4000-@4299` | `bg2_elara.tra` | banters with Elara |
+| `@4300-@4599` | `bg2_isolde.tra` | banters with Isolde |
+| `@4600-@4799` | `bg2_trio.tra` | three-way banters |
+
+The test scripts check that every `@n` resolves and that no number occurs twice.
+
+## Globals
+
+All `GLOBAL`. The ones other mods may read are in `CROSSMOD.md`. Internal ones: `RA#Scene` (the state of the Docks scene: 0 not begun, 1 talking, 2 settled peacefully, 3 fight, 4 walked away, 5 over), `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, `RA#BElaraTimer`, `RA#BIsoldeTimer`, `RA#BTrioTimer` (real-time timers), `RA#WalkTimer`, `RA#FightTimer`, `RA#FightTimerOn`, and for EET `RA#EETTobMoved`, `RA#EETTobXP`, `RA#EETTobLostTimer`. `RA#Leaving` is a `LOCALS` variable of the collectors.
+
+## The Docks scene
+
+Spawn: `bg2/baf/spawn.baf` is added to the top of the Docks script by `RA_AREA_BLOCK` (area `AR0300`; the script name is read from the ARE header, and created if the area has none). It creates the two collectors and then Roderick, once, behind `RA#Spawned`, from `CHAPTER > ra_ch_1`, so a game that is already past the start of Chapter 2 still gets him on the first visit. Hobb's script (`debt.baf`) starts `RA#DEBT` when the party is near. Roderick's override script (`RA#ROD.baf`) holds the end of the scene (it is the only script that sees the collectors die or leave): outcomes 1, 2, 3 and 6 run on in the same conversation; after a fight (4) he opens his own conversation; after a walk-away (5) he waits.
+
+Recruitment sets `RA#Recruit` to 1-6; `RA#Scene` reaches 5 when both collectors are dead or gone. `JoinParty()` is called in `rod_accept`, never earlier. His `CRE` has no default script (`DPLAYER2` would start the leave-party dialogue on any creature outside the party); the engine sets it when he joins.
+
+## Dismissal
+
+`RA#RODP` (SoA) and `RA#R25P` (ToB): wait here (not in Chapters 4 and 5, where the party cannot come back), or go back to the Sea's Bounty (`MoveGlobal` to `AR0313`, `ra_wait_x`, `ra_wait_y`). `RA#KickedOut` is 1 while he waits. Rejoining sets it to 0 and calls `JoinParty()`.
+
+## Banter engine
+
+Banters with Elara, with Isolde and the three-way ones are `CHAIN`s opened from a banter file, in a fixed order by a counter (`RA#BElara`, `RA#BIsolde`, `RA#BTrio`). Every opening line carries one trigger macro (`ra_belara_when`, `ra_bisolde_when`, `ra_btrio_when` in `lib/bg2.tpa`): both in the party, valid for party dialogue, awake, `CombatCounter(0)`, `!See([ENEMY])` and the real-time timer expired; and one action macro (`ra_*_next`: increment the counter and restart the timer, `ra_banter_delay` seconds). Who opens alternates: Roderick's openers are in `RA#RODB`, the partner's are appended to her banter file with `CHAIN`.
+
+- Elara and Isolde are in the party under `%ra_elara_dv%` and `%ra_isolde_dv%` (`ED#E2`/`IS#I2` on BG2:EE, `ED#ELARA`/`IS#ISOL` on EET).
+- Banter 12 of each pair also waits for the romance or for the chapter after Chapter 3.
+- Banter N of the three-way set needs both pair counters above 1, 4, 7 and 10.
+- A Roderick that is not in the party plays none of them.
+- Elara and Isolde globals are read only. The checks grep the sources for writes.
+
+They compile only if `ED#E2B.DLG` and `IS#I2B.DLG` exist at install time (`FILE_EXISTS_IN_GAME`); otherwise the installer prints a note (`@8`, `@9`, `@10`). The installer must run after the other mods' installers for this reason, and a reinstall adds them later.
+
+## Throne of Bhaal
+
+- **BG2:EE (component 1).** `fatesp.d` adds his name to the Fate Spirit's list, and, for a Roderick dismissed in ToB (`RA#Summoned 2`, `RA#KickedOut 1`), moves him to the pocket plane. `ar4500.baf` creates `RA#RODT` at the vanilla point `[1999.1218]` once `RA#Summoned` is 1. `RA#RODT` has the same script name, so every global and `Dead()` check carries on. `PDIALOG`/`INTERDIA` rows from component 0 are rewritten with the 25-columns.
+- **EET (component 2).** `lib/eet.tpa` writes the rows (`PDIALOG`, `25DIALOG`, `INTERDIA`, `25BANTER`, one row key `RA#ROD`). 25DIALOG has no override-script column, so a Roderick carried over from SoA is moved onto `RA#ROD25` by a block on top of `RA#ROD.BCS` (`rod_switch.baf`), when the chapter is above `ra_ch_7`. `eet_fatesp.d` and `eet_ar4500.baf` move the Roderick who exists (wherever he waits) to his own point in the pocket plane (`ra_plane_x`, `ra_plane_y`; the vanilla point is where Elara stands on EET), and create `RA#RODT` only if he was never created.
+- **Order.** `RA#R25J` is merged into `RA#RODJ` by `EET_end`. Install before `EET_end` (the EET component refuses otherwise).
+- **No ToB content.** `RA#R25J` and `RA#R25B` hold one unreachable state each.
+
+## EET notes
+
+- Chapter numbers on EET are SoA chapter n + 12 (`ra_ch_<n>` in `lib/platform.tpa`).
+- Area names are the same on EET (`AR0300`, `AR0313`, `AR4500`).
+- The script name of Elara and Isolde differs on EET (see `platform.tpa`).
+- A creature's voice is a BG2 `CHARSND.2DA` column on every platform.
+- The tables are written in one place (`eet.tpa`) because `bg2.tpa` and `tob.tpa` write the BG2:EE rows only `ACTION_IF NOT is_eet`.
+
+## Settings
+
+`lib/config.tpa`: spawn point and facing for Roderick and the two collectors, the point inside the Sea's Bounty, the EET pocket plane point, the bribe (300), the Charisma needed to persuade (14), the banter delay (1200 seconds) and the voice (`MALE2`).
+
+### Spawn point checks
+
+Every new point is checked against the area's search map (`<AREA>SR.BMP`; one cell is 16 x 12 px, walkable is palette index 7), the ARE actors, entrances, regions and doors, and the other mods' points in the same area. The numbers are in the comments of `lib/config.tpa`. For a point in an area that has no vanilla script, read the script name from the ARE header at 0x94 and create it if missing (`RA_AREA_BLOCK` does this).
+
+## Testing
+
+`tools/tests/` holds the check scripts. Each takes a game folder and runs against the installed mod, which it installs and uninstalls itself:
+
+```bash
+tools/tests/check-install.sh "GAME_DIR" tools/tests/bg2-files.txt  tools/tests/bg2-checks.sh   # component 0
+tools/tests/check-install.sh "GAME_DIR" tools/tests/tob-files.txt  tools/tests/tob-checks.sh   # components 0 and 1
+tools/tests/check-install.sh "EET_DIR"  tools/tests/eet-files.txt  tools/tests/eet-checks.sh   # EET component 2
+```
+
+`check-install.sh` installs, checks the file list (a `# patched:` line must have the same SHA-1 before install and after uninstall), runs the check script, and uninstalls. The check scripts compile every `.tp2`, `.d` and `.baf`, check the `.tra` references, decompile the installed resources, and assert the guards, the outcomes, the banter order and speakers, and the creature fields. The Python helpers (`banter_states.py`, `banter_speakers.py`, `trio_states.py`, `dlg_outcomes.py`, `cre.py`, `cre_fx.py`, `baf_blocks.py`) read decompiled files.
+
+To install by hand in a game folder:
+
+```bash
+tools/dev-install.sh "GAME_DIR" [install|uninstall|reinstall]
+```
+
+On EET it uninstalls `EET_end` first and puts it back at the end. Test on a clone of the game, not the shared install, and use a new game for the playthrough.
+
+### In-game checklist
+
+- The Docks in Chapter 2: the three of them stand where the config says. Each of the six outcomes, then recruit, dismiss (wait here and go back), rejoin.
+- A save that was already past Chapter 2 gets him on the first visit.
+- The banters in order, with Elara, with Isolde and with both.
+- ToB: the Fate Spirit brings him; dismiss and rejoin; on EET he is carried along, and if dismissed the Fate Spirit moves him.
+- Uninstall: the patched files are restored.
+
+## Release
+
+`tools/package.sh` builds `dist/RA_Roderick-VERSION.zip` from `HEAD`: the mod folder (with `README.md`, `CROSSMOD.md` and `Roderick.png`), `setup-RA_Roderick` and `setup-RA_Roderick.command` for macOS, `setup-RA_Roderick.exe` for Windows, and `WeiDU-COPYING`. Commit first: the script refuses a dirty tree. The tag and the GitHub release wait for the author's playthrough.
+
+Portraits: `python3 tools/make_portraits.py` makes the three BMPs (210x330, 169x266, 54x84, 24-bit) from `Roderick.png`.

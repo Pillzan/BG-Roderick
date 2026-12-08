@@ -1,0 +1,425 @@
+// Roderick Ashford - BG2:EE (Shadows of Amn) content: creature, dialogue,
+// NPC registration and spawn. Needs lib/config.tpa, lib/platform.tpa and
+// lib/shared.tpa (RA_PORTRAITS, RA_AREA_BLOCK) to run first.
+//
+//   RA#ROD.CRE   creature (script name RA#ROD, dialogue RA#ROD, override script RA#ROD)
+//   RA#LIE2.ITM  The Honest Lie +2, restricted to RA#ROD
+//   RA#DEBT1.CRE, RA#DEBT2.CRE  the debt collectors Hobb Tarrow and Dunstan Pike
+//   RA#ROD.DLG   his pre-join dialogue and the scene (bg2/dlg/RA#ROD.d, which also
+//                creates RA#DEBT.DLG); text in tra/english/bg2_recruit.tra
+//   RA#RODP.DLG  post dialogue (wait here, go back to the Sea's Bounty, rejoin)
+//   RA#RODJ.DLG  joined dialogue (no talks in version 1; created for the table)
+//   RA#RODB.DLG  banter file (created for the table; the banters with Elara
+//                are added to it and to ED#E2B by bg2/dlg/elara.d, those with
+//                Isolde to it and to IS#I2B by bg2/dlg/isolde.d, the three-way
+//                ones to all three by bg2/dlg/trio.d)
+//   RA#ROD.BCS   his override script (the end of the scene)
+//   RA#DEBT.BCS  the collectors' script (bg2/baf/debt.baf)
+//   RA#RODD.BCS  dream script (empty in version 1)
+// All are made below; the spawn block goes into the Docks script (AR0300.BCS).
+
+// -----------------------------------------------------------------------------
+// Voice: look up the column of %ra_voice% in CHARSND.2DA, which maps each
+// player voice to its vanilla strrefs by soundset slot (row label = slot).
+// Row 0 of the array is the column header row. BG2:EE's CHARSND.2DA has 18
+// voice columns, so the header row has 18 entries and data rows 19.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~CHARSND.2DA~ ~override~
+  READ_2DA_ENTRIES_NOW ra_charsnd2 18
+  SET ra_voice_col = 0 - 1
+  FOR (c = 0; c < 18; ++c) BEGIN
+    READ_2DA_ENTRY_FORMER ra_charsnd2 0 c ra_hdr
+    PATCH_IF (~%ra_hdr%~ STRING_EQUAL_CASE ~%ra_voice%~) BEGIN
+      SET ra_voice_col = c
+    END
+  END
+  PATCH_IF (ra_voice_col < 0) BEGIN
+    PATCH_FAIL ~Voice %ra_voice% not found in CHARSND.2DA (see lib/config.tpa).~
+  END
+  BUT_ONLY
+
+// -----------------------------------------------------------------------------
+// The Honest Lie +2, made from the vanilla Short Sword +2 (SW1H09: 1d6+2
+// piercing, THAC0 +2, speed factor 1, 2 lbs, icon ISW1H09). Added: +10 Open
+// Locks (opcode 90) and +1 to saves vs. spells (opcode 37) while equipped,
+// once-a-day Luck (SPWI209, opcode 146, cast instantly at level 8 = his level), and the
+// restriction to the script name RA#ROD (opcode 319, as in the workspace notes).
+// Kept in this file because only the SoA creature and the EET component, both of
+// which include it, need the sword; the ToB component installs after component 0.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~SW1H09.ITM~ ~override/RA#LIE2.ITM~
+  SAY NAME1 @1005                   // unidentified name
+  SAY UNIDENTIFIED_DESC @1006
+  SAY NAME2 @1002                   // identified name
+  SAY DESC @1003
+  SET ra_msg = RESOLVE_STR_REF(@1004)
+  WRITE_SHORT 0x42 0                // lore to identify: none needed
+  // Equipped effects (permanent while worn: timing 2).
+  LPF ADD_ITEM_EQEFFECT INT_VAR opcode = 90 target = 1 timing = 2 parameter1 = 10 parameter2 = 0 END
+  LPF ADD_ITEM_EQEFFECT INT_VAR opcode = 37 target = 1 timing = 2 parameter1 = 1  parameter2 = 0 END
+  // The ability once per day: a new ability header (0x38 bytes) appended to the
+  // header table (WeiDU v251 has no ADD_ITEM_HEADER); fields as in the vanilla
+  // once-a-day items: used from the item slot, identified to use, 1 charge that
+  // recharges after resting (drained 3, flag 0x800).
+  READ_LONG  0x64 ra_hdr_off
+  READ_SHORT 0x68 ra_hdr_cnt
+  READ_LONG  0x6a ra_fx_off
+  READ_SHORT 0x70 ra_fx_total
+  FOR (h = 0; h < ra_hdr_cnt; ++h) BEGIN
+    READ_SHORT (ra_hdr_off + h * 0x38 + 0x1e) ra_h_fx
+    SET ra_fx_total += ra_h_fx
+  END
+  SET ra_new = ra_hdr_off + ra_hdr_cnt * 0x38
+  INSERT_BYTES ra_new 0x38
+  WRITE_SHORT 0x68 (ra_hdr_cnt + 1)
+  PATCH_IF (ra_fx_off >= ra_new) BEGIN
+    WRITE_LONG 0x6a (ra_fx_off + 0x38)
+  END
+  WRITE_BYTE  (ra_new + 0x00) 3            // type: magical
+  WRITE_BYTE  (ra_new + 0x01) 1            // must be identified
+  WRITE_BYTE  (ra_new + 0x02) 3            // location: item slot
+  WRITE_ASCII (ra_new + 0x04) ~SPWI209B~ #8 // icon: Luck
+  WRITE_BYTE  (ra_new + 0x0c) 5            // target: caster
+  WRITE_SHORT (ra_new + 0x0e) 1            // range
+  WRITE_SHORT (ra_new + 0x12) 1            // speed
+  WRITE_SHORT (ra_new + 0x1e) 0            // effect count (added below)
+  WRITE_SHORT (ra_new + 0x20) ra_fx_total  // first effect index
+  WRITE_SHORT (ra_new + 0x22) 1            // charges
+  WRITE_SHORT (ra_new + 0x24) 3            // when drained: recharges
+  WRITE_LONG  (ra_new + 0x26) 0x800        // recharge after resting
+  WRITE_SHORT (ra_new + 0x2a) 1            // projectile: none
+  LPF ADD_ITEM_EFFECT INT_VAR
+    type = 3                  // magical header
+    opcode = 146              // cast spell
+    target = 1                // self
+    timing = 1
+    parameter1 = 8            // caster level
+    parameter2 = 1            // cast instantly (parameter 1 = caster level)
+    probability1 = 100
+  STR_VAR resource = ~SPWI209~
+  END
+  // Usable only by the creature whose script name is RA#ROD. Opcode 319 must
+  // sit on the item itself (not in an EFF); power = 1 means "restrict to the
+  // match"; special holds the message shown to others.
+  LPF ADD_ITEM_EQEFFECT INT_VAR
+    opcode = 319
+    target = 1
+    timing = 2
+    parameter1 = 0
+    parameter2 = 11           // actor's script name, held in resource
+    power = 1
+    special = ra_msg
+  STR_VAR resource = ~RA#ROD~
+  END
+
+// -----------------------------------------------------------------------------
+// Creature. Built from an empty CRE so nothing is inherited from another NPC.
+// Human male Swashbuckler (Thief kit), Thief 8, a fixed build like the vanilla
+// SoA joinables.
+//   XP      XPLEVEL.2DA, Thief: level 8 starts at 70000 (level 9 at 110000), so 70000.
+//   THAC0   THAC0.2DA, Thief level 8 = 17 (Strength 16 gives no to-hit bonus).
+//   Saves   SAVEROG.2DA (the thief table), level 8 (columns 5-8 are equal):
+//             death 12, wands 12, polymorph 11, breath 15, spells 13.
+//   HP      Thief die d6. Level 1: 6 (max die) + 1 (Constitution 15, HPCONBON.2DA
+//           "OTHER") = 7. Levels 2-8 add the average 3.5 + 1 = 4.5 each:
+//           7 x 4.5 = 31.5. Total 7 + 31.5 = 38.5, rounded down to 38.
+//   Skills  Swashbuckler: THIEFSKL.2DA gives 40 points at level 1 and 25 per
+//           level after, so 40 + 7 x 25 = 215 points. Stored values are the
+//           points; the game adds the human bonus (SKILLRAC.2DA) and Dexterity
+//           18 (SKILLDEX.2DA) on top:
+//             skill            points  + human + Dex 18 = shown   design target
+//             Find Traps          85       5      5         95        95
+//             Open Locks          70      10     15         95        90
+//             Pick Pockets        15      15     10         40        40
+//             Detect Illusion     30       0      0         30        30
+//             Hide in Shadows      5       5     10         20        20
+//             Move Silently        5      10     10         25        25
+//             Set Traps            5       0      5         10        10
+//           Sum 85 + 70 + 15 + 30 + 5 + 5 + 5 = 215 = the whole budget. Find
+//           Traps and Open Locks came first; Open Locks is 5 above its design
+//           target with the points the other skills left over.
+//   Kit     KITLIST.2DA row 12 SWASHBUCKLER, kit id 0x400C, stored high word
+//           first at 0x244 like every vanilla CRE (0x400C0000). A built CRE never
+//           receives the entries of the levels below its own, so CLABTH04.2DA
+//           is baked in by hand (levels 1-8): AP_SPCL441 at levels 1 and 5 =
+//           AC +1 twice (opcode 0, +2); AP_SPCL141 at level 5 = damage +1
+//           (opcode 73) and THAC0 +1 (opcode 278); GA_SPCL412 at levels 1 and
+//           6 = the innate Set Snare, known once and memorized twice. All as
+//           permanent effects (timing 9), the contents of the SPL files.
+// Abilities and proficiencies are those of the character design.
+// -----------------------------------------------------------------------------
+CREATE CRE ~RA#ROD~
+  SAY NAME1 @1000
+  SAY NAME2 @1000
+  // Soundset: clear every sound strref, then fill in the vanilla player
+  // voice chosen in lib/config.tpa (read from CHARSND.2DA above).
+  FOR (i = 0xa4; i < 0x234; i += 4) BEGIN
+    WRITE_LONG i (0 - 1)
+  END
+  FOR (r = 1; r < ra_charsnd2; ++r) BEGIN
+    READ_2DA_ENTRY_FORMER ra_charsnd2 r 0 ra_snd_slot
+    READ_2DA_ENTRY_FORMER ra_charsnd2 r (ra_voice_col + 1) ra_snd_ref
+    PATCH_IF (IS_AN_INT ra_snd_slot AND ra_snd_slot >= 0 AND ra_snd_slot < 100) BEGIN
+      WRITE_LONG (0xa4 + ra_snd_slot * 4) ra_snd_ref
+    END
+  END
+  SAY BIO @1001
+
+  WRITE_LONG  0x10 0x1          // flags: show long name
+  WRITE_LONG  0x14 0            // XP value when killed
+  WRITE_LONG  0x18 70000        // current XP (Thief 8)
+  WRITE_LONG  0x1c 0            // gold
+  WRITE_SHORT 0x24 38           // current HP
+  WRITE_SHORT 0x26 38           // maximum HP
+  WRITE_LONG  0x28 0x6300       // animation: THIEF_MALE_HUMAN
+  // Colours (MPALETTE.BMP rows): silver coin, dark brown leather and hair, burgundy scarf.
+  WRITE_BYTE  0x2c 79           // metal: silver
+  WRITE_BYTE  0x2d 160          // minor: dark brown (cloak, straps)
+  WRITE_BYTE  0x2e 127          // major: burgundy (scarf)
+  WRITE_BYTE  0x2f 9            // skin: weathered tan
+  WRITE_BYTE  0x30 160          // leather: dark brown
+  WRITE_BYTE  0x31 164          // armor: worn dark brown leather
+  WRITE_BYTE  0x32 237          // hair: dark brown
+  WRITE_ASCII 0x34 ~RA#RODS~ #8    // small portrait
+  WRITE_ASCII 0x3c ~RA#RODL~ #8    // large portrait
+  WRITE_SHORT 0x46 10           // natural AC
+  WRITE_SHORT 0x48 10           // effective AC
+  WRITE_BYTE  0x52 17           // THAC0
+  WRITE_BYTE  0x53 1            // attacks per round (the engine adds level and specialization)
+  WRITE_BYTE  0x54 12           // save vs. death
+  WRITE_BYTE  0x55 12           // save vs. wands
+  WRITE_BYTE  0x56 11           // save vs. polymorph
+  WRITE_BYTE  0x57 15           // save vs. breath
+  WRITE_BYTE  0x58 13           // save vs. spells
+  // Thief skills (points, see the table above)
+  WRITE_BYTE  0x64 30           // detect illusion
+  WRITE_BYTE  0x65 5            // set traps
+  WRITE_BYTE  0x67 70           // open locks
+  WRITE_BYTE  0x68 5            // move silently
+  WRITE_BYTE  0x69 85           // find traps
+  WRITE_BYTE  0x6a 15           // pick pockets
+  WRITE_BYTE  0x45 5            // hide in shadows
+  WRITE_BYTE  0x234 8           // level, first class (Thief)
+  WRITE_BYTE  0x235 0
+  WRITE_BYTE  0x236 0
+  WRITE_BYTE  0x237 1           // SEX stat: male
+  WRITE_BYTE  0x238 16          // STR
+  WRITE_BYTE  0x239 0           // STR bonus %
+  WRITE_BYTE  0x23a 14          // INT
+  WRITE_BYTE  0x23b 12          // WIS
+  WRITE_BYTE  0x23c 18          // DEX
+  WRITE_BYTE  0x23d 15          // CON
+  WRITE_BYTE  0x23e 13          // CHA
+  WRITE_BYTE  0x23f 10          // morale
+  WRITE_BYTE  0x240 2           // morale break
+  WRITE_BYTE  0x241 255         // racial enemy: none
+  WRITE_SHORT 0x242 60          // morale recovery time
+  WRITE_LONG  0x244 0x400C0000  // kit: SWASHBUCKLER (0x400C, high word first)
+  WRITE_ASCII 0x248 ~RA#ROD~ #8    // override script (written by a later task)
+  // Default script: none. DPLAYER2 must not be set here: its first block runs
+  // on any creature out of the party and starts the leave-party dialogue. The
+  // engine gives him DPLAYER2 itself when he joins.
+  WRITE_ASCII 0x268 ~~ #8          // default script: none
+  WRITE_BYTE  0x270 128         // EA: NEUTRAL
+  WRITE_BYTE  0x271 1           // GENERAL: HUMANOID
+  WRITE_BYTE  0x272 1           // RACE: HUMAN
+  WRITE_BYTE  0x273 4           // CLASS: THIEF
+  WRITE_BYTE  0x275 1           // GENDER: MALE
+  WRITE_BYTE  0x27b 0x31        // ALIGNMENT: CHAOTIC_GOOD (ALIGNMEN.IDS)
+  WRITE_ASCII 0x280 ~RA#ROD~ #32   // script name / death variable
+  WRITE_ASCII 0x2cc ~RA#ROD~ #8    // dialogue (written by a later task)
+
+  // Weapon proficiencies (opcode 233; parameter 2 = STATS.IDS proficiency id)
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 2 parameter2 = 91  END // Short Sword
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 105 END // Short Bow
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 113 END // Single Weapon Style
+  // Swashbuckler kit bonuses of levels 1-8 (CLABTH04.2DA, see the table above).
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 0   target = 1 timing = 9 parameter1 = 2 parameter2 = 0 END // AC +2
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 73  target = 1 timing = 9 parameter1 = 1 parameter2 = 0 END // damage +1
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 278 target = 1 timing = 9 parameter1 = 1 parameter2 = 0 END // THAC0 +1
+  ADD_KNOWN_SPELL ~SPCL412~ #0 ~innate~              // Set Snare
+  ADD_MEMORIZED_SPELL ~SPCL412~ #0 ~innate~ #2       // two uses
+
+  // Equipment: The Honest Lie +2, Studded Leather Armor +1 (LEAT05), Shortbow
+  // +1 (BOW06), 80 arrows (two stacks of 40), 3 Potions of Healing (POTN08),
+  // a Potion of Invisibility (POTN10) and a Potion of Master Thievery (POTN36).
+  ADD_CRE_ITEM ~RA#LIE2~ #0  #0 #0 ~IDENTIFIED~ ~WEAPON1~ EQUIP
+  ADD_CRE_ITEM ~LEAT05~  #0  #0 #0 ~IDENTIFIED~ ~ARMOR~
+  ADD_CRE_ITEM ~BOW06~   #0  #0 #0 ~IDENTIFIED~ ~WEAPON2~
+  ADD_CRE_ITEM ~AROW01~  #40 #0 #0 ~IDENTIFIED~ ~QUIVER1~
+  ADD_CRE_ITEM ~AROW01~  #40 #0 #0 ~IDENTIFIED~ ~QUIVER2~
+  ADD_CRE_ITEM ~POTN08~  #3  #0 #0 ~IDENTIFIED~ ~QITEM1~
+  ADD_CRE_ITEM ~POTN10~  #1  #0 #0 ~IDENTIFIED~ ~QITEM2~
+  ADD_CRE_ITEM ~POTN36~  #1  #0 #0 ~IDENTIFIED~ ~QITEM3~
+
+// -----------------------------------------------------------------------------
+// The debt collectors, Hobb Tarrow and Dunstan Pike, who work for the
+// moneylender Voss (Voss is only a name; he never appears). Vanilla human
+// fighter animation FIGHTER_MALE_HUMAN (0x6100), neutral until the scene
+// turns violent (bg2/baf/debt.baf makes them hostile), low level: a stake, not a
+// challenge. Both use the override script RA#DEBT; Hobb has the dialogue
+// RA#DEBT (created by bg2/dlg/RA#ROD.d), Dunstan none.
+//   Hobb   : Fighter 3, XP 4000 (XPLEVEL.2DA, Fighter level 3), THAC0 18
+//            (THAC0.2DA), saves 13/15/14/16/16 (SAVEWAR.2DA, levels 3-4),
+//            21 HP (d10: 10 at level 1, then the average 5.5 twice; Constitution
+//            13 gives no bonus in HPCONBON.2DA), Long Sword, Leather Armor,
+//            Small Shield.
+//   Dunstan: Fighter 2, XP 2000, THAC0 19, saves 14/16/15/17/17 (levels 1-2),
+//            17 HP (10 + 1 for Constitution 15, then 5.5 + 1, rounded down),
+//            Strength 17, Club, Leather Armor.
+// -----------------------------------------------------------------------------
+DEFINE_ACTION_FUNCTION RA_DEBT_CRE
+  INT_VAR name_ref = 0 level = 1 xp = 0 hp = 1 thac0 = 20
+          s_death = 16 s_wands = 18 s_poly = 17 s_breath = 20 s_spell = 19
+          str = 12 dex = 10 con = 10 int = 9 wis = 9 cha = 9
+          major = 0 minor = 0 skin = 0 hair = 0
+  STR_VAR stem = ~~ dlg_file = ~~ weapon = ~~ armor = ~~ shield = ~~
+BEGIN
+  CREATE CRE ~%stem%~
+    WRITE_LONG  0x08 name_ref     // long name
+    WRITE_LONG  0x0c name_ref     // short name
+    FOR (i = 0xa4; i < 0x234; i += 4) BEGIN   // no sounds
+      WRITE_LONG i (0 - 1)
+    END
+    WRITE_LONG  0x10 0x1          // flags: show long name
+    WRITE_LONG  0x14 30           // XP value when killed
+    WRITE_LONG  0x18 xp           // current XP
+    WRITE_SHORT 0x24 hp           // current HP
+    WRITE_SHORT 0x26 hp           // maximum HP
+    WRITE_LONG  0x28 0x6100       // animation: FIGHTER_MALE_HUMAN
+    WRITE_BYTE  0x2c 58           // metal: dull steel
+    WRITE_BYTE  0x2d 160          // minor: dark brown
+    WRITE_BYTE  0x2e major        // major
+    WRITE_BYTE  0x2f skin         // skin
+    WRITE_BYTE  0x30 160          // leather: dark brown
+    WRITE_BYTE  0x31 164          // armor: worn leather
+    WRITE_BYTE  0x32 hair         // hair
+    WRITE_SHORT 0x46 10           // natural AC (the items give the rest)
+    WRITE_SHORT 0x48 10           // effective AC
+    WRITE_BYTE  0x52 thac0        // THAC0
+    WRITE_BYTE  0x53 1            // attacks per round
+    WRITE_BYTE  0x54 s_death      // saves
+    WRITE_BYTE  0x55 s_wands
+    WRITE_BYTE  0x56 s_poly
+    WRITE_BYTE  0x57 s_breath
+    WRITE_BYTE  0x58 s_spell
+    WRITE_BYTE  0x234 level       // level, first class (Fighter)
+    WRITE_BYTE  0x237 1           // SEX stat: male
+    WRITE_BYTE  0x238 str         // STR
+    WRITE_BYTE  0x23a int         // INT
+    WRITE_BYTE  0x23b wis         // WIS
+    WRITE_BYTE  0x23c dex         // DEX
+    WRITE_BYTE  0x23d con         // CON
+    WRITE_BYTE  0x23e cha         // CHA
+    WRITE_BYTE  0x23f 12          // morale
+    WRITE_BYTE  0x240 8           // morale break
+    WRITE_BYTE  0x241 255         // racial enemy: none
+    WRITE_SHORT 0x242 60          // morale recovery time
+    WRITE_ASCII 0x248 ~RA#DEBT~ #8   // override script (bg2/baf/debt.baf)
+    WRITE_ASCII 0x268 ~~ #8          // default script: none
+    WRITE_BYTE  0x270 128         // EA: NEUTRAL until the scene turns violent
+    WRITE_BYTE  0x271 1           // GENERAL: HUMANOID
+    WRITE_BYTE  0x272 1           // RACE: HUMAN
+    WRITE_BYTE  0x273 2           // CLASS: FIGHTER
+    WRITE_BYTE  0x275 1           // GENDER: MALE
+    WRITE_BYTE  0x27b 0x12        // ALIGNMENT: LAWFUL_NEUTRAL
+    WRITE_ASCIIE 0x280 ~%stem%~ #32   // script name / death variable
+    WRITE_ASCIIE 0x2cc ~%dlg_file%~ #8  // dialogue file (none for Dunstan)
+    ADD_CRE_ITEM ~%weapon%~ #0 #0 #0 ~IDENTIFIED~ ~WEAPON1~ EQUIP
+    ADD_CRE_ITEM ~%armor%~  #0 #0 #0 ~IDENTIFIED~ ~ARMOR~
+    PATCH_IF (~%shield%~ STRING_COMPARE_CASE ~~) BEGIN
+      ADD_CRE_ITEM ~%shield%~ #0 #0 #0 ~IDENTIFIED~ ~SHIELD~
+    END
+END
+
+LAF RA_DEBT_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@2000) level = 3 xp = 4000 hp = 21 thac0 = 18
+          s_death = 13 s_wands = 15 s_poly = 14 s_breath = 16 s_spell = 16
+          str = 14 dex = 12 con = 13 int = 10 wis = 9 cha = 8
+          major = 50 skin = 11 hair = 237
+  STR_VAR stem = ~RA#DEBT1~ dlg_file = ~RA#DEBT~ weapon = ~SW1H04~ armor = ~LEAT01~ shield = ~SHLD01~
+END
+
+LAF RA_DEBT_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@2001) level = 2 xp = 2000 hp = 17 thac0 = 19
+          s_death = 14 s_wands = 16 s_poly = 15 s_breath = 17 s_spell = 17
+          str = 17 dex = 10 con = 15 int = 7 wis = 8 cha = 6
+          major = 42 skin = 9 hair = 160
+  STR_VAR stem = ~RA#DEBT2~ dlg_file = ~~ weapon = ~BLUN01~ armor = ~LEAT01~ shield = ~~
+END
+
+// -----------------------------------------------------------------------------
+// Dialogue and scripts. Order matters: RA#ROD.d creates RA#ROD and RA#DEBT.
+// -----------------------------------------------------------------------------
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#ROD.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODP.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODJ.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODB.d~
+
+// Banters with Elara (bg2/dlg/elara.d, text tra/english/bg2_elara.tra).
+// RA#BElara counts the banters played (0-12); RA#BElaraTimer is the real-time
+// delay between them (lib/config.tpa ra_banter_delay), restarted by every
+// opening line. An unset timer counts as expired, so the first one needs no
+// start in the override script. ra_belara_when is the trigger every opening
+// line carries (both in the party, valid for party dialogue, awake, no combat,
+// no enemy in sight, timer expired); ra_belara_next is its action.
+// Roderick reads Elara's globals and never writes them.
+OUTER_SPRINT ra_belara_when ~InParty("%ra_elara_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_elara_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_elara_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BElaraTimer","GLOBAL")~
+OUTER_SPRINT ra_belara_next ~IncrementGlobal("RA#BElara","GLOBAL",1) RealSetGlobalTimer("RA#BElaraTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/elara.d~
+END ELSE BEGIN
+  PRINT @8
+END
+
+// Banters with Isolde (bg2/dlg/isolde.d, text tra/english/bg2_isolde.tra): the
+// same scheme with RA#BIsolde / RA#BIsoldeTimer and her banter file IS#I2B.
+// Roderick reads IS#I2RomActive (1 = active) and never writes an IS# global;
+// her rivalry globals are not read at all.
+OUTER_SPRINT ra_bisolde_when ~InParty("%ra_isolde_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_isolde_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_isolde_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BIsoldeTimer","GLOBAL")~
+OUTER_SPRINT ra_bisolde_next ~IncrementGlobal("RA#BIsolde","GLOBAL",1) RealSetGlobalTimer("RA#BIsoldeTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/isolde.d~
+END ELSE BEGIN
+  PRINT @9
+END
+
+// Three-way banters (bg2/dlg/trio.d, text tra/english/bg2_trio.tra): RA#BTrio
+// counts them (0-4), RA#BTrioTimer is their delay. They need both women, so they
+// compile only if BOTH ED#E2B.DLG and IS#I2B.DLG exist; with one or none the
+// installer prints @10 and skips them. Banter N also needs RA#BElara and
+// RA#BIsolde above 1, 4, 7 and 10 (read only).
+OUTER_SPRINT ra_btrio_when ~InParty("%ra_elara_dv%") InParty("%ra_isolde_dv%") InParty("RA#ROD") IsValidForPartyDialogue("%ra_elara_dv%") IsValidForPartyDialogue("%ra_isolde_dv%") IsValidForPartyDialogue("RA#ROD") !StateCheck("%ra_elara_dv%",STATE_SLEEPING) !StateCheck("%ra_isolde_dv%",STATE_SLEEPING) !StateCheck("RA#ROD",STATE_SLEEPING) CombatCounter(0) !See([ENEMY]) RealGlobalTimerExpired("RA#BTrioTimer","GLOBAL")~
+OUTER_SPRINT ra_btrio_next ~IncrementGlobal("RA#BTrio","GLOBAL",1) RealSetGlobalTimer("RA#BTrioTimer","GLOBAL",%ra_banter_delay%)~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~ AND FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/trio.d~
+END ELSE BEGIN
+  PRINT @10
+END
+
+COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~
+  COMPILE_BAF_TO_BCS
+COPY ~RA_Roderick/bg2/baf/debt.baf~    ~override/RA#DEBT.BCS~
+  COMPILE_BAF_TO_BCS
+COPY ~RA_Roderick/bg2/baf/RA#RODD.baf~ ~override/RA#RODD.BCS~
+  COMPILE_BAF_TO_BCS
+
+// -----------------------------------------------------------------------------
+// NPC registration: post, join and dream files, and the banter file, keyed by
+// the script name. The Throne of Bhaal (25*) columns are left empty here; the
+// engine reads missing trailing columns as empty. On EET lib/eet.tpa writes
+// the tables instead (PDIALOG, 25DIALOG, INTERDIA and 25BANTER).
+// -----------------------------------------------------------------------------
+ACTION_IF (NOT is_eet) BEGIN
+  APPEND ~PDIALOG.2DA~ ~RA#ROD        RA#RODP            RA#RODJ           RA#RODD~
+    UNLESS ~^RA#ROD[ %TAB%]~
+  APPEND ~INTERDIA.2DA~ ~RA#ROD      RA#RODB~
+    UNLESS ~^RA#ROD[ %TAB%]~
+END
+
+// -----------------------------------------------------------------------------
+// Spawn (once per game, guarded by RA#Spawned): Roderick and the collectors in
+// the Docks, in the area's own script (bg2/baf/spawn.baf). Elara's map note is
+// in the same script; EXTEND_TOP works in either install order.
+// -----------------------------------------------------------------------------
+LAF RA_AREA_BLOCK STR_VAR area = EVAL ~%ra_spawn_area%~ baf = ~RA_Roderick/bg2/baf/spawn.baf~ END

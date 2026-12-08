@@ -1,0 +1,18 @@
+# Files RA_Roderick component 1 (BG2:EE, Throne of Bhaal) puts into override/,
+# together with component 0 (check-install.sh installs both). One name per line.
+# 'patched:' lines name resources modified in place: their SHA-1 (or absence)
+# must be identical before install and after uninstall.
+# Later tasks extend this list.
+
+RA#RODL.BMP
+RA#RODM.BMP
+RA#RODS.BMP
+RA#RODT.CRE
+RA#R25P.DLG
+RA#R25J.DLG
+RA#R25B.DLG
+RA#ROD25.BCS
+# patched: FATESP.DLG
+# patched: AR4500.BCS
+# patched: PDIALOG.2DA
+# patched: INTERDIA.2DA

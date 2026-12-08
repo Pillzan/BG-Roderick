@@ -1,0 +1,33 @@
+# Files RA_Roderick component 2 (EET) puts into override/. One name per line.
+# 'patched:' lines name resources modified in place: their SHA-1 (or absence)
+# must be identical before install and after uninstall.
+
+RA#RODL.BMP
+RA#RODM.BMP
+RA#RODS.BMP
+RA#ROD.CRE
+RA#LIE2.ITM
+RA#ROD.DLG
+RA#RODP.DLG
+RA#RODJ.DLG
+RA#RODB.DLG
+RA#DEBT.DLG
+RA#DEBT1.CRE
+RA#DEBT2.CRE
+RA#ROD.BCS
+RA#RODD.BCS
+RA#DEBT.BCS
+RA#RODT.CRE
+RA#R25P.DLG
+RA#R25J.DLG
+RA#R25B.DLG
+RA#ROD25.BCS
+# patched: AR0300.BCS
+# patched: PDIALOG.2DA
+# patched: INTERDIA.2DA
+# patched: ED#E2B.DLG
+# patched: IS#I2B.DLG
+# patched: 25DIALOG.2DA
+# patched: 25BANTER.2DA
+# patched: FATESP.DLG
+# patched: AR4500.BCS

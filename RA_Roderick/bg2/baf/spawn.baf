@@ -1,0 +1,22 @@
+// Places Roderick and the two debt collectors once per game, in the Docks
+// (AR0300), in the knot of lib/config.tpa. Added to the top of the area's
+// script with EXTEND_TOP, with EVALUATE_BUFFER (%ra_*% come from
+// lib/config.tpa, %ra_ch_1% from lib/platform.tpa).
+//
+// The only triggers are the global guard and the chapter, so a game that was
+// already past the start of Chapter 2 when the mod was installed still gets
+// him on the first visit to the Docks. The guard prevents duplicates after
+// save/load, area re-entry, recruitment or death. Roderick is created last:
+// his script (RA#ROD.BCS) ends the scene as soon as the collectors are gone,
+// so they must already exist when he first runs.
+IF
+  Global("RA#Spawned","GLOBAL",0)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_1%)
+THEN
+  RESPONSE #100
+    CreateCreature("RA#DEBT1",[%ra_debt1_x%.%ra_debt1_y%],%ra_debt1_face%)
+    CreateCreature("RA#DEBT2",[%ra_debt2_x%.%ra_debt2_y%],%ra_debt2_face%)
+    CreateCreature("RA#ROD",[%ra_spawn_x%.%ra_spawn_y%],%ra_spawn_face%)
+    SetGlobal("RA#Spawned","GLOBAL",1)
+    Continue()
+END

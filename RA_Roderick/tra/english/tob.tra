@@ -1,0 +1,38 @@
+// Roderick Ashford in Throne of Bhaal (BG2:EE). Range @3000-@3099.
+
+// --- FATESP.DLG: the reply that asks the Fate Spirit for him ---
+@3050 = ~Bring me Roderick Ashford, the human thief.~
+@3051 = ~Bring Roderick Ashford here; he is waiting where I left him.~
+
+// --- RA#R25P: summoned by the Fate Spirit, known from SoA ---
+@3000 = ~Well, well. A pocket plane, a spirit with opinions about everything, and you, looking as though something divine has dragged you through a hedge. The Docks feel a long way off. I take it you need a door opened.~
+@3001 = ~Whatever it is, I would sooner be in the middle of it than hear about it afterward. Shall I come along?~
+@3002 = ~Come along, Roderick. I could use you.~
+@3003 = ~Wait here for now.~
+
+// --- RA#R25P: summoned, never met ---
+@3010 = ~Roderick Ashford, at your service, or near enough. A spirit in a very bad temper plucked me out of an evening I was enjoying and set me down in a place with no tavern in it. I gather you are the reason.~
+@3011 = ~I am a thief, an honest one by my own account and nobody else's, and a fair hand with a sword. I understand there is a god to deal with. Shall I come along?~
+@3012 = ~I could use a man who is good with locks. Come along, Roderick.~
+
+// --- RA#R25P: joining or waiting in the pocket plane ---
+@3004 = ~Splendid. Lead the way. If there is a locked door between you and whatever comes next, I would like to be the one who opens it.~
+@3005 = ~As you wish. I shall stay out of the spirit's way and see whether this place has a card table. Fetch me when you want a lock opened.~
+
+// --- RA#R25P: dismissal ---
+@3020 = ~Ah. We part ways again, then. Where shall I wait: here, or somewhere with a roof and a bed?~
+@3021 = ~On second thought, stay with us.~
+@3022 = ~Wait here.~
+@3023 = ~Go to the pocket plane.~
+@3024 = ~Then lead on. I would hate to be forgotten.~
+@3025 = ~Here, then. I shall keep the spot warm and my purse close. Come back for me when you need a lock opened.~
+@3026 = ~The pocket plane it is. Quiet, and nobody there will ask me for money. Send word when you want me.~
+
+// --- RA#R25P: rejoining ---
+@3030 = ~Hello again. Have you come to take me back, or only to see whether I have found trouble without you?~
+@3031 = ~Come along, Roderick. I could use you.~
+@3032 = ~Not yet.~
+@3033 = ~Quite understood. I shall be here.~
+
+// --- RA#R25J and RA#R25B: never shown (no talks or banters in version 1) ---
+@3040 = ~I have nothing to say that cannot wait.~

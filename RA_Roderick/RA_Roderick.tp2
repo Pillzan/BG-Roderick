@@ -1,0 +1,73 @@
+// =============================================================================
+// Roderick Ashford, the Honest Thief - a joinable Thief (Swashbuckler) NPC for
+// Baldur's Gate II: Enhanced Edition (Shadows of Amn and Throne of Bhaal) and
+// the Enhanced Edition Trilogy (EET).
+//
+// Resource prefix: RA#   (every new resource and global uses it)
+//
+// Roderick has no BG1 counterpart, so his script name is RA#ROD on every
+// platform. Install this mod after Elara Dawnshield (ED_Elara) and Isolde
+// Ashveil (IS_Isolde) if you want the content he shares with them.
+//
+// Component 0, BG2:EE, Shadows of Amn (lib/bg2.tpa, bg2/):
+// Component 1, BG2:EE, Throne of Bhaal (lib/tob.tpa, tob/), needs component 0
+// Component 2, EET, Shadows of Amn and Throne of Bhaal in one install
+//              (lib/bg2.tpa, lib/tob.tpa, lib/eet.tpa)
+//
+// Files: RA#RODL/M/S.BMP  portraits (210x330, 169x266, 54x84), from Roderick.png
+// =============================================================================
+
+BACKUP ~weidu_external/backup/RA_Roderick~
+SUPPORT ~See README.md~
+VERSION ~v0.1.0~
+
+AUTO_TRA ~RA_Roderick/tra/%s~
+
+LANGUAGE ~English~ ~english~
+  ~RA_Roderick/tra/english/setup.tra~
+  ~RA_Roderick/tra/english/bg2.tra~
+  ~RA_Roderick/tra/english/bg2_recruit.tra~
+  ~RA_Roderick/tra/english/bg2_elara.tra~
+  ~RA_Roderick/tra/english/bg2_isolde.tra~
+  ~RA_Roderick/tra/english/bg2_trio.tra~
+  ~RA_Roderick/tra/english/tob.tra~
+
+BEGIN @1
+DESIGNATED 0
+LABEL ~RA_Roderick_SoA~
+REQUIRE_PREDICATE GAME_IS ~bg2ee~ @2
+
+INCLUDE ~RA_Roderick/lib/platform.tpa~   // also includes lib/config.tpa
+INCLUDE ~RA_Roderick/lib/shared.tpa~
+
+LAF RA_PORTRAITS END
+
+INCLUDE ~RA_Roderick/lib/bg2.tpa~
+
+BEGIN @3
+DESIGNATED 1
+LABEL ~RA_Roderick_ToB~
+REQUIRE_PREDICATE GAME_IS ~bg2ee~ @2
+REQUIRE_COMPONENT ~RA_Roderick/RA_Roderick.tp2~ 0 @4
+
+INCLUDE ~RA_Roderick/lib/platform.tpa~   // also includes lib/config.tpa
+INCLUDE ~RA_Roderick/lib/shared.tpa~
+
+// Stand-alone ToB installs over the SoA component, which already copied the
+// portraits; nothing to copy here yet.
+INCLUDE ~RA_Roderick/lib/tob.tpa~
+
+BEGIN @5
+DESIGNATED 2
+LABEL ~RA_Roderick_EET~
+REQUIRE_PREDICATE GAME_IS ~eet~ @6
+REQUIRE_PREDICATE !MOD_IS_INSTALLED ~EET_END/EET_END.TP2~ ~0~ @7
+
+INCLUDE ~RA_Roderick/lib/platform.tpa~   // also includes lib/config.tpa
+INCLUDE ~RA_Roderick/lib/shared.tpa~
+
+LAF RA_PORTRAITS END
+
+INCLUDE ~RA_Roderick/lib/bg2.tpa~
+INCLUDE ~RA_Roderick/lib/tob.tpa~
+INCLUDE ~RA_Roderick/lib/eet.tpa~

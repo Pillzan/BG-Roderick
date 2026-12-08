@@ -1,0 +1,114 @@
+// Roderick Ashford - Throne of Bhaal content (BG2:EE; on EET, which includes
+// this file too, only the resources). Requires lib/bg2.tpa, whose resources it
+// builds on: RA#ROD.CRE, RA#RODD.BCS. Needs lib/config.tpa and lib/platform.tpa
+// to run first.
+//
+//   RA#RODT.CRE  Roderick summoned by the Fate Spirit (copy of RA#ROD, raised
+//                to ToB, same script name and death variable RA#ROD)
+//   RA#R25P.DLG  ToB post dialogue: summoning, dismissal, rejoining
+//   RA#R25J.DLG  ToB joined dialogue (one state that cannot be entered)
+//   RA#R25B.DLG  ToB banter file (the same)
+//   RA#ROD25.BCS ToB override script
+//
+// Patched in place and restored on uninstall (BG2:EE only): PDIALOG.2DA and
+// INTERDIA.2DA (his rows, added by component 0), FATESP.DLG and AR4500.BCS.
+// On EET the ToB rows are 25DIALOG.2DA and 25BANTER.2DA, and the Fate Spirit
+// and the pocket plane move the Roderick who exists: lib/eet.tpa writes them
+// (tob/dlg/eet_fatesp.d, tob/baf/eet_ar4500.baf, tob/baf/rod_switch.baf).
+
+// -----------------------------------------------------------------------------
+// Dialogue and scripts
+// -----------------------------------------------------------------------------
+ACTION_IF is_eet BEGIN
+  OUTER_TEXT_SPRINT ra_wait_trigger ~~
+END ELSE BEGIN
+  OUTER_TEXT_SPRINT ra_wait_trigger ~!Global("RA#SpawnPlane","GLOBAL",1)~
+END
+COMPILE EVALUATE_BUFFER ~RA_Roderick/tob/dlg/RA#R25.d~    // RA#R25P, RA#R25J, RA#R25B
+COPY ~RA_Roderick/tob/baf/RA#ROD25.baf~ ~override/RA#ROD25.BCS~
+  COMPILE_BAF_TO_BCS
+
+ACTION_IF (NOT is_eet) BEGIN
+  // The Fate Spirit's reply, and the pocket plane that creates him once he has
+  // been asked for.
+  COMPILE EVALUATE_BUFFER ~RA_Roderick/tob/dlg/fatesp.d~
+  EXTEND_TOP ~AR4500.BCS~ ~RA_Roderick/tob/baf/ar4500.baf~ EVALUATE_BUFFER
+
+  // ---------------------------------------------------------------------------
+  // NPC registration: component 0 added his rows with the SoA columns only.
+  // Rewrite them in place with the ToB columns. BG2:EE's PDIALOG.2DA has
+  // 25POST_DIALOG_FILE, 25JOIN_DIALOG_FILE, 25DREAM_SCRIPT_FILE and
+  // 25OVERRIDE_SCRIPT_FILE (in that order) after the SoA columns; INTERDIA.2DA
+  // has 25FILE. The dream script stays RA#RODD (it does nothing in version 1).
+  // ---------------------------------------------------------------------------
+  COPY_EXISTING ~PDIALOG.2DA~ ~override~
+    REPLACE_TEXTUALLY ~^RA#ROD[ %TAB%].*$~
+      ~RA#ROD        RA#RODP            RA#RODJ           RA#RODD        RA#R25P            RA#R25J               RA#RODD               RA#ROD25~
+    BUT_ONLY
+
+  COPY_EXISTING ~INTERDIA.2DA~ ~override~
+    REPLACE_TEXTUALLY ~^RA#ROD[ %TAB%].*$~ ~RA#ROD      RA#RODB    RA#R25B~
+    BUT_ONLY
+END
+
+// -----------------------------------------------------------------------------
+// Creature for the Fate Spirit: RA#ROD raised to ToB.
+//   XP      2500000, as the vanilla ToB joiners created in AR4500.BCS (KELDOR14
+//           and JAHEI14). XPLEVEL.2DA, Thief: level 21 starts at 2420000 (level
+//           22 at 2640000), so Thief 21.
+//   THAC0   THAC0.2DA, Thief level 21 = 10.
+//   Saves   SAVEROG.2DA, level 21: death 8, wands 4, polymorph 7, breath 11,
+//           spells 5.
+//   HP      69: 38 at level 8 (lib/bg2.tpa); levels 9 and 10 roll d6, 4.5 each
+//           with Constitution 15 (+1), 9 in all; from level 11 HPROG.2DA gives
+//           a flat 2 per level without Constitution, 11 levels = 22.
+//           38 + 9 + 22 = 69.
+//   Skills  THIEFSKL.2DA: 40 points at level 1 and 25 per level, so 40 + 20 x 25
+//           = 540 points at level 21 (215 at level 8, 325 more). Added: Find
+//           Traps 85 -> 160 (+75), Open Locks 70 -> 160 (+90), Pick Pockets
+//           15 -> 35 (+20), Detect Illusion 30 -> 70 (+40), Hide in Shadows
+//           5 -> 55 (+50), Move Silently 5 -> 55 (+50), Set Traps stays 5:
+//           160 + 160 + 35 + 70 + 55 + 55 + 5 = 540.
+//   Proficiencies  A thief gains a slot every 4 levels: levels 12, 16 and 20
+//           add three pips to his four (Short Sword 2, Short Bow 1, Single
+//           Weapon Style 1). WEAPPROF.2DA, SWASHBUCKLER column, allows Short
+//           Bow 1 and Single Weapon Style 1 only (Short Sword, Dagger and Long
+//           Sword 2, Two-Weapon Style 3), so the three go to Dagger 2 and
+//           Two-Weapon Style 1.
+//   Kit     CLABTH04.2DA (Swashbuckler) bonuses of levels 1-21, baked in as for
+//           RA#ROD (lib/bg2.tpa): AP_SPCL441 at 1, 5, 10, 15, 20 = AC +5
+//           (opcode 0); AP_SPCL141 at 5, 10, 15, 20 = damage +4 (opcode 73) and
+//           THAC0 +4 (opcode 278); GA_SPCL412 at 1, 6, 11, 16, 21 = Set Snare,
+//           known once, memorized 5 times. Permanent effects (timing 9).
+// Same script name and death variable (RA#ROD), so every global and Dead()
+// check carries on.
+// -----------------------------------------------------------------------------
+COPY_EXISTING ~RA#ROD.CRE~ ~override/RA#RODT.CRE~
+  WRITE_LONG  0x18 2500000      // current XP (Thief 21)
+  WRITE_SHORT 0x24 69           // current HP
+  WRITE_SHORT 0x26 69           // maximum HP
+  WRITE_BYTE  0x52 10           // THAC0
+  WRITE_BYTE  0x54 8            // save vs. death
+  WRITE_BYTE  0x55 4            // save vs. wands
+  WRITE_BYTE  0x56 7            // save vs. polymorph
+  WRITE_BYTE  0x57 11           // save vs. breath
+  WRITE_BYTE  0x58 5            // save vs. spells
+  WRITE_BYTE  0x64 70           // detect illusion
+  WRITE_BYTE  0x65 5            // set traps
+  WRITE_BYTE  0x67 160          // open locks
+  WRITE_BYTE  0x68 55           // move silently
+  WRITE_BYTE  0x69 160          // find traps
+  WRITE_BYTE  0x6a 35           // pick pockets
+  WRITE_BYTE  0x45 55           // hide in shadows
+  WRITE_BYTE  0x234 21          // level, first class (Thief)
+  WRITE_ASCII 0x248 ~RA#ROD25~ #8  // override script (tob/baf/RA#ROD25.baf)
+  WRITE_ASCII 0x2cc ~RA#R25P~ #8   // dialogue: the summoning (RA#R25P)
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 2 parameter2 = 96 END  // Dagger
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 114 END // Two-Weapon Style
+  // Kit bonuses: RA#ROD's level-8 values (AC +2, damage +1, THAC0 +1, two Set
+  // Snares) are raised to the level-21 values.
+  LPF ALTER_EFFECT INT_VAR match_opcode = 0   parameter1 = 5 END // AC +5
+  LPF ALTER_EFFECT INT_VAR match_opcode = 73  parameter1 = 4 END // damage +4
+  LPF ALTER_EFFECT INT_VAR match_opcode = 278 parameter1 = 4 END // THAC0 +4
+  ADD_MEMORIZED_SPELL ~SPCL412~ #0 ~innate~ #3                  // 5 Set Snares in all
+  BUT_ONLY

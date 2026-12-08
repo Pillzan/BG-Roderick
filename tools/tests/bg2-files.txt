@@ -1,0 +1,24 @@
+# Files RA_Roderick component 0 (BG2:EE, Shadows of Amn) puts into override/. One name per line.
+# 'patched:' lines name vanilla resources that are modified in place: their SHA-1
+# (or absence) must be identical before install and after uninstall.
+
+RA#RODL.BMP
+RA#RODM.BMP
+RA#RODS.BMP
+RA#ROD.CRE
+RA#LIE2.ITM
+RA#ROD.DLG
+RA#RODP.DLG
+RA#RODJ.DLG
+RA#RODB.DLG
+RA#DEBT.DLG
+RA#DEBT1.CRE
+RA#DEBT2.CRE
+RA#ROD.BCS
+RA#RODD.BCS
+RA#DEBT.BCS
+# patched: AR0300.BCS
+# patched: PDIALOG.2DA
+# patched: INTERDIA.2DA
+# patched: ED#E2B.DLG
+# patched: IS#I2B.DLG

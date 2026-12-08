@@ -1,0 +1,94 @@
+// EET only, used by lib/eet.tpa instead of tob/baf/ar4500.baf (EXTEND_TOP of
+// AR4500.BCS, EVALUATE_BUFFER). The pocket plane brings Roderick once the Fate
+// Spirit has been asked for him (tob/dlg/eet_fatesp.d). On EET he is always
+// summonable, as on BG2:EE:
+//
+//   creature case  he was in the party once (BeenInParty), so he is a global
+//                  object, dismissed and waiting anywhere: the same creature
+//                  is moved here from wherever he is (MoveGlobal), as EET
+//                  moves its own NPCs in AR4500. RA#EETTobMoved 1.
+//   stranger case  he never joined: a Roderick spawned at the Docks and never
+//                  recruited is not a global object (the spawn does not make
+//                  him one), so MoveGlobal could not reach him in an unloaded
+//                  area. RA#RODT (script name RA#ROD) is created, as on
+//                  BG2:EE, also for a game started in ToB.
+//
+// His point is lib/config.tpa ra_plane_x, ra_plane_y: 60 px west of Elara's
+// [1999.1218] and 120 px west of Isolde's [2059.1218], so three summoned
+// companions never stack.
+//
+// The moved Roderick keeps his SoA scripts and dialogue until he is here: the
+// switch on top of RA#ROD.BCS (tob/baf/rod_switch.baf) gives him the ToB
+// override script and RA#R25P, whose greeting (RA#ROD25: RA#Summoned 1, not in
+// the party) then starts. The one the Fate Spirit made (RA#RODT) has both.
+//
+// Lost (RA#EETTobMoved 4): the creature case assumes he exists, but he can be
+// gone without dying. Then MoveGlobal moves nobody, RA#Summoned would stay 1
+// and the Fate Spirit would never offer him again. So the creature case starts
+// RA#EETTobLostTimer (15 s, with the party in the pocket plane, where this
+// script runs); if he is still not here when it has run out, and alive and not
+// in the party, RA#RODT is created instead (RA#EETTobMoved 4). A Roderick who
+// did arrive sets RA#EETTobMoved 2 (the block below the move), so the timer,
+// which stays expired, can never create a second one. MoveGlobal lands at
+// once, so a merely slow Roderick is here long before 15 s.
+//
+// Never while he is in the party (FATESP's reply also needs !InParty and
+// !InMyArea). None of these blocks can stay true without a Continue() (each
+// one changes the global that guards it in the same response), so neither this
+// mod's blocks nor those of ED_Elara and IS_Isolde starve the others, in
+// either order.
+
+// Creature case: move him here.
+IF
+  Global("RA#Summoned","GLOBAL",1)
+  Global("RA#SpawnPlane","GLOBAL",0)
+  BeenInParty("RA#ROD")
+  !Dead("RA#ROD")
+  !InParty("RA#ROD")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#SpawnPlane","GLOBAL",1)
+    SetGlobal("RA#EETTobMoved","GLOBAL",1)
+    RealSetGlobalTimer("RA#EETTobLostTimer","GLOBAL",15)
+    CreateVisualEffect("SPPORTAL",[%ra_plane_x%.%ra_plane_y%])
+    Wait(2)
+    MoveGlobal("AR4500","RA#ROD",[%ra_plane_x%.%ra_plane_y%])
+END
+
+// He has arrived: the lost timer must not run out on him later.
+IF
+  Global("RA#EETTobMoved","GLOBAL",1)
+  AreaCheckObject("AR4500","RA#ROD")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#EETTobMoved","GLOBAL",2)
+    Continue()
+END
+
+// Creature case, lost: he was moved but never arrived (see the header).
+IF
+  Global("RA#EETTobMoved","GLOBAL",1)
+  RealGlobalTimerExpired("RA#EETTobLostTimer","GLOBAL")
+  !AreaCheckObject("AR4500","RA#ROD")
+  !Dead("RA#ROD")
+  !InParty("RA#ROD")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#EETTobMoved","GLOBAL",4)
+    CreateVisualEffect("SPPORTAL",[%ra_plane_x%.%ra_plane_y%])
+    CreateCreature("RA#RODT",[%ra_plane_x%.%ra_plane_y%],S)
+END
+
+// Stranger case: never created and never in the party.
+IF
+  Global("RA#Summoned","GLOBAL",1)
+  Global("RA#SpawnPlane","GLOBAL",0)
+  !BeenInParty("RA#ROD")
+  !Dead("RA#ROD")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#SpawnPlane","GLOBAL",1)
+    CreateVisualEffect("SPPORTAL",[%ra_plane_x%.%ra_plane_y%])
+    Wait(2)
+    CreateCreature("RA#RODT",[%ra_plane_x%.%ra_plane_y%],S)
+END

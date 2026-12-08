@@ -1,0 +1,324 @@
+#!/bin/sh
+# Structural checks of the installed BG2:EE component 0 (Shadows of Amn), run by check-install.sh
+# while the mod is installed:
+#
+#   tools/tests/check-install.sh GAME_DIR tools/tests/bg2-files.txt tools/tests/bg2-checks.sh
+#
+# Decompiles from GAME_DIR/override into a temporary folder (the game folder is
+# only read) and asserts that the pieces the in-game checklist relies on are
+# there. Exit 0 = pass; otherwise prints "check: <reason>" lines and exits 1.
+# Later tasks add assertions as they add files.
+set -u
+
+REPO_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+GAME_DIR=${1:-}
+[ -f "$GAME_DIR/chitin.key" ] || { echo "Usage: $0 GAME_DIR" >&2; exit 2; }
+WEIDU="$REPO_DIR/tools/weidu/weidu"
+OV="$GAME_DIR/override"
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+for x in chitin.key data lang; do ln -s "$GAME_DIR/$x" "$WORK/$x"; done
+mkdir "$WORK/out"
+
+FAILED=0
+has() { # FILE FIXED-STRING DESCRIPTION
+  /usr/bin/grep -qF "$2" "$1" || { echo "check: $3"; FAILED=1; }
+}
+hasnot() { # FILE FIXED-STRING DESCRIPTION
+  ! /usr/bin/grep -qF "$2" "$1" || { echo "check: $3"; FAILED=1; }
+}
+
+# Decompile not needed for items and creatures: read the binary fields.
+item_effects() { # FILE: "opcode param2 resource" for equipped and ability effects
+  python3 -I - "$1" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+off, = struct.unpack_from("<I", d, 0x6a)
+hdr_off, hdr_cnt = struct.unpack_from("<I", d, 0x64)[0], struct.unpack_from("<H", d, 0x68)[0]
+total = struct.unpack_from("<H", d, 0x70)[0]
+for h in range(hdr_cnt):
+    total += struct.unpack_from("<H", d, hdr_off + h * 0x38 + 0x1e)[0]
+for i in range(total):
+    o = off + i * 0x30
+    op, = struct.unpack_from("<H", d, o)
+    p1, p2 = struct.unpack_from("<ii", d, o + 4)
+    res = d[o + 0x14:o + 0x1c].split(b"\0", 1)[0].decode("ascii")
+    print(op, p1, p2, res)
+PY
+}
+
+# Creature slots: prints "SLOT RESREF QTY1" for every filled slot.
+cre_items() { # FILE
+  python3 -I - "$1" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+slots, = struct.unpack_from("<I", d, 0x2b8)
+items, = struct.unpack_from("<I", d, 0x2bc)
+for s in range(40):
+    idx, = struct.unpack_from("<H", d, slots + s * 2)
+    if idx == 0xffff:
+        continue
+    o = items + idx * 0x14
+    res = d[o:o + 8].split(b"\0", 1)[0].decode("ascii")
+    q1, = struct.unpack_from("<H", d, o + 10)
+    print(s, res, q1)
+PY
+}
+
+# Creature: Human male Chaotic Good Swashbuckler Thief 8, XP 70000, THAC0 17,
+# saves 12/12/11/15/13, 38 HP (see lib/bg2.tpa). Kit 0x400C0000 at 0x244 (KITLIST
+# SWASHBUCKLER, stored high word first as in every vanilla CRE).
+CRE="$GAME_DIR/override/RA#ROD.CRE"
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$CRE" xp=70000 class=4 alignment=0x31 level=8 thac0=17 \
+  saves=12/12/11/15/13 hp_max=38 script_name=RA#ROD dialog=RA#ROD override_script=RA#ROD \
+  default_script= small_portrait=RA#RODS large_portrait=RA#RODL general=1 \
+  || { echo "check: RA#ROD.CRE fields wrong"; FAILED=1; }
+cre_byte() { od -An -tu1 -j "$1" -N1 "$CRE" | tr -d ' '; }
+[ "$(od -An -tx1 -j $((0x244)) -N4 "$CRE" | tr -d ' ')" = 00000c40 ] || { echo "check: RA#ROD.CRE kit is not Swashbuckler"; FAILED=1; }
+[ "$(cre_byte $((0x272)))" = 1 ] || { echo "check: RA#ROD.CRE race is not human"; FAILED=1; }
+[ "$(cre_byte $((0x275)))" = 1 ] || { echo "check: RA#ROD.CRE gender is not male"; FAILED=1; }
+for pair in 238:16 23a:14 23b:12 23c:18 23d:15 23e:13; do
+  off=${pair%%:*}; want=${pair##*:}
+  [ "$(cre_byte $((0x$off)))" = "$want" ] || { echo "check: RA#ROD.CRE ability at 0x$off is not $want"; FAILED=1; }
+done
+# Thief skills (base points, 215 = 40 + 7 x 25): DI 30, ST 5, OL 70, MS 5, FT 85, PP 15, HS 5.
+[ "$(cre_byte $((0x67)))" -ge 70 ] || { echo "check: RA#ROD.CRE Open Locks below 70"; FAILED=1; }
+[ "$(cre_byte $((0x69)))" -ge 85 ] || { echo "check: RA#ROD.CRE Find Traps below 85"; FAILED=1; }
+cre_items "$CRE" > "$WORK/rod.items"
+/usr/bin/grep -qx '9 RA#LIE2 0' "$WORK/rod.items" || { echo "check: RA#ROD.CRE does not wield RA#LIE2 in weapon slot 1"; FAILED=1; }
+/usr/bin/grep -q '^1 LEAT05 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE does not wear Studded Leather Armor +1 (LEAT05)"; FAILED=1; }
+/usr/bin/grep -q '^10 BOW06 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE has no Shortbow +1 (BOW06) in weapon slot 2"; FAILED=1; }
+[ "$(awk '$2=="AROW01" {n+=$3} END {print n+0}' "$WORK/rod.items")" = 80 ] || { echo "check: RA#ROD.CRE does not carry 80 arrows"; FAILED=1; }
+/usr/bin/grep -q ' POTN08 3$' "$WORK/rod.items" || { echo "check: RA#ROD.CRE lacks 3 Potions of Healing"; FAILED=1; }
+/usr/bin/grep -q ' POTN10 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE lacks a Potion of Invisibility"; FAILED=1; }
+/usr/bin/grep -q ' POTN36 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE lacks a Potion of Master Thievery"; FAILED=1; }
+
+# The Honest Lie +2: restricted to RA#ROD, +10 Open Locks, +1 save vs. spell, Luck once a day.
+LIE="$GAME_DIR/override/RA#LIE2.ITM"
+item_effects "$LIE" > "$WORK/lie.fx"
+/usr/bin/grep -qx '319 0 11 RA#ROD' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no opcode 319 effect naming exactly RA#ROD"; FAILED=1; }
+/usr/bin/grep -qx '90 10 0 ' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no +10 Open Locks equip effect (opcode 90)"; FAILED=1; }
+/usr/bin/grep -qx '37 1 0 ' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no +1 save vs. spell equip effect (opcode 37)"; FAILED=1; }
+/usr/bin/grep -qx '146 8 1 SPWI209' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no once-a-day Luck (146 SPWI209)"; FAILED=1; }
+# Structure: 2 headers (melee, Luck); header 2 is magical (3), 1 charge, recharge flag 0x800,
+# first effect 146 SPWI209; no equip effect is a cast spell.
+python3 -I - "$LIE" > "$WORK/lie.hdr" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+ho, hc = struct.unpack_from("<I", d, 0x64)[0], struct.unpack_from("<H", d, 0x68)[0]
+fo, eq_first, eq_cnt = struct.unpack_from("<I", d, 0x6a)[0], struct.unpack_from("<H", d, 0x6e)[0], struct.unpack_from("<H", d, 0x70)[0]
+print("headers", hc)
+if hc >= 2:
+    o = ho + 0x38
+    first, = struct.unpack_from("<H", d, o + 0x20)
+    charges, = struct.unpack_from("<H", d, o + 0x22)
+    flags, = struct.unpack_from("<I", d, o + 0x26)
+    e = fo + first * 0x30
+    op, = struct.unpack_from("<H", d, e)
+    res = d[e + 0x14:e + 0x1c].split(b"\0", 1)[0].decode("ascii")
+    print("h2", d[o], charges, hex(flags), op, res)
+for i in range(eq_first, eq_first + eq_cnt):
+    print("eq", struct.unpack_from("<H", d, fo + i * 0x30)[0])
+PY
+/usr/bin/grep -qx 'headers 2' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM does not have exactly 2 ability headers"; FAILED=1; }
+/usr/bin/grep -qx 'h2 3 1 0x800 146 SPWI209' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM header 2 is not magical, 1 charge, rests recharge, first effect 146 SPWI209"; FAILED=1; }
+! /usr/bin/grep -qx 'eq 146' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM has an equip effect that casts a spell"; FAILED=1; }
+[ "$(od -An -tu4 -j $((0x60)) -N4 "$LIE" | tr -d ' ')" = 2 ] || { echo "check: RA#LIE2.ITM is not enchanted +2"; FAILED=1; }
+
+# Proficiencies stay within the SWASHBUCKLER column of WEAPPROF.2DA; the kit bonuses
+# of CLABTH04.2DA levels 1-8 are baked in: AC +2, damage +1, THAC0 +1, Set Snare
+# known once and memorized twice.
+(cd "$WORK" && "$WEIDU" --game . --out out --biff-get WEAPPROF.2DA) >"$WORK/biff.log" 2>&1
+[ -s "$WORK/out/WEAPPROF.2DA" ] || { echo "check: could not extract WEAPPROF.2DA"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" profs "$CRE" "$WORK/out/WEAPPROF.2DA" SWASHBUCKLER \
+  || { echo "check: RA#ROD.CRE has a weapon proficiency above its kit limit"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" fx "$CRE" > "$WORK/rod.fx"
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" spells "$CRE" > "$WORK/rod.spells"
+for want in '0 2 0 9' '73 1 0 9' '278 1 0 9'; do
+  [ "$(/usr/bin/grep -cx "$want" "$WORK/rod.fx")" = 1 ] || { echo "check: RA#ROD.CRE must have exactly one kit effect '$want' (opcode value mode timing)"; FAILED=1; }
+done
+[ "$(/usr/bin/grep -cx 'known SPCL412 2' "$WORK/rod.spells")" = 1 ] || { echo "check: RA#ROD.CRE does not know Set Snare (SPCL412, innate) once"; FAILED=1; }
+[ "$(/usr/bin/grep -cx 'mem SPCL412' "$WORK/rod.spells")" = 2 ] || { echo "check: RA#ROD.CRE does not have Set Snare memorized twice"; FAILED=1; }
+
+# Later tasks add assertions below.
+
+# ----------------------------------------------------------------------------
+# Task 3: recruitment at the Docks, post and joined dialogue, NPC table rows.
+# ----------------------------------------------------------------------------
+decomp() { # NAME.EXT in override -> $WORK/out/NAME.d or NAME.baf
+  # WeiDU looks for lang/ in the current directory, so run it inside $WORK.
+  (cd "$WORK" && "$WEIDU" --game . --use-lang en_US --out out "$OV/$1") >"$WORK/decomp.log" 2>&1
+  case "$1" in
+    *.DLG) want="$WORK/out/${1%.DLG}.d" ;;
+    *) want="$WORK/out/${1%.BCS}.baf" ;;
+  esac
+  [ -s "$want" ] || { echo "check: could not decompile $1"; FAILED=1; return 1; }
+}
+
+# NPC tables: post, join and dream files; banter file.
+/usr/bin/grep -qE '^RA#ROD[[:space:]]+RA#RODP[[:space:]]+RA#RODJ[[:space:]]+RA#RODD([[:space:]]|$)' "$OV/PDIALOG.2DA" \
+  || { echo "check: PDIALOG.2DA has no RA#ROD row (RA#RODP RA#RODJ RA#RODD)"; FAILED=1; }
+/usr/bin/grep -qE '^RA#ROD[[:space:]]+RA#RODB([[:space:]]|$)' "$OV/INTERDIA.2DA" \
+  || { echo "check: INTERDIA.2DA has no RA#ROD RA#RODB row"; FAILED=1; }
+
+# The Docks script: the spawn block is the first block, keyed on RA#Spawned and
+# CHAPTER only (no area-entry trigger), and creates Roderick and both collectors.
+if decomp AR0300.BCS; then
+  AR="$WORK/out/AR0300.baf"
+  awk '/^END/ {print; exit} {print}' "$AR" > "$WORK/spawn.block"
+  has "$WORK/spawn.block" 'Global("RA#Spawned","GLOBAL",0)' "AR0300.BCS: the first block is not the RA#Spawned spawn block"
+  has "$WORK/spawn.block" 'GlobalGT("CHAPTER","GLOBAL",' "AR0300.BCS: spawn block is not gated on CHAPTER"
+  has "$WORK/spawn.block" 'CreateCreature("RA#ROD",' "AR0300.BCS: spawn block does not create RA#ROD"
+  has "$WORK/spawn.block" 'CreateCreature("RA#DEBT1",' "AR0300.BCS: spawn block does not create RA#DEBT1"
+  has "$WORK/spawn.block" 'CreateCreature("RA#DEBT2",' "AR0300.BCS: spawn block does not create RA#DEBT2"
+  has "$WORK/spawn.block" 'SetGlobal("RA#Spawned","GLOBAL",1)' "AR0300.BCS: spawn block does not set RA#Spawned"
+  for bad in OnCreation AreaCheck Entered 'See(' Range InParty; do
+    hasnot "$WORK/spawn.block" "$bad" "AR0300.BCS: spawn block has an area-entry style trigger ($bad)"
+  done
+  if /usr/bin/grep -qi '^~ED_ELARA/ED_ELARA.TP2~' "$GAME_DIR/WeiDU.log" 2>/dev/null; then
+    has "$AR" 'ED#E2CarNote' "AR0300.BCS lost Elara's ED#E2 blocks (ED_Elara is installed)"
+  fi
+  [ "$(/usr/bin/grep -c 'RA#Spawned' "$AR")" -le 2 ] || { echo "check: AR0300.BCS has the RA#Spawned block more than once"; FAILED=1; }
+fi
+
+# Pre-join dialogue and the debt collectors' states.
+for f in RA#ROD.DLG RA#DEBT.DLG RA#RODP.DLG RA#RODJ.DLG RA#RODB.DLG; do decomp "$f"; done
+D="$WORK/out"
+python3 -I "$REPO_DIR/tools/tests/dlg_outcomes.py" 1,2,3,4,5,6 "$D/RA#DEBT.d" "$D/RA#ROD.d" \
+  || { echo "check: a recruitment outcome does not set RA#Recruit or never reaches JoinParty()"; FAILED=1; }
+for n in 1 2 3 4 6; do
+  cat "$D/RA#DEBT.d" "$D/RA#ROD.d" | /usr/bin/grep -qF "SetGlobal(\"RA#Recruit\",\"GLOBAL\",$n)" \
+    || { echo "check: nothing sets RA#Recruit to $n"; FAILED=1; }
+done
+has "$D/RA#DEBT.d" 'CheckStatGT(Player1,' "RA#DEBT.d: mediation has no Charisma check"
+/usr/bin/grep -qE 'CheckStatGT\(Player1,[0-9]+,CHR\)' "$D/RA#DEBT.d" || { echo "check: mediation check is not Charisma"; FAILED=1; }
+has "$D/RA#DEBT.d" 'PartyGoldGT(' "RA#DEBT.d: the bribe reply has no PartyGoldGT"
+# Hobb at RA#Scene 1 (talk broken off): a starting state with the Scene 1 trigger offers the choice.
+tr '\n' ' ' < "$D/RA#DEBT.d" | /usr/bin/grep -qE 'IF ~[[:space:]]*Global\("RA#Scene","GLOBAL",1\)[[:space:]]*~ THEN BEGIN' \
+  || { echo "check: RA#DEBT.d has no starting state for RA#Scene 1 (debt_hub)"; FAILED=1; }
+has "$D/RA#DEBT.d" 'DestroyGold(' "RA#DEBT.d: the payment does not DestroyGold"
+has "$D/RA#DEBT.d" 'TakePartyGold(300)' "RA#DEBT.d: the bribe reply does not take the bribe (config: ra_bribe 300)"
+has "$D/RA#DEBT.d" 'SetGlobal("RA#Exposed","GLOBAL",1)' "RA#DEBT.d: exposing the cheat does not set RA#Exposed"
+has "$D/RA#ROD.d" 'SetGlobal("RA#Met","GLOBAL",1)' "RA#ROD.d: first talk does not set RA#Met"
+has "$D/RA#ROD.d" 'JoinParty()' "RA#ROD.d: no JoinParty()"
+has "$D/RA#ROD.d" 'SetGlobal("RA#KickedOut","GLOBAL",0)' "RA#ROD.d: joining does not clear RA#KickedOut"
+
+# Post dialogue: rejoin, wait here (nothing moves), go back to the Sea's Bounty (AR0313).
+has "$D/RA#RODP.d" 'JoinParty()' "RA#RODP.d: no rejoin"
+has "$D/RA#RODP.d" 'SetGlobal("RA#KickedOut","GLOBAL",1)' "RA#RODP.d: waiting does not set RA#KickedOut"
+[ "$(/usr/bin/grep -c 'MoveGlobal(' "$D/RA#RODP.d")" = 1 ] || { echo "check: RA#RODP.d must have exactly one MoveGlobal (go back to the Sea's Bounty)"; FAILED=1; }
+has "$D/RA#RODP.d" 'MoveGlobal("AR0313",Myself,[480.576])' "RA#RODP.d: go back does not move him to ra_wait_area (AR0313 480.576)"
+/usr/bin/grep -qE '!Global\("CHAPTER","GLOBAL",[0-9]+\)' "$D/RA#RODP.d" || { echo "check: RA#RODP.d: wait here is not closed in chapters 4 and 5"; FAILED=1; }
+
+# Scripts: the collectors start the scene, leave, and fight; Roderick finishes it.
+decomp RA#DEBT.BCS && {
+  B="$WORK/out/RA#DEBT.baf"
+  has "$B" 'StartDialogNoSet([PC])' "RA#DEBT.BCS: collector does not start the scene"
+  has "$B" 'Range([PC],10)' "RA#DEBT.BCS: scene start has no range"
+  has "$B" 'EscapeArea()' "RA#DEBT.BCS: collectors never leave"
+  has "$B" 'GlobalTimerExpired("RA#WalkTimer","GLOBAL")' "RA#DEBT.BCS: no walk-away timer"
+  has "$B" 'SetGlobal("RA#Recruit","GLOBAL",5)' "RA#DEBT.BCS: walk-away never sets RA#Recruit 5"
+  has "$B" 'GlobalTimerExpired("RA#FightTimer","GLOBAL")' "RA#DEBT.BCS: collectors stay hostile forever (no fight timer)"
+}
+decomp RA#ROD.BCS && {
+  B="$WORK/out/RA#ROD.baf"
+  has "$B" 'StartDialogNoSet([PC])' "RA#ROD.BCS: Roderick never starts his offer"
+  has "$B" 'Exists("RA#DEBT1")' "RA#ROD.BCS: scene end is not tied to the collectors"
+  has "$B" 'Dead("RA#DEBT2")' "RA#ROD.BCS: scene end ignores dead collectors"
+}
+
+# Collectors: low-level human fighters, no joinable settings.
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT1.CRE" script_name=RA#DEBT1 dialog=RA#DEBT override_script=RA#DEBT general=1 ea=128 \
+  || { echo "check: RA#DEBT1.CRE fields wrong"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT2.CRE" script_name=RA#DEBT2 dialog= override_script=RA#DEBT general=1 ea=128 \
+  || { echo "check: RA#DEBT2.CRE fields wrong"; FAILED=1; }
+[ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT1.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT1.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
+[ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT2.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT2.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
+
+# Read-only, whichever of the two mods is installed: nothing of Roderick's sets or
+# raises a global or timer of Elara's or Isolde's (sources are checked, not the
+# installed files, so this runs with Elara only, Isolde only, both or neither).
+if /usr/bin/grep -rEq '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("(ED|IS)#' "$REPO_DIR/RA_Roderick" --include='*.d' --include='*.baf' --include='*.tpa'; then
+  echo "check: Roderick's sources write an ED# or IS# global or timer"; FAILED=1
+fi
+
+# ----------------------------------------------------------------------------
+# Task 6: the twelve banters with Elara (bg2/dlg/elara.d), only when Elara's
+# banter file exists. They never write an ED# global; Roderick reads them only.
+# ----------------------------------------------------------------------------
+if [ -f "$OV/ED#E2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ELARA_DV='ED#ELARA'; CH3=15; else ELARA_DV='ED#E2'; CH3=3; fi
+  decomp ED#E2B.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/banter_states.py" RA#BElara ED#E2B ED#E2RomActive "$ELARA_DV" "$CH3" 1200 \
+      "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    # Banter 12 branches on her romance: variant for 1 and for every other value.
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" elara "$WORK/out/ED#E2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    pos=$(/usr/bin/grep -cE '(^|[^!])Global\("ED#E2RomActive","GLOBAL",1\)' "$WORK/out/RA#RODB.d")
+    neg=$(/usr/bin/grep -cF '!Global("ED#E2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no ED#E2RomActive 1 / not 1 branch"; FAILED=1; }
+  }
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("(ED|IS)#' "$WORK/out/RA#RODB.d" || { echo "check: RA#RODB.DLG writes an ED# or IS# global"; FAILED=1; }
+  /usr/bin/grep -qE '^@4000 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_elara.tra" || { echo "check: tra/english/bg2_elara.tra has no @4000"; FAILED=1; }
+else
+  echo "note: ED#E2B.DLG not in override: Elara banter checks skipped"
+fi
+
+# ----------------------------------------------------------------------------
+# Task 7: the twelve banters with Isolde (bg2/dlg/isolde.d), only when her
+# banter file exists. Roderick reads IS#I2RomActive and never writes an IS# global
+# or reads her rivalry globals.
+# ----------------------------------------------------------------------------
+if [ -f "$OV/IS#I2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ISOLDE_DV='IS#ISOL'; CH3=15; else ISOLDE_DV='IS#I2'; CH3=3; fi
+  decomp IS#I2B.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/banter_states.py" RA#BIsolde IS#I2B IS#I2RomActive "$ISOLDE_DV" "$CH3" 1200 \
+      "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" isolde "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    # Banter 12 branches on her romance: variant for 1 and for every other value.
+    pos=$(/usr/bin/grep -cE '(^|[^!])Global\("IS#I2RomActive","GLOBAL",1\)' "$WORK/out/RA#RODB.d")
+    neg=$(/usr/bin/grep -cF '!Global("IS#I2RomActive","GLOBAL",1)' "$WORK/out/RA#RODB.d")
+    [ "$pos" -ge 2 ] && [ "$neg" -ge 1 ] || { echo "check: RA#RODB: banter 12 has no IS#I2RomActive 1 / not 1 branch"; FAILED=1; }
+  }
+  ! /usr/bin/grep -qE '(SetGlobal|IncrementGlobal|SetGlobalTimer|RealSetGlobalTimer)\("IS#' "$WORK/out/RA#RODB.d" \
+    || { echo "check: RA#RODB.DLG writes an IS# global"; FAILED=1; }
+  /usr/bin/grep -qE '^@4300 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_isolde.tra" || { echo "check: tra/english/bg2_isolde.tra has no @4300"; FAILED=1; }
+else
+  echo "note: IS#I2B.DLG not in override: Isolde banter checks skipped"
+fi
+
+# ----------------------------------------------------------------------------
+# Task 8: the four three-way banters (bg2/dlg/trio.d), only when both banter
+# files exist. They read RA#BElara and RA#BIsolde and write only RA#BTrio and
+# RA#BTrioTimer. Without both mods the installer prints the note @10 and the
+# checks skip. (The case of only one mod installed is covered by the static
+# check below: the tpa compiles trio.d only if both files exist.)
+# ----------------------------------------------------------------------------
+if [ -f "$OV/ED#E2B.DLG" ] && [ -f "$OV/IS#I2B.DLG" ]; then
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then ELARA_DV='ED#ELARA'; ISOLDE_DV='IS#ISOL'; else ELARA_DV='ED#E2'; ISOLDE_DV='IS#I2'; fi
+  decomp ED#E2B.DLG && decomp IS#I2B.DLG && decomp RA#RODB.DLG && {
+    python3 -I "$REPO_DIR/tools/tests/trio_states.py" "$ELARA_DV" "$ISOLDE_DV" 1200 \
+      "$WORK/out/ED#E2B.d" "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+    python3 -I "$REPO_DIR/tools/tests/banter_speakers.py" trio \
+      "$WORK/out/ED#E2B.d" "$WORK/out/IS#I2B.d" "$WORK/out/RA#RODB.d" || FAILED=1
+  }
+  /usr/bin/grep -qE '^@4600 ' "$REPO_DIR/RA_Roderick/tra/english/bg2_trio.tra" || { echo "check: tra/english/bg2_trio.tra has no @4600"; FAILED=1; }
+else
+  echo "note: ED#E2B.DLG and IS#I2B.DLG are not both in override: three-way banter checks skipped"
+fi
+# Static: the tpa compiles trio.d only when BOTH banter files exist, and prints the
+# skip note @10 otherwise.
+/usr/bin/grep -qE 'FILE_EXISTS_IN_GAME ~ED#E2B\.DLG~[[:space:]]+AND[[:space:]]+FILE_EXISTS_IN_GAME ~IS#I2B\.DLG~' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" \
+  || { echo "check: lib/bg2.tpa does not compile trio.d only if both ED#E2B.DLG and IS#I2B.DLG exist"; FAILED=1; }
+/usr/bin/grep -qE '^@10 ' "$REPO_DIR/RA_Roderick/tra/english/setup.tra" || { echo "check: setup.tra has no @10 (trio skip note)"; FAILED=1; }
+
+# Roderick never reads or writes Isolde's rivalry globals (IS#Riv...).
+if /usr/bin/grep -rq 'IS#Riv' "$REPO_DIR/RA_Roderick" "$REPO_DIR/tools/tests" --exclude=bg2-checks.sh; then
+  echo "check: a Roderick file mentions an IS#Riv global"; FAILED=1
+fi
+
+# No @number is defined in two tra files (WeiDU keeps only one of them).
+dups=$(cat "$REPO_DIR"/RA_Roderick/tra/english/*.tra | /usr/bin/grep -oE '^@[0-9]+' | sort | uniq -d | tr '\n' ' ')
+[ -z "$dups" ] || { echo "check: tra strings defined twice: $dups"; FAILED=1; }
+
+exit $FAILED

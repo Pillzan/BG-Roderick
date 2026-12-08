@@ -1,0 +1,41 @@
+// Roderick Ashford - code shared by every component.
+
+// Copies the three portraits into override/. "stem" is the resource stem.
+DEFINE_ACTION_FUNCTION RA_PORTRAITS
+  STR_VAR stem = ~RA#ROD~
+BEGIN
+  ACTION_FOR_EACH ra_size IN L M S BEGIN
+    ACTION_IF FILE_EXISTS ~RA_Roderick/portraits/%stem%%ra_size%.bmp~ BEGIN
+      COPY ~RA_Roderick/portraits/%stem%%ra_size%.bmp~
+           ~override/%stem%%ra_size%.BMP~
+    END
+  END
+END
+
+// Adds a BAF block to the top of an area's own script, whichever mod got there
+// first. "area" is the area resource, "baf" the file in the mod folder; it is
+// compiled with EVALUATE_BUFFER (%ra_*% come from lib/config.tpa). The script
+// is named in the ARE header (0x94); if the header names none, the area name is
+// written there. EXTEND_TOP puts the block first, ahead of other mods' blocks
+// (Elara's map note in AR0300 among them); if the area has no script yet, the
+// file is created from the block.
+DEFINE_ACTION_FUNCTION RA_AREA_BLOCK
+  STR_VAR area = ~~
+          baf  = ~~
+BEGIN
+  COPY_EXISTING ~%area%.ARE~ ~override~
+    READ_ASCII 0x94 ra_area_script (8) NULL
+    BUT_ONLY
+  ACTION_IF (~%ra_area_script%~ STRING_EQUAL ~~) BEGIN
+    COPY_EXISTING ~%area%.ARE~ ~override~
+      WRITE_ASCIIE 0x94 ~%area%~ #8
+    OUTER_SPRINT ra_area_script ~%area%~
+  END
+  ACTION_IF (FILE_EXISTS_IN_GAME ~%ra_area_script%.BCS~) BEGIN
+    EXTEND_TOP ~%ra_area_script%.BCS~ ~%baf%~ EVALUATE_BUFFER
+  END ELSE BEGIN
+    COPY ~%baf%~ ~override/%ra_area_script%.BCS~
+      EVALUATE_BUFFER
+      COMPILE_BAF_TO_BCS
+  END
+END
