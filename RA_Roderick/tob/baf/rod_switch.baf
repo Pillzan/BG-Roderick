@@ -1,0 +1,29 @@
+// EET only: added to the top of his SoA override script RA#ROD.BCS by
+// lib/eet.tpa (EXTEND_TOP, EVALUATE_BUFFER). EET's 25DIALOG.2DA has no column
+// for a ToB override script, so a Roderick carried over from SoA (in the
+// party, or dismissed and moved to the pocket plane) is given RA#ROD25 here,
+// as soon as the chapter is one of Throne of Bhaal's (every chapter above the
+// last one of SoA, lib/platform.tpa ra_ch_7).
+//   In the party   his ToB joined dialogue (RA#R25J).
+//   Not in it      his ToB post dialogue (RA#R25P): the greeting of a Roderick
+//                  the Fate Spirit brought (RA#Summoned 1), dismissal and
+//                  rejoining, with the same globals as his SoA post dialogue.
+// The dialogue is set first: RA#ROD25's greeting (StartDialogNoSet) must find
+// RA#R25P. ChangeAIScript replaces this script, so each block runs once.
+IF
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+  InParty(Myself)
+THEN
+  RESPONSE #100
+    SetDialogue("RA#R25J")
+    ChangeAIScript("RA#ROD25",OVERRIDE)
+END
+
+IF
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+  !InParty(Myself)
+THEN
+  RESPONSE #100
+    SetDialogue("RA#R25P")
+    ChangeAIScript("RA#ROD25",OVERRIDE)
+END

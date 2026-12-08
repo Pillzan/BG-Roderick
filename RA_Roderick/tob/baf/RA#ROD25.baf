@@ -7,6 +7,19 @@
 //                  in a ToB party (no second copy can be summoned)
 //   RA#SpawnPlane  1 once AR4500 has created RA#RODT
 
+// The Honest Lie is unique. A Roderick the Fate Spirit brings (RA#Summoned 1,
+// not yet in the party) whose copy would be a second one, because the party
+// already carries RA#LIE2, gives his up. Continue() lets the blocks below run.
+IF
+  Global("RA#Summoned","GLOBAL",1)
+  !InParty(Myself)
+  PartyHasItem("RA#LIE2")
+THEN
+  RESPONSE #100
+    DestroyItem("RA#LIE2")
+    Continue()
+END
+
 // In a ToB party: the Fate Spirit no longer offers him (the carried-over
 // Roderick was never summoned, so RA#Summoned is still 0).
 IF

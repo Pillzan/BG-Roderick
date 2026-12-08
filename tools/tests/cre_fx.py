@@ -38,7 +38,7 @@ def main(argv):
     elif argv[1] == "spells":
         ko, kc = struct.unpack_from("<II", d, 0x2A0)
         for i in range(kc):
-            o = ko + i * 16
+            o = ko + i * 12
             res = d[o:o + 8].split(b"\0", 1)[0].decode("ascii")
             print("known", res, struct.unpack_from("<H", d, o + 10)[0])
         mo, mc = struct.unpack_from("<II", d, 0x2B0)

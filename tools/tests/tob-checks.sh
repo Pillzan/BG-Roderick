@@ -121,14 +121,10 @@ if decomp AR4500.BCS; then
   has "$WORK/ar4500.ra" 'Global("RA#SpawnPlane","GLOBAL",0)' "AR4500.BCS: block can run twice (no RA#SpawnPlane guard)"
   has "$WORK/ar4500.ra" 'CreateCreature("RA#RODT",[1999.1218],S)' "AR4500.BCS: block does not create RA#RODT at the summoning point"
   has "$WORK/ar4500.ra" 'SetGlobal("RA#SpawnPlane","GLOBAL",1)' "AR4500.BCS: block does not set RA#SpawnPlane"
-  # Two exclusive blocks (both guarded by RA#SpawnPlane 0): with the sword in the
-  # party his copy of RA#LIE2 is destroyed, without it he keeps it.
-  [ "$(/usr/bin/grep -c 'CreateCreature("RA#RODT"' "$B")" = 2 ] || { echo "check: AR4500.BCS must create RA#RODT in exactly two blocks (with and without RA#LIE2 in the party)"; FAILED=1; }
-  [ "$(/usr/bin/grep -c 'Global("RA#SpawnPlane","GLOBAL",0)' "$B")" = 2 ] || { echo "check: AR4500.BCS: both RA#RODT blocks need the RA#SpawnPlane 0 guard"; FAILED=1; }
-  has "$WORK/ar4500.ra" 'PartyHasItem("RA#LIE2")' "AR4500.BCS: no block tests PartyHasItem(RA#LIE2)"
-  has "$WORK/ar4500.ra" '!PartyHasItem("RA#LIE2")' "AR4500.BCS: no block for a party without RA#LIE2"
-  has "$WORK/ar4500.ra" 'ActionOverride("RA#ROD",DestroyItem("RA#LIE2"))' "AR4500.BCS: his copy of RA#LIE2 is not destroyed when the party has the sword"
-  [ "$(/usr/bin/grep -c 'DestroyItem("RA#LIE2")' "$B")" = 1 ] || { echo "check: AR4500.BCS must destroy RA#LIE2 in exactly one block"; FAILED=1; }
+  # One block: the sword is dealt with by RA#ROD25.BCS, so AR4500 never names it.
+  [ "$(/usr/bin/grep -c 'CreateCreature("RA#RODT"' "$B")" = 1 ] || { echo "check: AR4500.BCS must create RA#RODT in exactly one block"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'Global("RA#SpawnPlane","GLOBAL",0)' "$B")" = 1 ] || { echo "check: AR4500.BCS: the RA#RODT block needs the RA#SpawnPlane 0 guard"; FAILED=1; }
+  hasnot "$B" 'RA#LIE2' "AR4500.BCS must not name RA#LIE2 (RA#ROD25.BCS removes the duplicate)"
   if /usr/bin/grep -qi '^~IS_ISOLDE/IS_ISOLDE.TP2~' "$GAME_DIR/WeiDU.log" 2>/dev/null; then
     has "$B" 'IS#I2Summoned' "AR4500.BCS lost Isolde's block (IS_Isolde is installed)"
   fi
@@ -156,6 +152,10 @@ if decomp RA#ROD25.BCS; then
   has "$B" 'SetGlobal("RA#Summoned","GLOBAL",2)' "RA#ROD25.BCS: a ToB party member is not marked RA#Summoned 2"
   has "$B" 'StartDialogNoSet(Player1)' "RA#ROD25.BCS: the summoned creature does not greet the player"
   has "$B" 'Global("RA#Summoned","GLOBAL",1)' "RA#ROD25.BCS: greeting is not keyed on RA#Summoned 1"
+  # The Honest Lie is unique: the first block removes his copy when the party has one,
+  # and lets the blocks below run (Continue).
+  python3 -I "$REPO_DIR/tools/tests/baf_blocks.py" first "$B" 'Global("RA#Summoned","GLOBAL",1)' '!InParty(Myself)' 'PartyHasItem("RA#LIE2")' 'DestroyItem("RA#LIE2")' 'Continue()' \
+    || { echo "check: RA#ROD25.BCS: first block is not the duplicate-sword removal (RA#Summoned 1, !InParty, PartyHasItem RA#LIE2, DestroyItem, Continue)"; FAILED=1; }
 fi
 
 exit $FAILED

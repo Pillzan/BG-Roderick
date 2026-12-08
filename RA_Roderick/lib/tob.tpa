@@ -13,7 +13,8 @@
 // Patched in place and restored on uninstall (BG2:EE only): PDIALOG.2DA and
 // INTERDIA.2DA (his rows, added by component 0), FATESP.DLG and AR4500.BCS.
 // On EET the ToB rows are 25DIALOG.2DA and 25BANTER.2DA, and the Fate Spirit
-// and the pocket plane move the Roderick who exists; a later task adds them.
+// and the pocket plane move the Roderick who exists: lib/eet.tpa writes them
+// (tob/dlg/eet_fatesp.d, tob/baf/eet_ar4500.baf, tob/baf/rod_switch.baf).
 
 // -----------------------------------------------------------------------------
 // Dialogue and scripts

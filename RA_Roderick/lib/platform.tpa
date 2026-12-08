@@ -21,7 +21,9 @@
 // (EET numbers its chapters on from Baldur's Gate and Siege of Dragonspear;
 // the same offset as Isolde's is_ch_<n>). Only the chapters the dialogue
 // needs are defined: 1 (the spawn waits for chapter 2), 4 (Brynnlaw and
-// Spellhold) and 5 (the Underdark), where "wait here" has no way back.
+// Spellhold) and 5 (the Underdark), where "wait here" has no way back, and 7
+// (the last chapter of Shadows of Amn: Throne of Bhaal is every chapter above
+// it, which tob/baf/rod_switch.baf tests on EET).
 //
 // The script names of the other two NPCs are those their mods give them on
 // each platform (see their CROSSMOD.md files).
@@ -41,3 +43,4 @@ END
 OUTER_SET ra_ch_1 = is_eet ? 13 : 1
 OUTER_SET ra_ch_4 = is_eet ? 16 : 4
 OUTER_SET ra_ch_5 = is_eet ? 17 : 5
+OUTER_SET ra_ch_7 = is_eet ? 19 : 7

@@ -3,25 +3,11 @@
 // creates KELDOR14, JAHEI14 and the other vanilla joiners). A Roderick left
 // behind in SoA does not carry into ToB, so a new one (RA#RODT, same script
 // name) is made, as the vanilla game does for its own companions.
-// The Honest Lie is unique: if the party already carries RA#LIE2, his copy is
-// destroyed (the first block); otherwise he keeps it (the second).
+// The Honest Lie is unique: if the party already carries RA#LIE2, the new
+// Roderick's copy is destroyed by his own ToB script (tob/baf/RA#ROD25.baf).
 IF
   Global("RA#Summoned","GLOBAL",1)
   Global("RA#SpawnPlane","GLOBAL",0)
-  PartyHasItem("RA#LIE2")
-THEN
-  RESPONSE #100
-    CreateVisualEffect("SPPORTAL",[1999.1218])
-    Wait(2)
-    CreateCreature("RA#RODT",[1999.1218],0)
-    ActionOverride("RA#ROD",DestroyItem("RA#LIE2"))
-    SetGlobal("RA#SpawnPlane","GLOBAL",1)
-END
-
-IF
-  Global("RA#Summoned","GLOBAL",1)
-  Global("RA#SpawnPlane","GLOBAL",0)
-  !PartyHasItem("RA#LIE2")
 THEN
   RESPONSE #100
     CreateVisualEffect("SPPORTAL",[1999.1218])

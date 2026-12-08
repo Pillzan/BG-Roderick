@@ -1,3 +1,44 @@
-// Roderick Ashford - EET-only content: NPC table rows (PDIALOG, 25DIALOG,
-// INTERDIA, 25BANTER) keyed RA#ROD. Needs lib/bg2.tpa and lib/tob.tpa to run
-// first. Later tasks fill this file.
+// Roderick Ashford - EET-only content: NPC table rows, the switch to his ToB
+// script, and the Fate Spirit and pocket plane that move the Roderick who
+// exists. Runs last in component 2, after lib/bg2.tpa and lib/tob.tpa, which
+// leave the tables, FATESP.DLG and AR4500.BCS alone on EET (ACTION_IF NOT
+// is_eet).
+//
+// One row key, RA#ROD, serves both parts of EET's Shadows of Amn and Throne
+// of Bhaal. The engine picks the table of the current campaign (CAMPAIGN.2DA):
+//
+//   Table      Post       Join       Dream
+//   PDIALOG    RA#RODP    RA#RODJ    RA#RODD    (SoA)
+//   25DIALOG   RA#R25P    RA#R25J    RA#RODD    (ToB)
+//
+//   Banters: INTERDIA -> RA#RODB, 25BANTER -> RA#R25B.
+//
+// Roderick has no Baldur's Gate or Siege of Dragonspear content, so there are no
+// BGDIALOG, BDDIALOG, BGBANTER or BDBANTER rows. The engine reads missing
+// trailing columns as empty: PDIALOG's own 25 columns stay empty. EET_end,
+// installed after this mod, merges the join files of the row key into the first
+// (RA#RODJ; RA#R25J is appended to it and the 25DIALOG column then names
+// RA#RODJ), and fills in rows other tables lack.
+// -----------------------------------------------------------------------------
+APPEND ~PDIALOG.2DA~  ~RA#ROD          RA#RODP           RA#RODJ           RA#RODD~
+  UNLESS ~^RA#ROD[ %TAB%]~
+APPEND ~25DIALOG.2DA~ ~RA#ROD          RA#R25P           RA#R25J           RA#RODD~
+  UNLESS ~^RA#ROD[ %TAB%]~
+APPEND ~INTERDIA.2DA~ ~RA#ROD  RA#RODB~
+  UNLESS ~^RA#ROD[ %TAB%]~
+APPEND ~25BANTER.2DA~ ~RA#ROD  RA#R25B~
+  UNLESS ~^RA#ROD[ %TAB%]~
+
+// -----------------------------------------------------------------------------
+// ToB on EET. 25DIALOG.2DA has no override-script column, so a carried-over
+// Roderick reaches RA#ROD25 through the switch on top of RA#ROD.BCS.
+// -----------------------------------------------------------------------------
+EXTEND_TOP ~RA#ROD.BCS~ ~RA_Roderick/tob/baf/rod_switch.baf~ EVALUATE_BUFFER
+
+// The ToB XP floor on top of RA#ROD25.BCS (compiled by lib/tob.tpa).
+EXTEND_TOP ~RA#ROD25.BCS~ ~RA_Roderick/tob/baf/eet_tob_xp.baf~
+
+// The Fate Spirit's reply and the pocket plane: the Roderick who exists is
+// moved, RA#RODT is created only if he never was.
+COMPILE EVALUATE_BUFFER ~RA_Roderick/tob/dlg/eet_fatesp.d~
+EXTEND_TOP ~AR4500.BCS~ ~RA_Roderick/tob/baf/eet_ar4500.baf~ EVALUATE_BUFFER

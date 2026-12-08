@@ -363,13 +363,15 @@ COPY ~RA_Roderick/bg2/baf/RA#RODD.baf~ ~override/RA#RODD.BCS~
 // -----------------------------------------------------------------------------
 // NPC registration: post, join and dream files, and the banter file, keyed by
 // the script name. The Throne of Bhaal (25*) columns are left empty here; the
-// engine reads missing trailing columns as empty. On EET a later task writes
-// the tables in lib/eet.tpa instead.
+// engine reads missing trailing columns as empty. On EET lib/eet.tpa writes
+// the tables instead (PDIALOG, 25DIALOG, INTERDIA and 25BANTER).
 // -----------------------------------------------------------------------------
-APPEND ~PDIALOG.2DA~ ~RA#ROD        RA#RODP            RA#RODJ           RA#RODD~
-  UNLESS ~^RA#ROD[ %TAB%]~
-APPEND ~INTERDIA.2DA~ ~RA#ROD      RA#RODB~
-  UNLESS ~^RA#ROD[ %TAB%]~
+ACTION_IF (NOT is_eet) BEGIN
+  APPEND ~PDIALOG.2DA~ ~RA#ROD        RA#RODP            RA#RODJ           RA#RODD~
+    UNLESS ~^RA#ROD[ %TAB%]~
+  APPEND ~INTERDIA.2DA~ ~RA#ROD      RA#RODB~
+    UNLESS ~^RA#ROD[ %TAB%]~
+END
 
 // -----------------------------------------------------------------------------
 // Spawn (once per game, guarded by RA#Spawned): Roderick and the collectors in
