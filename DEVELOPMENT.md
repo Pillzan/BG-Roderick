@@ -12,9 +12,11 @@ RA_Roderick/
     platform.tpa         BG2:EE vs EET variables (script names of Elara and Isolde, chapter offsets); includes config.tpa
     shared.tpa           RA_PORTRAITS, RA_AREA_BLOCK (adds a block to an area's script)
     bg2.tpa              creature, sword, collectors, dialogue, scripts, NPC rows, spawn (components 0 and 2)
+    quest.tpa            the quest The Price of Freedom: RA_QUEST_CRE, Voss, RA#NOTE1 (included at the end of bg2.tpa)
     tob.tpa              RA#RODT, ToB dialogue and script, Fate Spirit, pocket plane (components 1 and 2)
     eet.tpa              EET-only: 25DIALOG/25BANTER rows, the switch to the ToB script, EET Fate Spirit and pocket plane
   bg2/dlg/               RA#ROD.d, RA#RODP.d, RA#RODJ.d, RA#RODB.d, elara.d, isolde.d, trio.d
+  bg2/quest/             the quest: rod_quest.d (letter talk, APPENDed to RA#RODJ), voss.d, voss.baf, ar0313.baf
   bg2/baf/               RA#ROD.baf, RA#RODD.baf, debt.baf, spawn.baf
   tob/dlg/               RA#R25.d, fatesp.d, eet_fatesp.d
   tob/baf/               RA#ROD25.baf, ar4500.baf, eet_ar4500.baf, eet_tob_xp.baf, rod_switch.baf
@@ -57,12 +59,17 @@ All player-visible text is in `tra/english/*.tra`; none in `.tp2`, `.tpa`, `.d` 
 | `@4000-@4299` | `bg2_elara.tra` | banters with Elara |
 | `@4300-@4599` | `bg2_isolde.tra` | banters with Isolde |
 | `@4600-@4799` | `bg2_trio.tra` | three-way banters |
+| `@5000-@5999` | `quest.tra` | the quest The Price of Freedom (@5000 names, @5010-@5099 the letter, @5100-@5199 Voss, @5800 items) |
 
 The test scripts check that every `@n` resolves and that no number occurs twice.
 
 ## Globals
 
 All `GLOBAL`. The ones other mods may read are in `CROSSMOD.md`. Internal ones: `RA#Scene` (the state of the Docks scene: 0 not begun, 1 talking, 2 settled peacefully, 3 fight, 4 walked away, 5 over), `RA#Exposed`, `RA#MedFailed`, `RA#SpawnPlane`, `RA#BElaraTimer`, `RA#BIsoldeTimer`, `RA#BTrioTimer` (real-time timers), `RA#WalkTimer`, `RA#FightTimer`, `RA#FightTimerOn`, and for EET `RA#EETTobMoved`, `RA#EETTobXP`, `RA#EETTobLostTimer`. `RA#Leaving` is a `LOCALS` variable of the collectors.
+
+## The quest The Price of Freedom (in progress)
+
+`RA#PoF` is the progress (0 not begun, 1 the letter told and Voss created in AR0313, 2 Voss's lead given; steps 3-9 follow). `RA#PoFTimerOn` and the game-time timer `RA#PoFStart` (two days) delay the start; `RA#PoFRetry` and `RA#PoFVossTimer` are real-time timers that keep a broken-off talk from restarting at once. Every quest block carries `%ra_q_pause_ok%` (no block fires in chapters 4 and 5) and every spawn is guarded by a `RA#PoF` value and `!Exists`/`!Dead`. `RA_QUEST_CRE` (lib/quest.tpa) makes the quest creatures. `ra_ch_2` and `ra_ch_6` are in `lib/platform.tpa`.
 
 ## The Docks scene
 

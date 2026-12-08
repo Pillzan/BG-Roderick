@@ -398,6 +398,7 @@ END ELSE BEGIN
 END
 
 COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~
+  EVALUATE_BUFFER                       // the quest blocks hold %ra_*% values
   COMPILE_BAF_TO_BCS
 COPY ~RA_Roderick/bg2/baf/debt.baf~    ~override/RA#DEBT.BCS~
   COMPILE_BAF_TO_BCS
@@ -423,3 +424,8 @@ END
 // in the same script; EXTEND_TOP works in either install order.
 // -----------------------------------------------------------------------------
 LAF RA_AREA_BLOCK STR_VAR area = EVAL ~%ra_spawn_area%~ baf = ~RA_Roderick/bg2/baf/spawn.baf~ END
+
+// -----------------------------------------------------------------------------
+// The quest The Price of Freedom (lib/quest.tpa): the letter, Voss, ... .
+// -----------------------------------------------------------------------------
+INCLUDE ~RA_Roderick/lib/quest.tpa~

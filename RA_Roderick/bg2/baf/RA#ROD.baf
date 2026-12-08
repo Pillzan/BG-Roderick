@@ -83,3 +83,63 @@ THEN
   RESPONSE #100
     StartDialogueNoSet([PC])
 END
+
+// ---------------------------------------------------------------------------
+// The quest The Price of Freedom (bg2/quest/, lib/quest.tpa). These blocks run
+// while he is in the party; the file is compiled with EVALUATE_BUFFER, so
+// %ra_ch_2_less% (lib/platform.tpa) and %ra_q_pause_ok% (no block fires in
+// chapters 4 and 5) are filled in. RA#PoF is the quest's progress (0 not
+// started, 1 the letter told, 2 Voss's lead given, ...).
+// ---------------------------------------------------------------------------
+
+// The first time he is in the party with the quest not begun: the start timer
+// runs for two game days. RA#PoFTimerOn guards it, because a timer nobody set
+// counts as expired.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",0)
+  Global("RA#PoFTimerOn","GLOBAL",0)
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoFTimerOn","GLOBAL",1)
+    SetGlobalTimer("RA#PoFStart","GLOBAL",TWO_DAYS)
+END
+
+// Step 1: two days after he first joined, in chapter 2 or later, in a city
+// area, nothing going on: he opens the talk about Voss's letter (his joined
+// dialogue, bg2/quest/rod_quest.d, sets RA#PoF to 1). The real-time timer keeps a talk
+// the player broke off from restarting at once.
+IF
+  InParty("RA#ROD")
+  Global("RA#PoF","GLOBAL",0)
+  Global("RA#PoFTimerOn","GLOBAL",1)
+  GlobalTimerExpired("RA#PoFStart","GLOBAL")
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_2_less%)
+  %ra_q_pause_ok%
+  AreaType(CITY)
+  RealGlobalTimerExpired("RA#PoFRetry","GLOBAL")
+  IsValidForPartyDialogue("RA#ROD")
+  IsValidForPartyDialogue(Player1)
+  !ActuallyInCombat()
+  CombatCounter(0)
+  !See([ENEMY])
+THEN
+  RESPONSE #100
+    RealSetGlobalTimer("RA#PoFRetry","GLOBAL",60)
+    StartDialogueNoSet(Player1)
+END
+
+// Voss was killed before he spoke: his note (RA#NOTE1, in his inventory) holds
+// the lead. When the party carries it, the quest goes on as if he had spoken.
+IF
+  InParty(Myself)
+  Global("RA#PoF","GLOBAL",1)
+  Dead("RA#VOSS")
+  PartyHasItem("RA#NOTE1")
+  %ra_q_pause_ok%
+THEN
+  RESPONSE #100
+    SetGlobal("RA#PoF","GLOBAL",2)
+    AddJournalEntry(@5192,QUEST)
+END

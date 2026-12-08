@@ -1,0 +1,20 @@
+// Gerrit Voss in the Sea's Bounty (AR0313), added to the top of the area's script
+// by RA_AREA_BLOCK (EVALUATE_BUFFER; the %ra_q_*% values come from
+// lib/config.tpa, %ra_q_pause_ok% from lib/platform.tpa).
+//
+// Created once Roderick has told the party about the letter (RA#PoF 1) and the
+// party is in the room with him. The value guard is the first line of defence
+// against a duplicate; !Exists and !Dead are the second: a Voss who is alive
+// is not created again, and a Voss who died (his note, RA#NOTE1, is on his body)
+// is not brought back. Nothing is created in chapters 4 and 5.
+IF
+  Global("RA#PoF","GLOBAL",1)
+  InParty("RA#ROD")
+  %ra_q_pause_ok%
+  !Exists("RA#VOSS")
+  !Dead("RA#VOSS")
+THEN
+  RESPONSE #100
+    CreateCreature("RA#VOSS",[%ra_q_voss_x%.%ra_q_voss_y%],%ra_q_voss_face%)
+    Continue()
+END

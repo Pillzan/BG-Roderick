@@ -156,4 +156,15 @@ if decomp AR4500.BCS; then
   done
 fi
 
+# The quest on EET: chapter numbers are SoA's plus 12 (start from CHAPTER above 13,
+# paused in 16 and 17), and Voss's block is in AR0313 under its BG2 name.
+if decomp RA#ROD.BCS; then
+  $BLK any "$WORK/out/RA#ROD.baf" 'Global("RA#PoF","GLOBAL",0)' 'GlobalGT("CHAPTER","GLOBAL",13)' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' 'StartDialogNoSet(Player1)' \
+    || { echo "check: RA#ROD.BCS: the quest start block does not use the EET chapters 13/16/17"; FAILED=1; }
+fi
+if decomp AR0313.BCS; then
+  $BLK any "$WORK/out/AR0313.baf" 'Global("RA#PoF","GLOBAL",1)' 'CreateCreature("RA#VOSS",' '!Global("CHAPTER","GLOBAL",16)' '!Global("CHAPTER","GLOBAL",17)' \
+    || { echo "check: AR0313.BCS: the Voss block does not use the EET chapters 16/17"; FAILED=1; }
+fi
+
 exit $FAILED

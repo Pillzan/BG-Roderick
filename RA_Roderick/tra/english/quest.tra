@@ -1,0 +1,70 @@
+// Roderick Ashford: the quest The Price of Freedom. Range @5000-@5999.
+//
+//   @5000-@5009  names
+//   @5010-@5099  step 1, the letter (Roderick's joined talk, bg2/quest/rod_quest.d) and its journal entry
+//   @5100-@5199  step 2, Gerrit Voss in the Sea's Bounty (bg2/quest/voss.d) and its journal entries
+//   @5800-@5899  items (RA#NOTE1)
+//   the rest is for the later steps
+//
+// Gerrit Voss is a hard man who is ashamed of what he did and says so as
+// little as he can. Roderick is relaxed, warm and quick; when he stops joking
+// the scene is serious.
+
+// --- Names ---
+@5000 = ~Gerrit Voss~
+
+// --- Step 1: the letter ---
+@5010 = ~Got a minute? A boy ran up and pushed a letter into my hand, and he was gone before I could find him a coin. It's from Gerrit Voss, the moneylender from the Docks. He wants to see me at the Sea's Bounty. Politely, which is new, and I trust it about as far as I could throw a strongbox.~
+@5011 = ~Got a minute? There was a letter waiting for me, and it's from Voss. After the Docks I'd have bet a good coat he'd send a knife before he sent a letter. It's a letter. Four lines, no greeting, no threat, which is almost worse. He wants me at the Sea's Bounty.~
+@5012 = ~That much I could shrug off. But there's a last line, and it isn't about money at all. It says: "I know who sold Marianne."~
+
+@5020 = ~You went quiet at that name. Who is Marianne?~
+@5021 = ~It could be a trap. Voss has his reasons to dislike you.~
+@5022 = ~Then let's go and hear what he has to say.~
+
+@5030 = ~Nobody. A name. Voss collects names the way other men collect coins, and I'd say he's fishing. We'll go, we'll listen, and we won't make a ceremony of it.~
+@5031 = ~A trap? Voss would sooner ruin me with an obliging ledger than with a knife. And I'd like it to be a trap. A trap is simple.~
+@5032 = ~Straight to it. I'd like to say I admire that. Mostly I'm working out how to say this properly before we're standing in his taproom.~
+
+@5040 = ~All right. That was a lie, and a poor one, and you've been decent enough not to say so. I'll say it once. Marianne was a friend, the oldest I had. We grew up three streets apart, and she was the only one who never believed I'd amount to nothing. Years ago she and her boy disappeared, and I've never stopped looking. I never told you. I'm telling you now because if Voss really knows something, I'm not sure what face I'll be wearing.~
+@5041 = ~If I start making jokes in there, take a step back from me. That's how you'll know it's bad. Come on. The Sea's Bounty, on the Docks.~
+
+@5090 = ~The Price of Freedom
+
+A boy gave Roderick a letter from Gerrit Voss, the moneylender he met on the Docks. Voss wants to see him at the Sea's Bounty, the tavern in the Docks District of Athkatla, and the last line says he knows who sold a woman called Marianne. Roderick says she was his oldest friend, and that she and her young son vanished years ago. We should go to the Sea's Bounty and hear what Voss has to say.~
+
+// --- Step 2: Gerrit Voss in the Sea's Bounty ---
+@5100 = ~Where is Ashford? What I have to say is for him, and I won't say it twice. Come back when he's with you.~
+
+@5110 = ~Ashford. And the one who talked Hobb down on my own docks. Hobb told me you spoke well, and I told him that proved nothing. I've had time to change my mind.~
+@5111 = ~So you're the one who read my books. Yes. The Halloran ledger was crooked. They had paid, and I wrote down a debt that wasn't there, and I would have gone on writing it. I won't plead for that. Hobb says you put it plainly in front of him, and he hasn't looked me in the eye since.~
+@5112 = ~Three hundred gold, paid without a word of protest by a stranger. I took it, and I wrote you a receipt, and I'm not proud of either. Hobb tells me you counted it out yourself. Sit down, both of you. I'd rather say this once.~
+@5113 = ~Hobb is dead or hiding, and Dunstan walked out of my door and hasn't come back. I could call the Watch, or hire other men. I won't. What I have to say matters more than what was done on my docks. Hear it, then do as you like with me.~
+@5114 = ~You walked away from my collectors and left Ashford to run. I'd have done the same in your place. And you've come here anyway. That counts for more than you think. Sit.~
+@5115 = ~You stood with my men on the Docks, and I haven't forgotten it. It doesn't make us friends. It means you can listen to a hard man without flinching, which is what I need today. Ashford, I'm glad you came.~
+@5116 = ~I know who you are, Ashford, and I know what you did to my strongbox. I won't dwell on it. I sent for you for another reason.~
+
+@5120 = ~Marianne Voss was my brother's widow. Twelve years ago slavers took her and her son, and a man I trusted told me they could be bought back. He was lying, and so was the next one, and the next. I paid every one of them. To keep paying I squeezed every debtor in Athkatla as hard as I could, and the Hallorans were only the latest. No boy ever came home. The last of them stopped answering me altogether.~
+@5121 = ~I know where they take the payment. A warehouse on the Docks, and only after dark. Their agents come for the coin and leave before the tide turns. It's the only door I've ever found. Go there at night with a blade ready, because they're not friendly. And take whatever they carry off them. I'd bet my strongbox it names the man behind it all.~
+
+@5130 = ~Why tell us now? You've paid these people for years.~
+@5131 = ~We'll find the warehouse.~
+
+@5140 = ~Because I'm finished. I have a house full of other people's furniture and not one answer. I gave my brother's wife to men who laughed at me, and I took bread from a family that had already paid. Do what you like with the warehouse. I can't go myself. I wouldn't know how to stand there.~
+@5141 = ~Then go after dark. And Ashford: whatever you find, I'd rather hear it from you than guess.~
+
+@5150 = ~The warehouse on the Docks, after dark. I've nothing to add. Find the men who take the payment, and tell me what you find.~
+@5160 = ~I've nothing more to ask of you. Go well.~
+
+@5190 = ~The Price of Freedom
+
+Gerrit Voss, in the Sea's Bounty on the Docks, told us what he knows. Marianne's husband was his brother. For years he paid slavers who swore they would sell her and her son back, and none did. He gave us one lead: a warehouse on the Docks where the slavers' agents collect payment after dark. We should go there at night and take whatever the agents carry.~
+@5192 = ~The Price of Freedom
+
+Gerrit Voss lies dead in the Sea's Bounty, but a note on his body gives what he knew. The slavers' agents collect payment at a warehouse on the Docks, after dark. Whatever they carry may name the man behind them.~
+
+// --- Items ---
+@5800 = ~Voss's Note~
+@5801 = ~A hurried note in a hard, upright hand.
+
+"They come to the warehouse on the Docks after dark, when the lamps are lit, to be paid. The agents carry the books. I have never seen the man who pays for them, only the ones he pays. G.V."~

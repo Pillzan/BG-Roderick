@@ -16,13 +16,16 @@
 //   ra_elara_dv       ED#E2                          ED#ELARA
 //   ra_isolde_dv      IS#I2                          IS#ISOL
 //   ra_ch_<n>         n                              n + 12
+//   ra_ch_2_less      1                              13
 //
 // ra_ch_<n> is the value of the global CHAPTER in Shadows of Amn chapter n
 // (EET numbers its chapters on from Baldur's Gate and Siege of Dragonspear;
 // the same offset as Isolde's is_ch_<n>). Only the chapters the dialogue
-// needs are defined: 1 (the spawn waits for chapter 2), 3 (the last banter with
+// needs are defined: 1 (the spawn waits for chapter 2), 2 (the quest The Price of
+// Freedom starts from it), 3 (the last banter with
 // Elara waits for the chapter after it), 4 (Brynnlaw and
-// Spellhold) and 5 (the Underdark), where "wait here" has no way back, and 7
+// Spellhold) and 5 (the Underdark), where "wait here" has no way back, 6 (the quest resumes in it
+// after the pause) and 7
 // (the last chapter of Shadows of Amn: Throne of Bhaal is every chapter above
 // it, which tob/baf/rod_switch.baf tests on EET).
 //
@@ -42,10 +45,18 @@ END ELSE BEGIN
 END
 
 OUTER_SET ra_ch_1 = is_eet ? 13 : 1
+OUTER_SET ra_ch_2 = is_eet ? 14 : 2
 OUTER_SET ra_ch_3 = is_eet ? 15 : 3
 OUTER_SET ra_ch_4 = is_eet ? 16 : 4
 OUTER_SET ra_ch_5 = is_eet ? 17 : 5
+OUTER_SET ra_ch_6 = is_eet ? 18 : 6
 OUTER_SET ra_ch_7 = is_eet ? 19 : 7
+
+// The quest The Price of Freedom (lib/quest.tpa) pauses in chapters 4 and 5 and
+// starts from chapter 2: GlobalGT takes one less than the first chapter.
+OUTER_SET ra_ch_2_less = ra_ch_2 - 1
+// Trigger text every quest block and state carries (EVALUATE_BUFFER).
+OUTER_SPRINT ra_q_pause_ok ~!Global("CHAPTER","GLOBAL",%ra_ch_4%) !Global("CHAPTER","GLOBAL",%ra_ch_5%)~
 
 // Where he stands in the pocket plane (AR4500): the vanilla summoning point on
 // BG2:EE, his own point on EET (lib/config.tpa ra_plane_x, ra_plane_y).

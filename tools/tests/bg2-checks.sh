@@ -317,6 +317,108 @@ if /usr/bin/grep -rq 'IS#Riv' "$REPO_DIR/RA_Roderick" "$REPO_DIR/tools/tests" --
   echo "check: a Roderick file mentions an IS#Riv global"; FAILED=1
 fi
 
+# ----------------------------------------------------------------------------
+# Quest "The Price of Freedom", task 1: the letter (Roderick's joined talk and
+# start blocks), Gerrit Voss in the Sea's Bounty (AR0313). Chapter numbers: 2 is
+# CHAPTER 2 on BG2:EE and 14 on EET, so the start tests GlobalGT 1 / 13.
+# ----------------------------------------------------------------------------
+if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_GT=13; Q_CH4=16; Q_CH5=17; else Q_GT=1; Q_CH4=4; Q_CH5=5; fi
+BLKQ="python3 -I $REPO_DIR/tools/tests/baf_blocks.py"
+REACH="python3 -I $REPO_DIR/tools/tests/dlg_reach.py"
+PAUSE1="!Global(\"CHAPTER\",\"GLOBAL\",$Q_CH4)"
+PAUSE2="!Global(\"CHAPTER\",\"GLOBAL\",$Q_CH5)"
+
+# Roderick's script: the start timer, the start block, the note block.
+if decomp RA#ROD.BCS; then
+  B="$WORK/out/RA#ROD.baf"
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#PoF","GLOBAL",0)' 'Global("RA#PoFTimerOn","GLOBAL",0)' 'SetGlobal("RA#PoFTimerOn","GLOBAL",1)' 'SetGlobalTimer("RA#PoFStart","GLOBAL",TWO_DAYS)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no block that starts the two-day timer RA#PoFStart once"; FAILED=1; }
+  $BLKQ any "$B" 'InParty("RA#ROD")' 'Global("RA#PoF","GLOBAL",0)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_GT')' 'GlobalTimerExpired("RA#PoFStart","GLOBAL")' '!ActuallyInCombat()' \
+      'AreaType(CITY)' 'IsValidForPartyDialogue("RA#ROD")' 'StartDialogNoSet(Player1)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#ROD.BCS has no start block (RA#PoF 0, CHAPTER above $Q_GT, timer expired, in the party, no combat)"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",1)' 'Dead("RA#VOSS")' 'PartyHasItem("RA#NOTE1")' 'SetGlobal("RA#PoF","GLOBAL",2)' 'AddJournalEntry(' \
+    || { echo "check: RA#ROD.BCS has no block that sets RA#PoF 2 when the party picks up Voss's note"; FAILED=1; }
+  # Pause: every quest block of his script is quiet in chapters 4 and 5.
+  all=$($BLKQ count "$B" 'RA#PoF"')
+  quiet=$($BLKQ count "$B" 'RA#PoF"' "$PAUSE1" "$PAUSE2")
+  [ "$all" = "$quiet" ] && [ "$all" -ge 3 ] || { echo "check: RA#ROD.BCS: a quest block (RA#PoF) is not paused in chapters 4 and 5 ($quiet of $all)"; FAILED=1; }
+fi
+
+# The letter: joined dialogue states for RA#PoF 0 (warm and cold), ending in RA#PoF 1 and a journal entry.
+if decomp RA#RODJ.DLG; then
+  J="$WORK/out/RA#RODJ.d"
+  $REACH "$J" 'Global\("RA#PoF","GLOBAL",0\)Global\("RA#PoFTimerOn","GLOBAL",1\)GlobalTimerExpired\("RA#PoFStart","GLOBAL"\)GlobalGT\("CHAPTER","GLOBAL",'$Q_GT'\)' 'SetGlobal("RA#PoF","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.DLG: the letter talk does not reach SetGlobal RA#PoF 1"; FAILED=1; }
+  [ "$($REACH "$J" --count 'Global\("RA#PoF","GLOBAL",0\)Global\("RA#PoFTimerOn","GLOBAL",1\)GlobalTimerExpired')" -ge 2 ] || \
+    { echo "check: RA#RODJ.DLG: the letter talk needs a warm and a cold opening"; FAILED=1; }
+  has "$J" 'UNSOLVED_JOURNAL' "RA#RODJ.d: the letter talk adds no journal entry"
+  /usr/bin/grep -qF "$PAUSE1" "$J" && /usr/bin/grep -qF "$PAUSE2" "$J" \
+    || { echo "check: RA#RODJ.d: the letter talk is not paused in chapters 4 and 5"; FAILED=1; }
+fi
+
+# Voss: the Sea's Bounty script creates him once, only at RA#PoF 1.
+if decomp AR0313.BCS; then
+  B="$WORK/out/AR0313.baf"
+  [ "$($BLKQ count "$B" 'CreateCreature("RA#VOSS",')" = 1 ] || { echo "check: AR0313.BCS must create RA#VOSS in exactly one block"; FAILED=1; }
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",1)' '!Exists("RA#VOSS")' '!Dead("RA#VOSS")' 'InParty("RA#ROD")' 'CreateCreature("RA#VOSS",[816.348],W)' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: AR0313.BCS: the Voss block needs RA#PoF 1, !Exists, !Dead, Roderick in the party, the pause guards and the config point [816.348]"; FAILED=1; }
+  has "$B" 'Global("MarcusSpawn","GLOBAL",1)' "AR0313.BCS lost the vanilla blocks"
+fi
+
+# Voss himself: creature, note in the inventory (droppable), dialogue, script.
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#VOSS.CRE" script_name=RA#VOSS dialog=RA#VOSS override_script=RA#VOSS default_script= ea=128 general=1 \
+  || { echo "check: RA#VOSS.CRE fields wrong"; FAILED=1; }
+python3 -I - "$OV/RA#VOSS.CRE" <<'PYEOF' || { echo "check: RA#VOSS.CRE does not carry RA#NOTE1 as a droppable item"; FAILED=1; }
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+slots, = struct.unpack_from("<I", d, 0x2b8)
+items, = struct.unpack_from("<I", d, 0x2bc)
+for s in range(40):
+    idx, = struct.unpack_from("<H", d, slots + s * 2)
+    if idx == 0xffff:
+        continue
+    o = items + idx * 0x14
+    res = d[o:o + 8].split(b"\0", 1)[0].decode("ascii")
+    flags, = struct.unpack_from("<I", d, o + 0x10)
+    if res.upper() == "RA#NOTE1":
+        sys.exit(0 if flags & 0x8 == 0 else 1)   # 0x8 = undroppable
+sys.exit(1)
+PYEOF
+python3 -I - "$OV/RA#NOTE1.ITM" <<'PYEOF' || { echo "check: RA#NOTE1.ITM is critical or not movable"; FAILED=1; }
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+flags, = struct.unpack_from("<I", d, 0x18)
+sys.exit(0 if flags & 0x1 == 0 and flags & 0x4 else 1)
+PYEOF
+if decomp RA#VOSS.DLG; then
+  V="$WORK/out/RA#VOSS.d"
+  /usr/bin/grep -q '^IF ~[[:space:]]*!InParty("RA#ROD")' "$V" || { echo "check: RA#VOSS.d has no state for a party without Roderick"; FAILED=1; }
+  for n in 1 2 3 4 5 6; do
+    [ "$($REACH "$V" --count 'Global\("RA#PoF","GLOBAL",1\)Global\("RA#Recruit","GLOBAL",'$n'\)')" = 1 ] \
+      || { echo "check: RA#VOSS.d needs exactly one first-meeting state for RA#Recruit $n"; FAILED=1; }
+    $REACH "$V" 'Global\("RA#PoF","GLOBAL",1\)Global\("RA#Recruit","GLOBAL",'$n'\)' 'SetGlobal("RA#PoF","GLOBAL",2)' \
+      || { echo "check: RA#VOSS.d: the first meeting for RA#Recruit $n does not reach RA#PoF 2"; FAILED=1; }
+  done
+  # Any other value still gets a first meeting (no dead end).
+  $REACH "$V" '^Global\("RA#PoF","GLOBAL",1\)$' 'SetGlobal("RA#PoF","GLOBAL",2)' \
+    || { echo "check: RA#VOSS.d has no fallback first meeting"; FAILED=1; }
+  has "$V" 'UNSOLVED_JOURNAL' "RA#VOSS.d: Voss's lead adds no journal entry"
+fi
+if decomp RA#VOSS.BCS; then
+  B="$WORK/out/RA#VOSS.baf"
+  $BLKQ any "$B" 'Global("RA#PoF","GLOBAL",1)' 'InParty("RA#ROD")' 'StartDialogNoSet([PC])' "$PAUSE1" "$PAUSE2" \
+    || { echo "check: RA#VOSS.BCS does not start the talk only at RA#PoF 1 with Roderick in the party"; FAILED=1; }
+fi
+
+# Text: every string of the quest is in quest.tra, numbered @5000-@5999, and the quest's sources hold no text.
+bad=$(/usr/bin/grep -oE '^@[0-9]+' "$REPO_DIR/RA_Roderick/tra/english/quest.tra" | tr -d '@' | awk '$1 < 5000 || $1 > 5999' | tr '\n' ' ')
+[ -z "$bad" ] || { echo "check: quest.tra has numbers outside @5000-@5999: $bad"; FAILED=1; }
+for n in $(cat "$REPO_DIR"/RA_Roderick/bg2/quest/* "$REPO_DIR"/RA_Roderick/bg2/baf/RA#ROD.baf "$REPO_DIR"/RA_Roderick/lib/quest.tpa | /usr/bin/grep -v '^[[:space:]]*//' | /usr/bin/grep -oE '@5[0-9]{3}' | sort -u); do
+  /usr/bin/grep -qE "^$n " "$REPO_DIR/RA_Roderick/tra/english/quest.tra" || { echo "check: $n is used but not defined in quest.tra"; FAILED=1; }
+done
+! /usr/bin/grep -rqE 'SAY ~|REPLY ~|JOURNAL ~|AddJournalEntry\("' "$REPO_DIR"/RA_Roderick/bg2/quest \
+  || { echo "check: bg2/quest holds text outside quest.tra"; FAILED=1; }
+
 # No @number is defined in two tra files (WeiDU keeps only one of them).
 dups=$(cat "$REPO_DIR"/RA_Roderick/tra/english/*.tra | /usr/bin/grep -oE '^@[0-9]+' | sort | uniq -d | tr '\n' ' ')
 [ -z "$dups" ] || { echo "check: tra strings defined twice: $dups"; FAILED=1; }

@@ -73,6 +73,29 @@ OUTER_SET    ra_wait_y       = 576
 OUTER_SET    ra_plane_x      = 1939
 OUTER_SET    ra_plane_y      = 1218
 
+// -----------------------------------------------------------------------------
+// The quest The Price of Freedom (lib/quest.tpa, bg2/quest/).
+//
+// Gerrit Voss waits in the Sea's Bounty (AR0313, the tavern of the Docks; the
+// area script is "ar0313" in the ARE header). He stands at the east end of the
+// room, away from the bar.
+//
+// Checked against AR0313 as shipped (960 x 768 px, search-map cell 16 x 12 px,
+// 4-bit BMP, walkable = index 7):
+//   - (816,348) is walkable with its whole 3 x 3 cell neighbourhood (+-16 px,
+//     +-12 px).
+//   - Nearest actors: Gracie (664,350) 152 px, the patron at (689,251) 160 px,
+//     Noblewoman (643,236) 206 px; the others over 240 px away. Nearest
+//     entrance: Exit0300 (589,411) 236 px. Nearest region: Tran0300
+//     (x 589-697, y 410-586) 134 px; the other regions over 300 px. The one
+//     door ("Secret 1") is 887 px away.
+//   - 400 px from the point where Roderick waits when dismissed (480,576).
+// He faces west, towards the room.
+// -----------------------------------------------------------------------------
+OUTER_SET    ra_q_voss_x     = 816
+OUTER_SET    ra_q_voss_y     = 348
+OUTER_SET    ra_q_voss_face  = 4
+
 // Gold the player pays to settle his debt in the recruitment dialogue.
 OUTER_SET    ra_bribe        = 300
 
