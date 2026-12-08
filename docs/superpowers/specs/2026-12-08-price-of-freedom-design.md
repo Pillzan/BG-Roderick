@@ -93,7 +93,7 @@ Afterwards Voss can be visited once more for closure (one short talk) and for th
 
 ### Reward
 
-- **The Honest Lie +3** (`RA#LIE3`): Voss pays a smith to reforge it with the gem. Roderick's `RA#LIE2` is replaced in his inventory or wherever it is (handle the case where another party member holds it; see Constraints). Properties: +3 short sword, +10 Open Locks, +2 saves vs. spell, Luck 2 times per day, usable only by Roderick. Names and descriptions in `.tra`.
+- **The Honest Lie +3** (`RA#LIE3`): Voss has a smith reforge it. Roderick receives `RA#LIE3` and every `RA#LIE2` the party carries is destroyed (see Settled). Properties: +3 short sword, +10 Open Locks, +2 saves vs. spell, Luck 2 times per day, usable only by Roderick. Names and descriptions in `.tra`.
 - 2500 gold from Vandermere's chest.
 - Quest XP: a single award on completion (amount for the builder to choose in line with vanilla Chapter 2–3 quests, about 20000–30000 party XP).
 
