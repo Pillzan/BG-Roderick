@@ -31,7 +31,7 @@ COPY_EXISTING ~CHARSND.2DA~ ~override~
 // The Honest Lie +2, made from the vanilla Short Sword +2 (SW1H09: 1d6+2
 // piercing, THAC0 +2, speed factor 1, 2 lbs, icon ISW1H09). Added: +10 Open
 // Locks (opcode 90) and +1 to saves vs. spells (opcode 37) while equipped,
-// once-a-day Luck (SPWI209, opcode 146, cast at level 8 = his level), and the
+// once-a-day Luck (SPWI209, opcode 146, cast instantly at level 8 = his level), and the
 // restriction to the script name RA#ROD (opcode 319, as in the workspace notes).
 // Kept in this file because only the SoA creature and the EET component, both of
 // which include it, need the sword; the ToB component installs after component 0.
@@ -83,7 +83,7 @@ COPY_EXISTING ~SW1H09.ITM~ ~override/RA#LIE2.ITM~
     target = 1                // self
     timing = 1
     parameter1 = 8            // caster level
-    parameter2 = 2            // cast instantly at the specified level
+    parameter2 = 1            // cast instantly (parameter 1 = caster level)
     probability1 = 100
   STR_VAR resource = ~SPWI209~
   END
@@ -109,10 +109,9 @@ COPY_EXISTING ~SW1H09.ITM~ ~override/RA#LIE2.ITM~
 //   THAC0   THAC0.2DA, Thief level 8 = 17 (Strength 16 gives no to-hit bonus).
 //   Saves   SAVEROG.2DA (the thief table), level 8 (columns 5-8 are equal):
 //             death 12, wands 12, polymorph 11, breath 15, spells 13.
-//   HP      11 at level 1 in BG:EE would be max die; the thief die is d6. Level 1:
-//           6 + Constitution 15's +1 (HPCONBON.2DA "OTHER") = 7. Levels 2-8 add
-//           the average 3.5 + 1 = 4.5 each: 7 x 4.5 = 31.5. 7 + 31.5 = 38.5,
-//           rounded down to 38.
+//   HP      Thief die d6. Level 1: 6 (max die) + 1 (Constitution 15, HPCONBON.2DA
+//           "OTHER") = 7. Levels 2-8 add the average 3.5 + 1 = 4.5 each:
+//           7 x 4.5 = 31.5. Total 7 + 31.5 = 38.5, rounded down to 38.
 //   Skills  Swashbuckler: THIEFSKL.2DA gives 40 points at level 1 and 25 per
 //           level after, so 40 + 7 x 25 = 215 points. Stored values are the
 //           points; the game adds the human bonus (SKILLRAC.2DA) and Dexterity

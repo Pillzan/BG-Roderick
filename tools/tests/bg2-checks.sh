@@ -89,7 +89,6 @@ cre_items "$CRE" > "$WORK/rod.items"
 /usr/bin/grep -qx '9 RA#LIE2 0' "$WORK/rod.items" || { echo "check: RA#ROD.CRE does not wield RA#LIE2 in weapon slot 1"; FAILED=1; }
 /usr/bin/grep -q '^1 LEAT05 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE does not wear Studded Leather Armor +1 (LEAT05)"; FAILED=1; }
 /usr/bin/grep -q '^10 BOW06 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE has no Shortbow +1 (BOW06) in weapon slot 2"; FAILED=1; }
-[ "$(/usr/bin/grep -c ' AROW01 ' "$WORK/rod.items")" = 0 ] || true
 [ "$(awk '$2=="AROW01" {n+=$3} END {print n+0}' "$WORK/rod.items")" = 80 ] || { echo "check: RA#ROD.CRE does not carry 80 arrows"; FAILED=1; }
 /usr/bin/grep -q ' POTN08 3$' "$WORK/rod.items" || { echo "check: RA#ROD.CRE lacks 3 Potions of Healing"; FAILED=1; }
 /usr/bin/grep -q ' POTN10 ' "$WORK/rod.items" || { echo "check: RA#ROD.CRE lacks a Potion of Invisibility"; FAILED=1; }
@@ -101,7 +100,30 @@ item_effects "$LIE" > "$WORK/lie.fx"
 /usr/bin/grep -qx '319 0 11 RA#ROD' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no opcode 319 effect naming exactly RA#ROD"; FAILED=1; }
 /usr/bin/grep -qx '90 10 0 ' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no +10 Open Locks equip effect (opcode 90)"; FAILED=1; }
 /usr/bin/grep -qx '37 1 0 ' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no +1 save vs. spell equip effect (opcode 37)"; FAILED=1; }
-/usr/bin/grep -qx '146 8 2 SPWI209' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no once-a-day Luck (146 SPWI209)"; FAILED=1; }
+/usr/bin/grep -qx '146 8 1 SPWI209' "$WORK/lie.fx" || { echo "check: RA#LIE2.ITM has no once-a-day Luck (146 SPWI209)"; FAILED=1; }
+# Structure: 2 headers (melee, Luck); header 2 is magical (3), 1 charge, recharge flag 0x800,
+# first effect 146 SPWI209; no equip effect is a cast spell.
+python3 -I - "$LIE" > "$WORK/lie.hdr" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+ho, hc = struct.unpack_from("<I", d, 0x64)[0], struct.unpack_from("<H", d, 0x68)[0]
+fo, eq_first, eq_cnt = struct.unpack_from("<I", d, 0x6a)[0], struct.unpack_from("<H", d, 0x6e)[0], struct.unpack_from("<H", d, 0x70)[0]
+print("headers", hc)
+if hc >= 2:
+    o = ho + 0x38
+    first, = struct.unpack_from("<H", d, o + 0x20)
+    charges, = struct.unpack_from("<H", d, o + 0x22)
+    flags, = struct.unpack_from("<I", d, o + 0x26)
+    e = fo + first * 0x30
+    op, = struct.unpack_from("<H", d, e)
+    res = d[e + 0x14:e + 0x1c].split(b"\0", 1)[0].decode("ascii")
+    print("h2", d[o], charges, hex(flags), op, res)
+for i in range(eq_first, eq_first + eq_cnt):
+    print("eq", struct.unpack_from("<H", d, fo + i * 0x30)[0])
+PY
+/usr/bin/grep -qx 'headers 2' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM does not have exactly 2 ability headers"; FAILED=1; }
+/usr/bin/grep -qx 'h2 3 1 0x800 146 SPWI209' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM header 2 is not magical, 1 charge, rests recharge, first effect 146 SPWI209"; FAILED=1; }
+! /usr/bin/grep -qx 'eq 146' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM has an equip effect that casts a spell"; FAILED=1; }
 [ "$(od -An -tu4 -j $((0x60)) -N4 "$LIE" | tr -d ' ')" = 2 ] || { echo "check: RA#LIE2.ITM is not enchanted +2"; FAILED=1; }
 
 # Later tasks add assertions below.
