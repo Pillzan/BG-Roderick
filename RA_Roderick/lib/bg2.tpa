@@ -136,8 +136,13 @@ COPY_EXISTING ~SW1H09.ITM~ ~override/RA#LIE2.ITM~
 //           Traps and Open Locks came first; Open Locks is 5 above its design
 //           target with the points the other skills left over.
 //   Kit     KITLIST.2DA row 12 SWASHBUCKLER, kit id 0x400C, stored high word
-//           first at 0x244 like every vanilla CRE (0x400C0000). CLABTH04 gives
-//           it no innates up to level 8.
+//           first at 0x244 like every vanilla CRE (0x400C0000). A built CRE never
+//           receives the entries of the levels below its own, so CLABTH04.2DA
+//           is baked in by hand (levels 1-8): AP_SPCL441 at levels 1 and 5 =
+//           AC +1 twice (opcode 0, +2); AP_SPCL141 at level 5 = damage +1
+//           (opcode 73) and THAC0 +1 (opcode 278); GA_SPCL412 at levels 1 and
+//           6 = the innate Set Snare, known once and memorized twice. All as
+//           permanent effects (timing 9), the contents of the SPL files.
 // Abilities and proficiencies are those of the character design.
 // -----------------------------------------------------------------------------
 CREATE CRE ~RA#ROD~
@@ -225,6 +230,12 @@ CREATE CRE ~RA#ROD~
   LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 2 parameter2 = 91  END // Short Sword
   LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 105 END // Short Bow
   LPF ADD_CRE_EFFECT INT_VAR opcode = 233 target = 1 timing = 9 parameter1 = 1 parameter2 = 113 END // Single Weapon Style
+  // Swashbuckler kit bonuses of levels 1-8 (CLABTH04.2DA, see the table above).
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 0   target = 1 timing = 9 parameter1 = 2 parameter2 = 0 END // AC +2
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 73  target = 1 timing = 9 parameter1 = 1 parameter2 = 0 END // damage +1
+  LPF ADD_CRE_EFFECT INT_VAR opcode = 278 target = 1 timing = 9 parameter1 = 1 parameter2 = 0 END // THAC0 +1
+  ADD_KNOWN_SPELL ~SPCL412~ #0 ~innate~              // Set Snare
+  ADD_MEMORIZED_SPELL ~SPCL412~ #0 ~innate~ #2       // two uses
 
   // Equipment: The Honest Lie +2, Studded Leather Armor +1 (LEAT05), Shortbow
   // +1 (BOW06), 80 arrows (two stacks of 40), 3 Potions of Healing (POTN08),

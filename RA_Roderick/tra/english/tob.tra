@@ -2,6 +2,7 @@
 
 // --- FATESP.DLG: the reply that asks the Fate Spirit for him ---
 @3050 = ~Bring me Roderick Ashford, the human thief.~
+@3051 = ~Bring Roderick Ashford here; he is waiting where I left him.~
 
 // --- RA#R25P: summoned by the Fate Spirit, known from SoA ---
 @3000 = ~Well, well. A pocket plane, a spirit with opinions about everything, and you, looking as though something divine has dragged you through a hedge. The Docks feel a long way off. I take it you need a door opened.~

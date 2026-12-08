@@ -9,4 +9,13 @@ EXTEND_BOTTOM ~FATESP~ 6
 !InMyArea("RA#ROD")
 !InParty("RA#ROD")
 Global("RA#Summoned","GLOBAL",0)~ THEN REPLY @3050 DO ~SetGlobal("RA#Summoned","GLOBAL",1)~ GOTO 8
+
+  // A Roderick dismissed in ToB and left waiting somewhere (RA#Summoned is
+  // already 2, so the reply above is hidden) is moved to the pocket plane, the
+  // vanilla summoning point, where he can be taken back.
+  IF ~Global("RA#Summoned","GLOBAL",2)
+Global("RA#KickedOut","GLOBAL",1)
+!Dead("RA#ROD")
+!InMyArea("RA#ROD")
+!InParty("RA#ROD")~ THEN REPLY @3051 DO ~MoveGlobal("AR4500","RA#ROD",[1999.1218])~ GOTO 8
 END

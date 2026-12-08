@@ -126,6 +126,21 @@ PY
 ! /usr/bin/grep -qx 'eq 146' "$WORK/lie.hdr" || { echo "check: RA#LIE2.ITM has an equip effect that casts a spell"; FAILED=1; }
 [ "$(od -An -tu4 -j $((0x60)) -N4 "$LIE" | tr -d ' ')" = 2 ] || { echo "check: RA#LIE2.ITM is not enchanted +2"; FAILED=1; }
 
+# Proficiencies stay within the SWASHBUCKLER column of WEAPPROF.2DA; the kit bonuses
+# of CLABTH04.2DA levels 1-8 are baked in: AC +2, damage +1, THAC0 +1, Set Snare
+# known once and memorized twice.
+(cd "$WORK" && "$WEIDU" --game . --out out --biff-get WEAPPROF.2DA) >"$WORK/biff.log" 2>&1
+[ -s "$WORK/out/WEAPPROF.2DA" ] || { echo "check: could not extract WEAPPROF.2DA"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" profs "$CRE" "$WORK/out/WEAPPROF.2DA" SWASHBUCKLER \
+  || { echo "check: RA#ROD.CRE has a weapon proficiency above its kit limit"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" fx "$CRE" > "$WORK/rod.fx"
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" spells "$CRE" > "$WORK/rod.spells"
+for want in '0 2 0 9' '73 1 0 9' '278 1 0 9'; do
+  [ "$(/usr/bin/grep -cx "$want" "$WORK/rod.fx")" = 1 ] || { echo "check: RA#ROD.CRE must have exactly one kit effect '$want' (opcode value mode timing)"; FAILED=1; }
+done
+[ "$(/usr/bin/grep -cx 'known SPCL412 2' "$WORK/rod.spells")" = 1 ] || { echo "check: RA#ROD.CRE does not know Set Snare (SPCL412, innate) once"; FAILED=1; }
+[ "$(/usr/bin/grep -cx 'mem SPCL412' "$WORK/rod.spells")" = 2 ] || { echo "check: RA#ROD.CRE does not have Set Snare memorized twice"; FAILED=1; }
+
 # Later tasks add assertions below.
 
 # ----------------------------------------------------------------------------

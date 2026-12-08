@@ -65,6 +65,24 @@ python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#RODT.CRE" xp=2500000 class=4 a
 [ "$(od -An -tx1 -j $((0x244)) -N4 "$OV/RA#RODT.CRE" | tr -d ' ')" = 00000c40 ] || { echo "check: RA#RODT.CRE kit is not Swashbuckler"; FAILED=1; }
 [ "$(od -An -tu1 -j $((0x67)) -N1 "$OV/RA#RODT.CRE" | tr -d ' ')" -gt 70 ] || { echo "check: RA#RODT.CRE Open Locks not raised"; FAILED=1; }
 
+# Proficiencies: no pip above the SWASHBUCKLER column of WEAPPROF.2DA (Short Bow
+# and Single Weapon Style 1, Short Sword and Dagger 2, Two-Weapon Style 3).
+(cd "$WORK" && "$WEIDU" --game . --out out --biff-get WEAPPROF.2DA) >"$WORK/biff.log" 2>&1
+[ -s "$WORK/out/WEAPPROF.2DA" ] || { echo "check: could not extract WEAPPROF.2DA"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" profs "$OV/RA#RODT.CRE" "$WORK/out/WEAPPROF.2DA" SWASHBUCKLER \
+  || { echo "check: RA#RODT.CRE has a weapon proficiency above its kit limit"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" fx "$OV/RA#RODT.CRE" > "$WORK/rodt.fx"
+python3 -I "$REPO_DIR/tools/tests/cre_fx.py" spells "$OV/RA#RODT.CRE" > "$WORK/rodt.spells"
+for want in '233 2 96 9' '233 1 114 9' '233 2 91 9' '233 1 105 9' '233 1 113 9'; do
+  /usr/bin/grep -qx "$want" "$WORK/rodt.fx" || { echo "check: RA#RODT.CRE lacks proficiency effect '$want' (opcode pips proficiency timing)"; FAILED=1; }
+done
+# Swashbuckler kit bonuses of levels 1-21 (CLABTH04.2DA): AC +5, damage +4, THAC0 +4, Set Snare known and memorized 5 times.
+for want in '0 5 0 9' '73 4 0 9' '278 4 0 9'; do
+  [ "$(/usr/bin/grep -cx "$want" "$WORK/rodt.fx")" = 1 ] || { echo "check: RA#RODT.CRE must have exactly one kit effect '$want' (opcode value mode timing)"; FAILED=1; }
+done
+[ "$(/usr/bin/grep -cx 'known SPCL412 2' "$WORK/rodt.spells")" = 1 ] || { echo "check: RA#RODT.CRE does not know Set Snare (SPCL412, innate) once"; FAILED=1; }
+[ "$(/usr/bin/grep -cx 'mem SPCL412' "$WORK/rodt.spells")" = 5 ] || { echo "check: RA#RODT.CRE does not have Set Snare memorized 5 times"; FAILED=1; }
+
 # The Fate Spirit: a reply that sets RA#Summoned 1, offered only while he is
 # neither in the party nor dead (and never asked for, not in the area).
 if decomp FATESP.DLG; then
@@ -79,6 +97,19 @@ for m in re.finditer(r'IF ~([^~]*)~ THEN REPLY[^~]*?(?:~[^~]*~|#\d+|@\d+)?\s*(?:
         ok = True
 sys.exit(0 if ok else 1)
 PY
+  # A dismissed Roderick (RA#Summoned 2, RA#KickedOut 1) is moved to the pocket plane.
+  python3 -I - "$WORK/out/FATESP.d" <<'PY' || { echo "check: FATESP.DLG has no reply that moves a waiting RA#ROD to AR4500"; FAILED=1; }
+import re, sys
+text = open(sys.argv[1], encoding="latin-1").read()
+ok = False
+for m in re.finditer(r'IF ~([^~]*)~ THEN REPLY[^~]*?(?:~[^~]*~|#\d+|@\d+)?\s*(?:/\*.*?\*/)?\s*DO ~([^~]*)~', text, re.S):
+    trig, act = m.group(1), m.group(2)
+    if 'MoveGlobal("AR4500","RA#ROD",[1999.1218])' in act and 'Global("RA#Summoned","GLOBAL",2)' in trig \
+       and 'Global("RA#KickedOut","GLOBAL",1)' in trig and '!Dead("RA#ROD")' in trig \
+       and '!InMyArea("RA#ROD")' in trig and '!InParty("RA#ROD")' in trig:
+        ok = True
+sys.exit(0 if ok else 1)
+PY
 fi
 
 # The pocket plane: a block creates RA#RODT once he has been asked for, at the
@@ -90,7 +121,14 @@ if decomp AR4500.BCS; then
   has "$WORK/ar4500.ra" 'Global("RA#SpawnPlane","GLOBAL",0)' "AR4500.BCS: block can run twice (no RA#SpawnPlane guard)"
   has "$WORK/ar4500.ra" 'CreateCreature("RA#RODT",[1999.1218],S)' "AR4500.BCS: block does not create RA#RODT at the summoning point"
   has "$WORK/ar4500.ra" 'SetGlobal("RA#SpawnPlane","GLOBAL",1)' "AR4500.BCS: block does not set RA#SpawnPlane"
-  [ "$(/usr/bin/grep -c 'CreateCreature("RA#RODT"' "$B")" = 1 ] || { echo "check: AR4500.BCS must create RA#RODT in exactly one block"; FAILED=1; }
+  # Two exclusive blocks (both guarded by RA#SpawnPlane 0): with the sword in the
+  # party his copy of RA#LIE2 is destroyed, without it he keeps it.
+  [ "$(/usr/bin/grep -c 'CreateCreature("RA#RODT"' "$B")" = 2 ] || { echo "check: AR4500.BCS must create RA#RODT in exactly two blocks (with and without RA#LIE2 in the party)"; FAILED=1; }
+  [ "$(/usr/bin/grep -c 'Global("RA#SpawnPlane","GLOBAL",0)' "$B")" = 2 ] || { echo "check: AR4500.BCS: both RA#RODT blocks need the RA#SpawnPlane 0 guard"; FAILED=1; }
+  has "$WORK/ar4500.ra" 'PartyHasItem("RA#LIE2")' "AR4500.BCS: no block tests PartyHasItem(RA#LIE2)"
+  has "$WORK/ar4500.ra" '!PartyHasItem("RA#LIE2")' "AR4500.BCS: no block for a party without RA#LIE2"
+  has "$WORK/ar4500.ra" 'ActionOverride("RA#ROD",DestroyItem("RA#LIE2"))' "AR4500.BCS: his copy of RA#LIE2 is not destroyed when the party has the sword"
+  [ "$(/usr/bin/grep -c 'DestroyItem("RA#LIE2")' "$B")" = 1 ] || { echo "check: AR4500.BCS must destroy RA#LIE2 in exactly one block"; FAILED=1; }
   if /usr/bin/grep -qi '^~IS_ISOLDE/IS_ISOLDE.TP2~' "$GAME_DIR/WeiDU.log" 2>/dev/null; then
     has "$B" 'IS#I2Summoned' "AR4500.BCS lost Isolde's block (IS_Isolde is installed)"
   fi
