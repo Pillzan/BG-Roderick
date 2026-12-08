@@ -18,6 +18,7 @@
 //   ra_ch_<n>         n                              n + 12
 //   ra_ch_2_less      1                              13
 //   ra_ch_3_less      2                              14
+//   ra_ch_4_less      3                              15
 //   ra_ch_6_less      5                              17
 //
 // ra_ch_<n> is the value of the global CHAPTER in Shadows of Amn chapter n
@@ -59,6 +60,8 @@ OUTER_SET ra_ch_7 = is_eet ? 19 : 7
 OUTER_SET ra_ch_2_less = ra_ch_2 - 1
 // Friendship talk 6 waits for chapter 3: GlobalGT takes one less.
 OUTER_SET ra_ch_3_less = ra_ch_3 - 1
+// Friendship talk 10 waits for chapter 4: GlobalGT takes one less.
+OUTER_SET ra_ch_4_less = ra_ch_4 - 1
 // From chapter 6 on the fights are the stronger tier: GlobalGT takes one less.
 OUTER_SET ra_ch_6_less = ra_ch_6 - 1
 // Trigger text every quest block and state carries (EVALUATE_BUFFER).

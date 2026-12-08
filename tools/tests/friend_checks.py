@@ -164,7 +164,7 @@ def atom_value(tok, world):
 
 
 # Quest outcome flags are set to 1 only, never to another value.
-BOOL = {"ra#pofunforgiven", "ra#pofjustice", "ra#pofvengeance", "ra#poftomaslost"}
+BOOL = {"ra#pofunforgiven", "ra#pofjustice", "ra#pofvengeance", "ra#poftomaslost", "ra#frsupport", "ra#frmocked"}
 
 
 def variant_problems(opening, value, ch7, samples=30000):

@@ -436,6 +436,51 @@ THEN
     IncrementGlobal("RA#Friend","GLOBAL",1)
 END
 
+// Talk 9: the timer has run out.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",16)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 10: the timer has run out, the party is in chapter 4 or later and the quest is closed (RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",18)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_4_less%)
+  Global("RA#PoF","GLOBAL",9)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 11: the timer has run out and the party is in chapter 6 or later.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",20)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
+// Talk 12: the timer has run out and the party is in chapter 6 or later (talk 11 is done: the counter says so).
+// There is no block for 24: the chain ends there.
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",22)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  RealGlobalTimerExpired("RA#FrTimer","GLOBAL")
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",1)
+END
+
 // The chapter 6 skip. From chapter 6 on, a talk whose gate is not met does not wait:
 // the counter moves past it, so the chain always reaches talks 11 and 12 (a player
 // who never took the quest on gets no talk 5, 7 or 8). Each condition is the exact
@@ -468,6 +513,17 @@ END
 IF
   InParty(Myself)
   Global("RA#Friend","GLOBAL",14)
+  GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
+  GlobalLT("RA#PoF","GLOBAL",9)
+THEN
+  RESPONSE #100
+    IncrementGlobal("RA#Friend","GLOBAL",2)
+END
+
+// Talk 10 (needs chapter 4 or later and RA#PoF 9: in chapter 6 or later that is RA#PoF 9).
+IF
+  InParty(Myself)
+  Global("RA#Friend","GLOBAL",18)
   GlobalGT("CHAPTER","GLOBAL",%ra_ch_6_less%)
   GlobalLT("RA#PoF","GLOBAL",9)
 THEN

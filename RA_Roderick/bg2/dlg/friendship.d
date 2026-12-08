@@ -22,9 +22,13 @@
 //   Talk 6   RA#Friend 11   chapter 3 or later  the heritage; sets RA#FrHeritage 1 (open) or 2 (shut out)
 //   Talk 7   RA#Friend 13   RA#PoF 5 or more    what he held back from Tomas; sets RA#FrSupport or RA#FrMocked
 //   Talk 8   RA#Friend 15   RA#PoF 9            the cellar's aftermath (5 opening states on the outcome flags)
+//   Talk 9   RA#Friend 17                         whose romance (7 opening states on the protagonist's romance)
+//   Talk 10  RA#Friend 19   chapter 4+, RA#PoF 9  what freedom means now; the workshop as a half-joke
+//   Talk 11  RA#Friend 21   chapter 6 or later    loyalty, after what was taken
+//   Talk 12  RA#Friend 23   chapter 6 or later    the future; 3 opening states on RA#FrSupport / RA#FrMocked; then 24
 //
 // The gates of talks 5-8 are in the raise blocks of bg2/baf/RA#ROD.baf, with the chapter 6
-// skip; the states below carry only the counter value and the chapter stop.
+// skip (as are those of talks 9-12); the states below carry only the counter value and the chapter stop.
 
 APPEND ~RA#RODJ~
 
@@ -573,6 +577,255 @@ END
 
 IF ~~ THEN BEGIN ra_f8_n_pebbles
   SAY @6583
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 9: whose romance ---------------------------------------------------------
+// RA#Friend 17 (no gate besides the timer). Seven opening states, in the order Elara,
+// Isolde, Jaheira, Aerie, Viconia, Anomen, none: the first romance that is active wins,
+// and each state carries the negation of every earlier one, so exactly one is true. The
+// romance is the protagonist's own. Elara and Isolde count at value 1 (ED#E2RomActive,
+// IS#I2RomActive) and are False() when their mod is missing, with their negation True()
+// (ra_fr_elara_love / _nolove, ra_fr_isolde_love / _nolove in lib/bg2.tpa); Jaheira,
+// Aerie, Viconia and Anomen count at 1 or 2 (3 = ended). The partner need not be in the
+// party: nothing here tests InParty. The six romance states share their replies and
+// answers, which name nobody; the none state has its own. No reply sets anything.
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_elara_love%~ THEN BEGIN ra_f9_elara
+  SAY @6640
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_isolde_love%
+%ra_fr_elara_nolove%~ THEN BEGIN ra_f9_isolde
+  SAY @6641
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_jaheira_rom%
+%ra_fr_elara_nolove%
+%ra_fr_isolde_nolove%~ THEN BEGIN ra_f9_jaheira
+  SAY @6642
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_aerie_rom%
+%ra_fr_elara_nolove%
+%ra_fr_isolde_nolove%
+%ra_fr_jaheira_norom%~ THEN BEGIN ra_f9_aerie
+  SAY @6643
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_viconia_rom%
+%ra_fr_elara_nolove%
+%ra_fr_isolde_nolove%
+%ra_fr_jaheira_norom%
+%ra_fr_aerie_norom%~ THEN BEGIN ra_f9_viconia
+  SAY @6644
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_anomen_rom%
+%ra_fr_elara_nolove%
+%ra_fr_isolde_nolove%
+%ra_fr_jaheira_norom%
+%ra_fr_aerie_norom%
+%ra_fr_viconia_norom%~ THEN BEGIN ra_f9_anomen
+  SAY @6645
+  IF ~~ THEN REPLY @6647 DO ~%ra_friend_next%~ GOTO ra_f9_well
+  IF ~~ THEN REPLY @6648 DO ~%ra_friend_next%~ GOTO ra_f9_record
+  IF ~~ THEN REPLY @6649 DO ~%ra_friend_next%~ GOTO ra_f9_advice
+  IF ~~ THEN REPLY @6650 DO ~%ra_friend_next%~ GOTO ra_f9_private
+END
+
+IF ~Global("RA#Friend","GLOBAL",17)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+%ra_fr_elara_nolove%
+%ra_fr_isolde_nolove%
+%ra_fr_jaheira_norom%
+%ra_fr_aerie_norom%
+%ra_fr_viconia_norom%
+%ra_fr_anomen_norom%~ THEN BEGIN ra_f9_none
+  SAY @6646
+  IF ~~ THEN REPLY @6655 DO ~%ra_friend_next%~ GOTO ra_f9_none_hurry
+  IF ~~ THEN REPLY @6656 DO ~%ra_friend_next%~ GOTO ra_f9_none_confess
+  IF ~~ THEN REPLY @6657 DO ~%ra_friend_next%~ GOTO ra_f9_none_curt
+END
+
+IF ~~ THEN BEGIN ra_f9_well
+  SAY @6651
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_record
+  SAY @6652
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_advice
+  SAY @6653
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_private
+  SAY @6654
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_none_hurry
+  SAY @6658
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_none_confess
+  SAY @6659
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f9_none_curt
+  SAY @6660
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 10: what freedom means now ---------------------------------------------------
+// RA#Friend 19 (gate in the raise block: chapter 4 or later and RA#PoF 9). One state: it
+// does not depend on how the quest ended, and says nothing of his parents being alive or
+// not. The workshop is a half-joke. No reply sets anything.
+IF ~Global("RA#Friend","GLOBAL",19)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f10
+  SAY @6720
+  IF ~~ THEN REPLY @6721 DO ~%ra_friend_next%~ GOTO ra_f10_good
+  IF ~~ THEN REPLY @6722 DO ~%ra_friend_next%~ GOTO ra_f10_talk
+  IF ~~ THEN REPLY @6723 DO ~%ra_friend_next%~ GOTO ra_f10_customer
+  IF ~~ THEN REPLY @6724 DO ~%ra_friend_next%~ GOTO ra_f10_curt
+END
+
+IF ~~ THEN BEGIN ra_f10_good
+  SAY @6725
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f10_talk
+  SAY @6726
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f10_customer
+  SAY @6727
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f10_curt
+  SAY @6728
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 11: loyalty ------------------------------------------------------------------
+// RA#Friend 21 (gate in the raise block: chapter 6 or later, after Spellhold). What was
+// taken from the protagonist is not named, and nothing that happened there is recapped.
+// No reply sets anything.
+IF ~Global("RA#Friend","GLOBAL",21)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)~ THEN BEGIN ra_f11
+  SAY @6800
+  IF ~~ THEN REPLY @6801 DO ~%ra_friend_next%~ GOTO ra_f11_thanks
+  IF ~~ THEN REPLY @6802 DO ~%ra_friend_next%~ GOTO ra_f11_know
+  IF ~~ THEN REPLY @6803 DO ~%ra_friend_next%~ GOTO ra_f11_trade
+  IF ~~ THEN REPLY @6804 DO ~%ra_friend_next%~ GOTO ra_f11_curt
+END
+
+IF ~~ THEN BEGIN ra_f11_thanks
+  SAY @6805
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f11_know
+  SAY @6806
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f11_trade
+  SAY @6807
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f11_curt
+  SAY @6808
+  IF ~~ THEN EXIT
+END
+
+// --- Talk 12: the future ---------------------------------------------------------------
+// RA#Friend 23 (gate in the raise block: chapter 6 or later). Three opening states, the
+// same but for one sentence: RA#FrSupport 1, RA#FrMocked 1 (needs RA#FrSupport 0, so the
+// two never both hold), neither. Replies and answers are shared; every reply carries the
+// counter, which takes RA#Friend to 24 (done). No flag is set.
+IF ~Global("RA#Friend","GLOBAL",23)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#FrSupport","GLOBAL",1)~ THEN BEGIN ra_f12_support
+  SAY @6880
+  IF ~~ THEN REPLY @6883 DO ~%ra_friend_next%~ GOTO ra_f12_friend
+  IF ~~ THEN REPLY @6884 DO ~%ra_friend_next%~ GOTO ra_f12_road
+  IF ~~ THEN REPLY @6885 DO ~%ra_friend_next%~ GOTO ra_f12_receipt
+END
+
+IF ~Global("RA#Friend","GLOBAL",23)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#FrSupport","GLOBAL",0)
+Global("RA#FrMocked","GLOBAL",1)~ THEN BEGIN ra_f12_mocked
+  SAY @6881
+  IF ~~ THEN REPLY @6883 DO ~%ra_friend_next%~ GOTO ra_f12_friend
+  IF ~~ THEN REPLY @6884 DO ~%ra_friend_next%~ GOTO ra_f12_road
+  IF ~~ THEN REPLY @6885 DO ~%ra_friend_next%~ GOTO ra_f12_receipt
+END
+
+IF ~Global("RA#Friend","GLOBAL",23)
+!GlobalGT("CHAPTER","GLOBAL",%ra_ch_7%)
+Global("RA#FrSupport","GLOBAL",0)
+Global("RA#FrMocked","GLOBAL",0)~ THEN BEGIN ra_f12_neither
+  SAY @6882
+  IF ~~ THEN REPLY @6883 DO ~%ra_friend_next%~ GOTO ra_f12_friend
+  IF ~~ THEN REPLY @6884 DO ~%ra_friend_next%~ GOTO ra_f12_road
+  IF ~~ THEN REPLY @6885 DO ~%ra_friend_next%~ GOTO ra_f12_receipt
+END
+
+IF ~~ THEN BEGIN ra_f12_friend
+  SAY @6886
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f12_road
+  SAY @6887
+  IF ~~ THEN EXIT
+END
+
+IF ~~ THEN BEGIN ra_f12_receipt
+  SAY @6888
   IF ~~ THEN EXIT
 END
 

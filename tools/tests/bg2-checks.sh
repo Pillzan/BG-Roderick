@@ -1013,13 +1013,13 @@ if decomp RA#RODJ.DLG; then
   J="$WORK/out/RA#RODJ.d"
   CH7G='!GlobalGT("CHAPTER","GLOBAL",'$Q_CH7')'
   # One opening state each for talks 1, 2 and 4; talk 3 has one per woman and the fallback (below).
-  for n in 1 3 7 9 11; do
+  for n in 1 3 7 9 11 19 21; do
     a=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | wc -l | tr -d ' ')
     b=$(squash_d "$J" | grep -o "IF~Global(\"RA#Friend\",\"GLOBAL\",$n)[^~]*~THEN" | grep -cF "$CH7G")
     [ "$a" = 1 ] && [ "$b" = 1 ] || { echo "check: RA#RODJ.d: not exactly one opening state on RA#Friend $n with $CH7G ($b of $a)"; FAILED=1; }
   done
   out=$($FRQ replies "$J" "$FR_DELAY_D" "$Q_CH7") || { echo "check: RA#RODJ.d friendship states: $out"; FAILED=1; }
-  for n in 1 3 5 7 9 11 13 15; do
+  for n in 1 3 5 7 9 11 13 15 17 19 21 23; do
     echo "$out" | grep -qx "$n" || { echo "check: RA#RODJ.d: no friendship opening state for RA#Friend $n found by friend_checks.py"; FAILED=1; }
   done
 
@@ -1093,6 +1093,41 @@ if decomp RA#RODJ.DLG; then
     '^Global\("RA#Friend","GLOBAL",15\).*Global\("RA#PoFVengeance","GLOBAL",1\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
     '^Global\("RA#Friend","GLOBAL",15\).*Global\("RA#PoFJustice","GLOBAL",0\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
     || { echo "check: RA#RODJ.d: a talk 8 state does not reach the counter raise"; FAILED=1; }
+  # Talk 9 (RA#Friend 17): whose romance. Seven opening states in the order Elara, Isolde, Jaheira, Aerie, Viconia,
+  # Anomen, none, exclusive by negating every earlier one. Elara and Isolde need value 1; the vanilla romances 1 or 2.
+  T9=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",17)[^~]*~THEN')
+  t9c() { printf '%s\n' "$T9" | grep -cF -e "$1"; }
+  [ "$(printf '%s\n' "$T9" | grep -c .)" = 7 ] || { echo "check: RA#RODJ.d: talk 9 does not have 7 opening states ($(printf '%s\n' "$T9" | grep -c .))"; FAILED=1; }
+  [ "$(t9c "$CH7G")" = 7 ] || { echo "check: RA#RODJ.d: a talk 9 state lacks $CH7G"; FAILED=1; }
+  [ "$(t9c 'Global("ED#E2RomActive","GLOBAL",1)')" = 7 ] && [ "$(t9c '!Global("ED#E2RomActive","GLOBAL",1)')" = 6 ] \
+    || { echo "check: RA#RODJ.d: talk 9 does not split on ED#E2RomActive 1 (Elara first, negated in the other six)"; FAILED=1; }
+  [ "$(t9c 'Global("IS#I2RomActive","GLOBAL",1)')" = 6 ] && [ "$(t9c '!Global("IS#I2RomActive","GLOBAL",1)')" = 5 ] \
+    || { echo "check: RA#RODJ.d: talk 9 does not split on IS#I2RomActive 1 (Isolde second, negated in the other five)"; FAILED=1; }
+  for w in Jaheira Aerie Viconia Anomen; do
+    [ "$(t9c "GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",0)")" -ge 1 ] && [ "$(t9c "!GlobalGT(\"${w}RomanceActive\",\"GLOBAL\",2)")" -ge 1 ] \
+      || { echo "check: RA#RODJ.d: talk 9 $w state does not read ${w}RomanceActive 1 or 2"; FAILED=1; }
+  done
+  v=$($FRQ variants "$J" 17 "$Q_CH7") || { echo "check: RA#RODJ.d talk 9 variants: $v"; FAILED=1; }
+  [ "$v" = 7 ] || { echo "check: RA#RODJ.d talk 9: friend_checks.py counts '$v' states, want 7"; FAILED=1; }
+  # Talk 10 (RA#Friend 19) and 11 (21): one opening state each; the gates are in the raise blocks.
+  # Talk 12 (RA#Friend 23): one opening state per line that varies on RA#FrSupport 1, RA#FrMocked 1, neither.
+  T12=$(squash_d "$J" | grep -o 'IF~Global("RA#Friend","GLOBAL",23)[^~]*~THEN')
+  t12c() { printf '%s\n' "$T12" | grep -cF -e "$1"; }
+  [ "$(printf '%s\n' "$T12" | grep -c .)" = 3 ] && [ "$(t12c "$CH7G")" = 3 ] \
+    || { echo "check: RA#RODJ.d: talk 12 is not three opening states with $CH7G"; FAILED=1; }
+  [ "$(t12c 'Global("RA#FrSupport","GLOBAL",1)')" = 1 ] && [ "$(t12c 'Global("RA#FrMocked","GLOBAL",1)')" = 1 ] \
+    && [ "$(t12c 'Global("RA#FrSupport","GLOBAL",0)')" = 2 ] && [ "$(t12c 'Global("RA#FrMocked","GLOBAL",0)')" = 1 ] \
+    || { echo "check: RA#RODJ.d: talk 12 states do not split on RA#FrSupport 1 / RA#FrMocked 1 (with RA#FrSupport 0) / neither"; FAILED=1; }
+  v=$($FRQ variants "$J" 23 "$Q_CH7") || { echo "check: RA#RODJ.d talk 12 variants: $v"; FAILED=1; }
+  [ "$v" = 3 ] || { echo "check: RA#RODJ.d talk 12: friend_checks.py counts '$v' states, want 3"; FAILED=1; }
+  # Nothing in friendship.d sets RA#Friend except the counter reply, and talks 9-12 set no flag.
+  ! squash_d "$J" | grep -q 'SetGlobal("RA#Friend"' || { echo "check: RA#RODJ.d: a friendship reply sets RA#Friend directly"; FAILED=1; }
+  ! sed -n '/^\/\/ --- Talk 9/,$p' "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" | /usr/bin/grep -q 'SetGlobal' || { echo "check: friendship.d: a reply of talks 9-12 sets a global"; FAILED=1; }
+  python3 -I "$REPO_DIR/tools/tests/dlg_reach.py" "$J" '^Global\("RA#Friend","GLOBAL",17\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",19\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",21\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    '^Global\("RA#Friend","GLOBAL",23\)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#RODJ.d: a talk 9-12 state does not reach the counter raise"; FAILED=1; }
 fi
 # The source with Elara's and Isolde's banter files present or missing (lib/bg2.tpa variables ra_fr_*):
 # exclusive, the Elara and Isolde states are False() when the mod is missing, no other state names
@@ -1100,6 +1135,12 @@ fi
 for world in present missing; do
   v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 5) \
     || { echo "check: friendship.d talk 3 with the banter files $world: $v"; FAILED=1; }
+  # Talks 9 and 12 likewise: the Elara and Isolde romance variants are False() with their mod missing, every
+  # other state has them negated (True()), no other state names an ED# or IS# global un-negated.
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 17) \
+    || { echo "check: friendship.d talk 9 with the banter files $world: $v"; FAILED=1; }
+  v=$($FRQ variants-src "$REPO_DIR/RA_Roderick/bg2/dlg/friendship.d" "$REPO_DIR/RA_Roderick/lib/bg2.tpa" "$Q_CH7" "$world" 23) \
+    || { echo "check: friendship.d talk 12 with the banter files $world: $v"; FAILED=1; }
 done
 /usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" && /usr/bin/grep -q 'ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~)' "$REPO_DIR/RA_Roderick/lib/bg2.tpa" \
   || { echo "check: lib/bg2.tpa does not test for ED#E2B.DLG and IS#I2B.DLG"; FAILED=1; }
@@ -1139,10 +1180,26 @@ if decomp RA#ROD.BCS; then
     || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 12 (RA#PoF below 5)"; FAILED=1; }
   $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",14)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'GlobalLT("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
     || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 14 (RA#PoF below 9)"; FAILED=1; }
-  # Exactly the skip blocks of this task (talk 10's, for waiting value 18, comes with talk 10), none with a timer.
-  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)')" = 3 ] || { echo "check: RA#ROD.BCS: the chapter 6 skip blocks are not exactly 3"; FAILED=1; }
+  # Raise blocks of talks 9-12 (waiting values 16, 18, 20, 22). Talk 10 needs chapter 4 or later and RA#PoF 9; talks 11 and 12
+  # need chapter 6 or later. There is no raise block for 24 (all done).
+  if [ -f "$GAME_DIR/EET/EET.tp2" ]; then Q_CH4M=15; else Q_CH4M=3; fi
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",16)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 16"; FAILED=1; }
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",18)' 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH4M')' 'Global("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+    || { echo "check: RA#ROD.BCS has no raise block for RA#Friend 18 (timer expired, chapter 4 or later, RA#PoF 9)"; FAILED=1; }
+  for n in 20 22; do
+    $BLKQ any "$B" 'InParty(Myself)' "Global(\"RA#Friend\",\"GLOBAL\",$n)" 'RealGlobalTimerExpired("RA#FrTimer","GLOBAL")' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'IncrementGlobal("RA#Friend","GLOBAL",1)' \
+      || { echo "check: RA#ROD.BCS has no raise block for RA#Friend $n (timer expired, chapter 6 or later)"; FAILED=1; }
+  done
+  [ "$($BLKQ count "$B" 'Global("RA#Friend","GLOBAL",24)')" = 0 ] || { echo "check: RA#ROD.BCS: a block reads RA#Friend 24 (no raise block for 24)"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",1)' 'Global("RA#Friend","GLOBAL",23)')" = 0 ] || { echo "check: RA#ROD.BCS: a raise block for 23"; FAILED=1; }
+  # Skip of talk 10 (waiting value 18): chapter 6 or later and RA#PoF below 9 (the negation of chapter 4+ and RA#PoF 9 there).
+  $BLKQ any "$B" 'InParty(Myself)' 'Global("RA#Friend","GLOBAL",18)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')' 'GlobalLT("RA#PoF","GLOBAL",9)' 'IncrementGlobal("RA#Friend","GLOBAL",2)' \
+    || { echo "check: RA#ROD.BCS has no chapter 6 skip block for RA#Friend 18 (RA#PoF below 9)"; FAILED=1; }
+  # Exactly the skip blocks (talks 5, 7, 8, 10), none with a timer.
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)')" = 4 ] || { echo "check: RA#ROD.BCS: the chapter 6 skip blocks are not exactly 4"; FAILED=1; }
   [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)' 'RealGlobalTimerExpired')" = 0 ] || { echo "check: RA#ROD.BCS: a skip block reads the timer"; FAILED=1; }
-  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')')" = 3 ] || { echo "check: RA#ROD.BCS: a skip block does not wait for chapter 6"; FAILED=1; }
+  [ "$($BLKQ count "$B" 'IncrementGlobal("RA#Friend","GLOBAL",2)' 'GlobalGT("CHAPTER","GLOBAL",'$Q_CH6M')')" = 4 ] || { echo "check: RA#ROD.BCS: a skip block does not wait for chapter 6"; FAILED=1; }
   # Start block: every start condition, OR(12) over 1, 3, ..., 23.
   odds=""; for n in 1 3 5 7 9 11 13 15 17 19 21 23; do odds="$odds Global(\"RA#Friend\",\"GLOBAL\",$n)"; done
   [ "$($BLKQ count "$B" 'StartDialogNoSet(Player1)' 'RA#Friend')" = 1 ] \

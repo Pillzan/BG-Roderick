@@ -474,6 +474,22 @@ ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
   OUTER_SPRINT ra_fr_isolde_rom   ~Global("IS#I2RomActive","GLOBAL",1)~
   OUTER_SPRINT ra_fr_isolde_norom ~!Global("IS#I2RomActive","GLOBAL",1)~
 END
+// Talk 9 (whose romance) reads the romance only, with no party or banter condition:
+// _love is active (value 1), _nolove its negation. With the banter file missing the
+// mod is not there, so _love is False() and _nolove True(): no ED# or IS# trigger is
+// compiled outside the two women's own states, and the later states stay reachable.
+OUTER_SPRINT ra_fr_elara_love    ~False()~
+OUTER_SPRINT ra_fr_elara_nolove  ~True()~
+ACTION_IF (FILE_EXISTS_IN_GAME ~ED#E2B.DLG~) BEGIN
+  OUTER_SPRINT ra_fr_elara_love    ~Global("ED#E2RomActive","GLOBAL",1)~
+  OUTER_SPRINT ra_fr_elara_nolove  ~!Global("ED#E2RomActive","GLOBAL",1)~
+END
+OUTER_SPRINT ra_fr_isolde_love   ~False()~
+OUTER_SPRINT ra_fr_isolde_nolove ~True()~
+ACTION_IF (FILE_EXISTS_IN_GAME ~IS#I2B.DLG~) BEGIN
+  OUTER_SPRINT ra_fr_isolde_love   ~Global("IS#I2RomActive","GLOBAL",1)~
+  OUTER_SPRINT ra_fr_isolde_nolove ~!Global("IS#I2RomActive","GLOBAL",1)~
+END
 // Vanilla romance globals: 1 and 2 = active, 3 = ended, 0 = never started.
 OUTER_SPRINT ra_fr_jaheira_sel   ~InParty("Jaheira") IsValidForPartyDialogue("Jaheira")~
 OUTER_SPRINT ra_fr_jaheira_not   ~OR(2) !InParty("Jaheira") !IsValidForPartyDialogue("Jaheira")~
@@ -487,6 +503,9 @@ OUTER_SPRINT ra_fr_viconia_sel   ~InParty("Viconia") IsValidForPartyDialogue("Vi
 OUTER_SPRINT ra_fr_viconia_not   ~OR(2) !InParty("Viconia") !IsValidForPartyDialogue("Viconia")~
 OUTER_SPRINT ra_fr_viconia_rom   ~GlobalGT("ViconiaRomanceActive","GLOBAL",0) !GlobalGT("ViconiaRomanceActive","GLOBAL",2)~
 OUTER_SPRINT ra_fr_viconia_norom ~OR(2) Global("ViconiaRomanceActive","GLOBAL",0) GlobalGT("ViconiaRomanceActive","GLOBAL",2)~
+// Anomen (talk 9 only): AnomenRomanceActive is 1 or 2 while the romance runs, 3 once it has ended.
+OUTER_SPRINT ra_fr_anomen_rom    ~GlobalGT("AnomenRomanceActive","GLOBAL",0) !GlobalGT("AnomenRomanceActive","GLOBAL",2)~
+OUTER_SPRINT ra_fr_anomen_norom  ~OR(2) Global("AnomenRomanceActive","GLOBAL",0) GlobalGT("AnomenRomanceActive","GLOBAL",2)~
 // The others get the plain variant only.
 OUTER_SPRINT ra_fr_mazzy_sel     ~InParty("Mazzy") IsValidForPartyDialogue("Mazzy")~
 OUTER_SPRINT ra_fr_mazzy_not     ~OR(2) !InParty("Mazzy") !IsValidForPartyDialogue("Mazzy")~
