@@ -1,0 +1,85 @@
+// Roderick's override script in Shadows of Amn (RA#ROD.CRE). Out of the party
+// it runs the end of the recruitment scene (RA#Scene, bg2/dlg/RA#ROD.d, and
+// the collectors' script bg2/baf/debt.baf); in the party every block is off
+// (!InParty(Myself)) and the party AI (DPLAYER2, set by the engine) drives him.
+
+// The fight: he fights beside the party against the collectors, who are
+// hostile (RA#Scene 3), then goes back to neutral when the scene is over.
+IF
+  !InParty(Myself)
+  Global("RA#Scene","GLOBAL",3)
+  !Allegiance(Myself,ALLY)
+THEN
+  RESPONSE #100
+    ChangeEnemyAlly(Myself,ALLY)
+END
+
+IF
+  !InParty(Myself)
+  Global("RA#Scene","GLOBAL",3)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    AttackReevaluate(NearestEnemyOf(Myself),30)
+END
+
+IF
+  !InParty(Myself)
+  Global("RA#Scene","GLOBAL",5)
+  Allegiance(Myself,ALLY)
+THEN
+  RESPONSE #100
+    ChangeEnemyAlly(Myself,NEUTRAL)
+END
+
+// The collectors are gone, dead or walked off the map, before the scene was
+// settled (a spell caught them, say): the scene counts as a fight.
+IF
+  !InParty(Myself)
+  Global("RA#Spawned","GLOBAL",1)
+  GlobalLT("RA#Scene","GLOBAL",5)
+  Global("RA#Recruit","GLOBAL",0)
+  OR(2)
+    !Exists("RA#DEBT1")
+    Dead("RA#DEBT1")
+  OR(2)
+    !Exists("RA#DEBT2")
+    Dead("RA#DEBT2")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Recruit","GLOBAL",4)
+    Continue()
+END
+
+// The scene is over once an outcome is set and both collectors are dead or
+// have left the area.
+IF
+  !InParty(Myself)
+  Global("RA#Spawned","GLOBAL",1)
+  GlobalLT("RA#Scene","GLOBAL",5)
+  GlobalGT("RA#Recruit","GLOBAL",0)
+  OR(2)
+    !Exists("RA#DEBT1")
+    Dead("RA#DEBT1")
+  OR(2)
+    !Exists("RA#DEBT2")
+    Dead("RA#DEBT2")
+THEN
+  RESPONSE #100
+    SetGlobal("RA#Scene","GLOBAL",5)
+END
+
+// After a fight (or the collectors' death) he opens the conversation himself
+// when the party is near; the other outcomes run on in the collectors'
+// conversation or leave it to the player (walked away).
+IF
+  !InParty(Myself)
+  Global("RA#Scene","GLOBAL",5)
+  Global("RA#Met","GLOBAL",0)
+  Global("RA#Recruit","GLOBAL",4)
+  See([PC])
+  Range([PC],12)
+THEN
+  RESPONSE #100
+    StartDialogueNoSet([PC])
+END

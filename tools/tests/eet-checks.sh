@@ -30,5 +30,9 @@ hasnot() { # FILE FIXED-STRING DESCRIPTION
 }
 
 # Assertions are added by later tasks.
+# Component 2 installs the same SoA content as component 0 (lib/bg2.tpa): the
+# structural checks of tools/tests/bg2-checks.sh apply as they are. They find the
+# decompiler and the game files through GAME_DIR, as this script does.
+sh "$REPO_DIR/tools/tests/bg2-checks.sh" "$GAME_DIR" || FAILED=1
 
 exit $FAILED

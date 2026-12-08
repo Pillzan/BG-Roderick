@@ -15,6 +15,13 @@
 //   is_eet            0                              1
 //   ra_elara_dv       ED#E2                          ED#ELARA
 //   ra_isolde_dv      IS#I2                          IS#ISOL
+//   ra_ch_<n>         n                              n + 12
+//
+// ra_ch_<n> is the value of the global CHAPTER in Shadows of Amn chapter n
+// (EET numbers its chapters on from Baldur's Gate and Siege of Dragonspear;
+// the same offset as Isolde's is_ch_<n>). Only the chapters the dialogue
+// needs are defined: 1 (the spawn waits for chapter 2), 4 (Brynnlaw and
+// Spellhold) and 5 (the Underdark), where "wait here" has no way back.
 //
 // The script names of the other two NPCs are those their mods give them on
 // each platform (see their CROSSMOD.md files).
@@ -30,3 +37,7 @@ END ELSE BEGIN
   OUTER_SPRINT ra_elara_dv  ~ED#E2~
   OUTER_SPRINT ra_isolde_dv ~IS#I2~
 END
+
+OUTER_SET ra_ch_1 = is_eet ? 13 : 1
+OUTER_SET ra_ch_4 = is_eet ? 16 : 4
+OUTER_SET ra_ch_5 = is_eet ? 17 : 5

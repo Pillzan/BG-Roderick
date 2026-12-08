@@ -26,6 +26,7 @@ AUTO_TRA ~RA_Roderick/tra/%s~
 LANGUAGE ~English~ ~english~
   ~RA_Roderick/tra/english/setup.tra~
   ~RA_Roderick/tra/english/bg2.tra~
+  ~RA_Roderick/tra/english/bg2_recruit.tra~
 
 BEGIN @1
 DESIGNATED 0

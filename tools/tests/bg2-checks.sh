@@ -70,7 +70,7 @@ PY
 # saves 12/12/11/15/13, 38 HP (see lib/bg2.tpa). Kit 0x400C0000 at 0x244 (KITLIST
 # SWASHBUCKLER, stored high word first as in every vanilla CRE).
 CRE="$GAME_DIR/override/RA#ROD.CRE"
-python3 -I "$REPO_DIR/tools/tests/cre.py" "$CRE" xp=70000 class=4 alignment=0x13 level=8 thac0=17 \
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$CRE" xp=70000 class=4 alignment=0x31 level=8 thac0=17 \
   saves=12/12/11/15/13 hp_max=38 script_name=RA#ROD dialog=RA#ROD override_script=RA#ROD \
   default_script= small_portrait=RA#RODS large_portrait=RA#RODL general=1 \
   || { echo "check: RA#ROD.CRE fields wrong"; FAILED=1; }
@@ -127,5 +127,94 @@ PY
 [ "$(od -An -tu4 -j $((0x60)) -N4 "$LIE" | tr -d ' ')" = 2 ] || { echo "check: RA#LIE2.ITM is not enchanted +2"; FAILED=1; }
 
 # Later tasks add assertions below.
+
+# ----------------------------------------------------------------------------
+# Task 3: recruitment at the Docks, post and joined dialogue, NPC table rows.
+# ----------------------------------------------------------------------------
+decomp() { # NAME.EXT in override -> $WORK/out/NAME.d or NAME.baf
+  # WeiDU looks for lang/ in the current directory, so run it inside $WORK.
+  (cd "$WORK" && "$WEIDU" --game . --use-lang en_US --out out "$OV/$1") >"$WORK/decomp.log" 2>&1
+  case "$1" in
+    *.DLG) want="$WORK/out/${1%.DLG}.d" ;;
+    *) want="$WORK/out/${1%.BCS}.baf" ;;
+  esac
+  [ -s "$want" ] || { echo "check: could not decompile $1"; FAILED=1; return 1; }
+}
+
+# NPC tables: post, join and dream files; banter file.
+/usr/bin/grep -qE '^RA#ROD[[:space:]]+RA#RODP[[:space:]]+RA#RODJ[[:space:]]+RA#RODD([[:space:]]|$)' "$OV/PDIALOG.2DA" \
+  || { echo "check: PDIALOG.2DA has no RA#ROD row (RA#RODP RA#RODJ RA#RODD)"; FAILED=1; }
+/usr/bin/grep -qE '^RA#ROD[[:space:]]+RA#RODB([[:space:]]|$)' "$OV/INTERDIA.2DA" \
+  || { echo "check: INTERDIA.2DA has no RA#ROD RA#RODB row"; FAILED=1; }
+
+# The Docks script: the spawn block is the first block, keyed on RA#Spawned and
+# CHAPTER only (no area-entry trigger), and creates Roderick and both collectors.
+if decomp AR0300.BCS; then
+  AR="$WORK/out/AR0300.baf"
+  awk '/^END/ {print; exit} {print}' "$AR" > "$WORK/spawn.block"
+  has "$WORK/spawn.block" 'Global("RA#Spawned","GLOBAL",0)' "AR0300.BCS: the first block is not the RA#Spawned spawn block"
+  has "$WORK/spawn.block" 'GlobalGT("CHAPTER","GLOBAL",' "AR0300.BCS: spawn block is not gated on CHAPTER"
+  has "$WORK/spawn.block" 'CreateCreature("RA#ROD",' "AR0300.BCS: spawn block does not create RA#ROD"
+  has "$WORK/spawn.block" 'CreateCreature("RA#DEBT1",' "AR0300.BCS: spawn block does not create RA#DEBT1"
+  has "$WORK/spawn.block" 'CreateCreature("RA#DEBT2",' "AR0300.BCS: spawn block does not create RA#DEBT2"
+  has "$WORK/spawn.block" 'SetGlobal("RA#Spawned","GLOBAL",1)' "AR0300.BCS: spawn block does not set RA#Spawned"
+  for bad in OnCreation AreaCheck Entered 'See(' Range InParty; do
+    hasnot "$WORK/spawn.block" "$bad" "AR0300.BCS: spawn block has an area-entry style trigger ($bad)"
+  done
+  if /usr/bin/grep -qi '^~ED_ELARA/ED_ELARA.TP2~' "$GAME_DIR/WeiDU.log" 2>/dev/null; then
+    has "$AR" 'ED#E2CarNote' "AR0300.BCS lost Elara's ED#E2 blocks (ED_Elara is installed)"
+  fi
+  [ "$(/usr/bin/grep -c 'RA#Spawned' "$AR")" -le 2 ] || { echo "check: AR0300.BCS has the RA#Spawned block more than once"; FAILED=1; }
+fi
+
+# Pre-join dialogue and the debt collectors' states.
+for f in RA#ROD.DLG RA#DEBT.DLG RA#RODP.DLG RA#RODJ.DLG RA#RODB.DLG; do decomp "$f"; done
+D="$WORK/out"
+python3 -I "$REPO_DIR/tools/tests/dlg_outcomes.py" 1,2,3,4,5,6 "$D/RA#DEBT.d" "$D/RA#ROD.d" \
+  || { echo "check: a recruitment outcome does not set RA#Recruit or never reaches JoinParty()"; FAILED=1; }
+for n in 1 2 3 4 6; do
+  cat "$D/RA#DEBT.d" "$D/RA#ROD.d" | /usr/bin/grep -qF "SetGlobal(\"RA#Recruit\",\"GLOBAL\",$n)" \
+    || { echo "check: nothing sets RA#Recruit to $n"; FAILED=1; }
+done
+has "$D/RA#DEBT.d" 'CheckStatGT(Player1,' "RA#DEBT.d: mediation has no Charisma check"
+/usr/bin/grep -qE 'CheckStatGT\(Player1,[0-9]+,CHR\)' "$D/RA#DEBT.d" || { echo "check: mediation check is not Charisma"; FAILED=1; }
+has "$D/RA#DEBT.d" 'PartyGoldGT(' "RA#DEBT.d: the bribe reply has no PartyGoldGT"
+has "$D/RA#DEBT.d" 'TakePartyGold(300)' "RA#DEBT.d: the bribe reply does not take the bribe (config: ra_bribe 300)"
+has "$D/RA#DEBT.d" 'SetGlobal("RA#Exposed","GLOBAL",1)' "RA#DEBT.d: exposing the cheat does not set RA#Exposed"
+has "$D/RA#ROD.d" 'SetGlobal("RA#Met","GLOBAL",1)' "RA#ROD.d: first talk does not set RA#Met"
+has "$D/RA#ROD.d" 'JoinParty()' "RA#ROD.d: no JoinParty()"
+has "$D/RA#ROD.d" 'SetGlobal("RA#KickedOut","GLOBAL",0)' "RA#ROD.d: joining does not clear RA#KickedOut"
+
+# Post dialogue: rejoin, wait here (nothing moves), go back to the Sea's Bounty (AR0313).
+has "$D/RA#RODP.d" 'JoinParty()' "RA#RODP.d: no rejoin"
+has "$D/RA#RODP.d" 'SetGlobal("RA#KickedOut","GLOBAL",1)' "RA#RODP.d: waiting does not set RA#KickedOut"
+[ "$(/usr/bin/grep -c 'MoveGlobal(' "$D/RA#RODP.d")" = 1 ] || { echo "check: RA#RODP.d must have exactly one MoveGlobal (go back to the Sea's Bounty)"; FAILED=1; }
+has "$D/RA#RODP.d" 'MoveGlobal("AR0313",Myself,[480.576])' "RA#RODP.d: go back does not move him to ra_wait_area (AR0313 480.576)"
+/usr/bin/grep -qE '!Global\("CHAPTER","GLOBAL",[0-9]+\)' "$D/RA#RODP.d" || { echo "check: RA#RODP.d: wait here is not closed in chapters 4 and 5"; FAILED=1; }
+
+# Scripts: the collectors start the scene, leave, and fight; Roderick finishes it.
+decomp RA#DEBT.BCS && {
+  B="$WORK/out/RA#DEBT.baf"
+  has "$B" 'StartDialogNoSet([PC])' "RA#DEBT.BCS: collector does not start the scene"
+  has "$B" 'Range([PC],10)' "RA#DEBT.BCS: scene start has no range"
+  has "$B" 'EscapeArea()' "RA#DEBT.BCS: collectors never leave"
+  has "$B" 'GlobalTimerExpired("RA#WalkTimer","GLOBAL")' "RA#DEBT.BCS: no walk-away timer"
+  has "$B" 'SetGlobal("RA#Recruit","GLOBAL",5)' "RA#DEBT.BCS: walk-away never sets RA#Recruit 5"
+  has "$B" 'GlobalTimerExpired("RA#FightTimer","GLOBAL")' "RA#DEBT.BCS: collectors stay hostile forever (no fight timer)"
+}
+decomp RA#ROD.BCS && {
+  B="$WORK/out/RA#ROD.baf"
+  has "$B" 'StartDialogNoSet([PC])' "RA#ROD.BCS: Roderick never starts his offer"
+  has "$B" 'Exists("RA#DEBT1")' "RA#ROD.BCS: scene end is not tied to the collectors"
+  has "$B" 'Dead("RA#DEBT2")' "RA#ROD.BCS: scene end ignores dead collectors"
+}
+
+# Collectors: low-level human fighters, no joinable settings.
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT1.CRE" script_name=RA#DEBT1 dialog=RA#DEBT override_script=RA#DEBT general=1 ea=128 \
+  || { echo "check: RA#DEBT1.CRE fields wrong"; FAILED=1; }
+python3 -I "$REPO_DIR/tools/tests/cre.py" "$OV/RA#DEBT2.CRE" script_name=RA#DEBT2 dialog= override_script=RA#DEBT general=1 ea=128 \
+  || { echo "check: RA#DEBT2.CRE fields wrong"; FAILED=1; }
+[ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT1.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT1.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
+[ "$(od -An -tx2 -j $((0x28)) -N2 "$OV/RA#DEBT2.CRE" | tr -d ' ')" = 6100 ] || { echo "check: RA#DEBT2.CRE is not a human fighter animation (0x6100)"; FAILED=1; }
 
 exit $FAILED

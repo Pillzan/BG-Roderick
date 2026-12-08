@@ -1,11 +1,19 @@
 // Roderick Ashford - BG2:EE (Shadows of Amn) content: creature, dialogue,
 // NPC registration and spawn. Needs lib/config.tpa, lib/platform.tpa and
-// lib/shared.tpa (RA_PORTRAITS) to run first. Later tasks fill this file.
-
+// lib/shared.tpa (RA_PORTRAITS, RA_AREA_BLOCK) to run first.
+//
 //   RA#ROD.CRE   creature (script name RA#ROD, dialogue RA#ROD, override script RA#ROD)
 //   RA#LIE2.ITM  The Honest Lie +2, restricted to RA#ROD
-// Both are made below. The dialogue RA#ROD.DLG and the script RA#ROD.BCS are
-// written by later tasks; the creature already points at them.
+//   RA#DEBT1.CRE, RA#DEBT2.CRE  the debt collectors Hobb Tarrow and Dunstan Pike
+//   RA#ROD.DLG   his pre-join dialogue and the scene (bg2/dlg/RA#ROD.d, which also
+//                creates RA#DEBT.DLG); text in tra/english/bg2_recruit.tra
+//   RA#RODP.DLG  post dialogue (wait here, go back to the Sea's Bounty, rejoin)
+//   RA#RODJ.DLG  joined dialogue (no talks in version 1; created for the table)
+//   RA#RODB.DLG  banter file (created for the table; banters come later)
+//   RA#ROD.BCS   his override script (the end of the scene)
+//   RA#DEBT.BCS  the collectors' script (bg2/baf/debt.baf)
+//   RA#RODD.BCS  dream script (empty in version 1)
+// All are made below; the spawn block goes into the Docks script (AR0300.BCS).
 
 // -----------------------------------------------------------------------------
 // Voice: look up the column of %ra_voice% in CHARSND.2DA, which maps each
@@ -209,7 +217,7 @@ CREATE CRE ~RA#ROD~
   WRITE_BYTE  0x272 1           // RACE: HUMAN
   WRITE_BYTE  0x273 4           // CLASS: THIEF
   WRITE_BYTE  0x275 1           // GENDER: MALE
-  WRITE_BYTE  0x27b 0x13        // ALIGNMENT: CHAOTIC_GOOD
+  WRITE_BYTE  0x27b 0x31        // ALIGNMENT: CHAOTIC_GOOD (ALIGNMEN.IDS)
   WRITE_ASCII 0x280 ~RA#ROD~ #32   // script name / death variable
   WRITE_ASCII 0x2cc ~RA#ROD~ #8    // dialogue (written by a later task)
 
@@ -229,3 +237,132 @@ CREATE CRE ~RA#ROD~
   ADD_CRE_ITEM ~POTN08~  #3  #0 #0 ~IDENTIFIED~ ~QITEM1~
   ADD_CRE_ITEM ~POTN10~  #1  #0 #0 ~IDENTIFIED~ ~QITEM2~
   ADD_CRE_ITEM ~POTN36~  #1  #0 #0 ~IDENTIFIED~ ~QITEM3~
+
+// -----------------------------------------------------------------------------
+// The debt collectors, Hobb Tarrow and Dunstan Pike, who work for the
+// moneylender Voss (Voss is only a name; he never appears). Vanilla human
+// fighter animation FIGHTER_MALE_HUMAN (0x6100), neutral until the scene
+// turns violent (bg2/baf/debt.baf makes them hostile), low level: a stake, not a
+// challenge. Both use the override script RA#DEBT; Hobb has the dialogue
+// RA#DEBT (created by bg2/dlg/RA#ROD.d), Dunstan none.
+//   Hobb   : Fighter 3, XP 4000 (XPLEVEL.2DA, Fighter level 3), THAC0 18
+//            (THAC0.2DA), saves 13/15/14/16/16 (SAVEWAR.2DA, levels 3-4),
+//            21 HP (d10: 10 at level 1, then the average 5.5 twice; Constitution
+//            13 gives no bonus in HPCONBON.2DA), Long Sword, Leather Armor,
+//            Small Shield.
+//   Dunstan: Fighter 2, XP 2000, THAC0 19, saves 14/16/15/17/17 (levels 1-2),
+//            17 HP (10 + 1 for Constitution 15, then 5.5 + 1, rounded down),
+//            Strength 17, Club, Leather Armor.
+// -----------------------------------------------------------------------------
+DEFINE_ACTION_FUNCTION RA_DEBT_CRE
+  INT_VAR name_ref = 0 level = 1 xp = 0 hp = 1 thac0 = 20
+          s_death = 16 s_wands = 18 s_poly = 17 s_breath = 20 s_spell = 19
+          str = 12 dex = 10 con = 10 int = 9 wis = 9 cha = 9
+          major = 0 minor = 0 skin = 0 hair = 0
+  STR_VAR stem = ~~ dlg_file = ~~ weapon = ~~ armor = ~~ shield = ~~
+BEGIN
+  CREATE CRE ~%stem%~
+    WRITE_LONG  0x08 name_ref     // long name
+    WRITE_LONG  0x0c name_ref     // short name
+    FOR (i = 0xa4; i < 0x234; i += 4) BEGIN   // no sounds
+      WRITE_LONG i (0 - 1)
+    END
+    WRITE_LONG  0x10 0x1          // flags: show long name
+    WRITE_LONG  0x14 30           // XP value when killed
+    WRITE_LONG  0x18 xp           // current XP
+    WRITE_SHORT 0x24 hp           // current HP
+    WRITE_SHORT 0x26 hp           // maximum HP
+    WRITE_LONG  0x28 0x6100       // animation: FIGHTER_MALE_HUMAN
+    WRITE_BYTE  0x2c 58           // metal: dull steel
+    WRITE_BYTE  0x2d 160          // minor: dark brown
+    WRITE_BYTE  0x2e major        // major
+    WRITE_BYTE  0x2f skin         // skin
+    WRITE_BYTE  0x30 160          // leather: dark brown
+    WRITE_BYTE  0x31 164          // armor: worn leather
+    WRITE_BYTE  0x32 hair         // hair
+    WRITE_SHORT 0x46 10           // natural AC (the items give the rest)
+    WRITE_SHORT 0x48 10           // effective AC
+    WRITE_BYTE  0x52 thac0        // THAC0
+    WRITE_BYTE  0x53 1            // attacks per round
+    WRITE_BYTE  0x54 s_death      // saves
+    WRITE_BYTE  0x55 s_wands
+    WRITE_BYTE  0x56 s_poly
+    WRITE_BYTE  0x57 s_breath
+    WRITE_BYTE  0x58 s_spell
+    WRITE_BYTE  0x234 level       // level, first class (Fighter)
+    WRITE_BYTE  0x237 1           // SEX stat: male
+    WRITE_BYTE  0x238 str         // STR
+    WRITE_BYTE  0x23a int         // INT
+    WRITE_BYTE  0x23b wis         // WIS
+    WRITE_BYTE  0x23c dex         // DEX
+    WRITE_BYTE  0x23d con         // CON
+    WRITE_BYTE  0x23e cha         // CHA
+    WRITE_BYTE  0x23f 12          // morale
+    WRITE_BYTE  0x240 8           // morale break
+    WRITE_BYTE  0x241 255         // racial enemy: none
+    WRITE_SHORT 0x242 60          // morale recovery time
+    WRITE_ASCII 0x248 ~RA#DEBT~ #8   // override script (bg2/baf/debt.baf)
+    WRITE_ASCII 0x268 ~~ #8          // default script: none
+    WRITE_BYTE  0x270 128         // EA: NEUTRAL until the scene turns violent
+    WRITE_BYTE  0x271 1           // GENERAL: HUMANOID
+    WRITE_BYTE  0x272 1           // RACE: HUMAN
+    WRITE_BYTE  0x273 2           // CLASS: FIGHTER
+    WRITE_BYTE  0x275 1           // GENDER: MALE
+    WRITE_BYTE  0x27b 0x12        // ALIGNMENT: LAWFUL_NEUTRAL
+    WRITE_ASCIIE 0x280 ~%stem%~ #32   // script name / death variable
+    WRITE_ASCIIE 0x2cc ~%dlg_file%~ #8  // dialogue file (none for Dunstan)
+    ADD_CRE_ITEM ~%weapon%~ #0 #0 #0 ~IDENTIFIED~ ~WEAPON1~ EQUIP
+    ADD_CRE_ITEM ~%armor%~  #0 #0 #0 ~IDENTIFIED~ ~ARMOR~
+    PATCH_IF (~%shield%~ STRING_COMPARE_CASE ~~) BEGIN
+      ADD_CRE_ITEM ~%shield%~ #0 #0 #0 ~IDENTIFIED~ ~SHIELD~
+    END
+END
+
+LAF RA_DEBT_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@2000) level = 3 xp = 4000 hp = 21 thac0 = 18
+          s_death = 13 s_wands = 15 s_poly = 14 s_breath = 16 s_spell = 16
+          str = 14 dex = 12 con = 13 int = 10 wis = 9 cha = 8
+          major = 50 skin = 11 hair = 237
+  STR_VAR stem = ~RA#DEBT1~ dlg_file = ~RA#DEBT~ weapon = ~SW1H04~ armor = ~LEAT01~ shield = ~SHLD01~
+END
+
+LAF RA_DEBT_CRE
+  INT_VAR name_ref = RESOLVE_STR_REF(@2001) level = 2 xp = 2000 hp = 17 thac0 = 19
+          s_death = 14 s_wands = 16 s_poly = 15 s_breath = 17 s_spell = 17
+          str = 17 dex = 10 con = 15 int = 7 wis = 8 cha = 6
+          major = 42 skin = 9 hair = 160
+  STR_VAR stem = ~RA#DEBT2~ dlg_file = ~~ weapon = ~BLUN01~ armor = ~LEAT01~ shield = ~~
+END
+
+// -----------------------------------------------------------------------------
+// Dialogue and scripts. Order matters: RA#ROD.d creates RA#ROD and RA#DEBT.
+// -----------------------------------------------------------------------------
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#ROD.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODP.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODJ.d~
+COMPILE EVALUATE_BUFFER ~RA_Roderick/bg2/dlg/RA#RODB.d~
+
+COPY ~RA_Roderick/bg2/baf/RA#ROD.baf~  ~override/RA#ROD.BCS~
+  COMPILE_BAF_TO_BCS
+COPY ~RA_Roderick/bg2/baf/debt.baf~    ~override/RA#DEBT.BCS~
+  COMPILE_BAF_TO_BCS
+COPY ~RA_Roderick/bg2/baf/RA#RODD.baf~ ~override/RA#RODD.BCS~
+  COMPILE_BAF_TO_BCS
+
+// -----------------------------------------------------------------------------
+// NPC registration: post, join and dream files, and the banter file, keyed by
+// the script name. The Throne of Bhaal (25*) columns are left empty here; the
+// engine reads missing trailing columns as empty. On EET a later task writes
+// the tables in lib/eet.tpa instead.
+// -----------------------------------------------------------------------------
+APPEND ~PDIALOG.2DA~ ~RA#ROD        RA#RODP            RA#RODJ           RA#RODD~
+  UNLESS ~^RA#ROD[ %TAB%]~
+APPEND ~INTERDIA.2DA~ ~RA#ROD      RA#RODB~
+  UNLESS ~^RA#ROD[ %TAB%]~
+
+// -----------------------------------------------------------------------------
+// Spawn (once per game, guarded by RA#Spawned): Roderick and the collectors in
+// the Docks, in the area's own script (bg2/baf/spawn.baf). Elara's map note is
+// in the same script; EXTEND_TOP works in either install order.
+// -----------------------------------------------------------------------------
+LAF RA_AREA_BLOCK STR_VAR area = EVAL ~%ra_spawn_area%~ baf = ~RA_Roderick/bg2/baf/spawn.baf~ END

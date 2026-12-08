@@ -1,0 +1,109 @@
+// Roderick Ashford: the recruitment at the Docks (bg2/dlg/RA#ROD.d), his post and
+// joined dialogue (RA#RODP.d, RA#RODJ.d) and the debt collectors. Range @2000-@2999.
+//
+// Cast of the scene: Hobb Tarrow (RA#DEBT1) does the talking, Dunstan Pike
+// (RA#DEBT2) says nothing at all; both work for the moneylender Voss. The
+// family Roderick helped is Marta Halloran's, a net-mender with three children.
+
+// --- Names ---
+@2000 = ~Hobb Tarrow~
+@2001 = ~Dunstan Pike~
+
+// --- The scene opens (Hobb begins; the party is near) ---
+@2010 = ~Not one step further, Ashford. Master Voss wants his money back, and he wants it before the tide turns.~
+@2011 = ~Hobb, you wound me. I was making a perfectly dignified escape, and now we have an audience.~
+@2012 = ~You there. Stay out of this. The man is a thief, and he will tell you so himself.~
+@2013 = ~Guilty. I took every coin from Voss's strongbox, though I will say that none of them stayed in my pockets. They went to a net-mender called Marta Halloran and her three children, who had already paid his loan twice over.~
+@2014 = ~Master Voss's ledger says otherwise.~
+@2015 = ~Master Voss's ledger says whatever Master Voss's pen is fed. It is a very obliging pen.~
+@2016 = ~Enough. Dunstan, stand ready. Well, stranger? Are you going to stand there, or are you going to be useful?~
+
+// --- The choice (hub) ---
+@2020 = ~Well? Make up your mind. We have not got all morning.~
+
+@2030 = ~Let us all calm down. A debt is only a matter of figures, and figures can be talked over.~
+@2031 = ~Show me the ledger. What exactly is this debt?~
+@2032 = ~Let me settle this. I will pay what Voss is owed (%ra_bribe% gold).~
+@2033 = ~Leave him alone. If you want him, you will have to come through us.~
+@2034 = ~He has just told us he is a thief. Give them what they are owed, Ashford.~
+@2035 = ~This is not my quarrel. I will leave you to it.~
+
+// --- 1. Mediate ---
+@2040 = ~Calm down? I have a ledger and a deadline, and you have a pretty speech. Go on, then. Impress me.~
+@2041 = ~Hm. You talk sense, I will grant you that. A debt can wait a day, and a brawl on the docks pays nobody.~
+@2042 = ~You see, Hobb? Reasonable men. It is a gift we share, though you hide yours remarkably well.~
+@2043 = ~Come, Dunstan. This is not over, Ashford, but it can be over somewhere else.~
+@2044 = ~Very pretty. And it changes nothing. The money is owed, and I do not go back to Master Voss without it.~
+
+// --- 2. Investigate ---
+@2050 = ~What is there to tell? The Hallorans borrowed fifty gold from Master Voss at the start of spring. With the interest, they owe three hundred.~
+@2051 = ~Do ask him what they have paid.~
+@2052 = ~They paid something. A bit here, a bit there.~
+@2053 = ~A hundred and twenty. In coin, in three instalments, every one of them written down in Marta Halloran's careful hand, with a receipt signed by Voss's own clerk.~
+@2054 = ~The interest runs daily. That is how Master Voss's books work. They always have.~
+@2055 = ~Daily, on a loan the family had repaid in full by midsummer. I did not take three hundred gold from Voss, Hobb. I took back what he had already taken. It is a fine distinction, but I hope you will allow it.~
+@2056 = ~Dunstan, stop looking at your boots. Did you know about this? No. No, of course you did not.~
+@2057 = ~I am paid to collect, not to read. If the Hallorans have paid, Master Voss can tell me so himself, and I shall have some questions of my own for him. Consider the matter closed, Ashford. For today.~
+
+// --- 3. Pay ---
+@2060 = ~Master Voss wants it all, and not a coin less. Count it out, and I shall write you a receipt.~
+@2061 = ~You are paying a moneylender's bill for a man you met five minutes ago. I should say something noble. I believe I shall say nothing at all and let my face do the embarrassed part.~
+@2062 = ~The count is right. We are done here. Come, Dunstan.~
+
+// --- 4. Fight ---
+@2070 = ~Your funeral. Dunstan!~
+@2071 = ~Now that is the kind of company I like. Mind the big one, friend. He hits like a falling crate.~
+
+// --- 6. Side with the collectors ---
+@2080 = ~Finally, someone with sense. You heard the gentleman, Ashford. Pay up.~
+@2081 = ~Ah. Well, there is something to be said for honesty in a stranger, even when it is aimed at me.~
+@2082 = ~Hobb, I have eleven gold, a good deal of lint, and the sentimental value of my left boot. Take it all, and tell Voss the rest has gone where it will do some good.~
+@2083 = ~It will not satisfy Master Voss. It will satisfy me. Come, Dunstan. Ashford, you are fortunate in your friends, or unfortunate in your strangers. I have not decided which.~
+
+// --- 5. Walk away ---
+@2090 = ~Then walk, and keep walking. This does not concern you.~
+@2091 = ~Pray do not mind us. We always shout. Hobb finds that it keeps the ledger honest.~
+@2092 = ~You again? Make up your mind.~
+@2093 = ~Perhaps I will hear you out after all.~
+@2094 = ~No. Carry on.~
+
+// --- Roderick after the scene: his first words, one per outcome (RA#Recruit) ---
+@2100 = ~That, if I may say so, was the most civilised debt collection I have ever been party to. And I have been party to several. From the other side of the table, usually.~
+@2101 = ~You read a ledger faster than most people read a face. Hobb will be explaining that to Voss for a week, and I do hope I am there to see it.~
+@2102 = ~You have just paid a stranger's debt to a man you have never met, and I find that I am grateful and mortified in roughly equal parts. That is a new sensation. I do not recommend it. I shall pay you back, you understand. Eventually. With honest interest.~
+@2103 = ~Well. That could have been quieter, and I am not sure I am proud of how it ended, but I find I cannot quite bring myself to regret it. Thank you. You have a steady arm, and a steadier nerve.~
+@2104 = ~You walked away, and I do not blame you. A stranger's quarrel is rarely worth the bruises. Hobb and his large shadow have gone to find a more rewarding audience, and here you are again, so I take it your curiosity won.~
+@2105 = ~You took Hobb's side. I thought I would feel angrier about it. Instead I feel, I am sorry to say, that it was rather well argued. I have given him everything I had, and I am now, as of this morning, an honest pauper. It suits me better than I expected.~
+
+// --- Roderick introduces himself and makes his offer ---
+@2110 = ~Roderick Ashford. Locksmith, swordsman, occasional gentleman and, as of today, a man with a price on his head. A small one. Voss is not generous with his rewards.~
+@2111 = ~You look like someone who meets a great many locked doors, and a fair number of people who would rather you stayed on the other side of them. I have some experience of both.~
+@2112 = ~I find myself with no money, no employer and an urgent need for a change of scenery. You, I suspect, could use a man who can open a lock and hold a sword. Would you take me along?~
+@2113 = ~Splendid. I promise to be less trouble than I look. That is not, I admit, a very high bar. Lead on.~
+@2115 = ~Tell me a little about yourself first.~
+@2116 = ~Not much that fits in one breath. I grew up in the poor streets of Athkatla, learned locks before letters, and spent my twenties doing things I am not proud of for people I did not like. These days I try to do the opposite. I sing badly and play cards worse, but I am excellent with doors.~
+@2117 = ~Not just now.~
+@2118 = ~As you wish. I am in no hurry. The sea air suits me, and Voss's men have gone for the day. If you change your mind, I shall be here, pretending to be someone else.~
+
+// --- Talking to him again before he has joined ---
+@2120 = ~Back so soon? Have you reconsidered? A decent locksmith is hard to find, and a decent man who also picks them is harder still.~
+@2121 = ~You, the one who sided with Hobb. I have decided to find that funny, which is considerably healthier than the alternative. Have you come to ask me along, or to collect something else?~
+@2122 = ~Forgive me, friend: I am in the middle of a disagreement, and the gentleman with the ledger is rather insistent. Speak to him first, and I promise to be twice as charming afterwards.~
+@2123 = ~Yes. Come with me.~
+@2124 = ~Join us, Roderick.~
+
+// --- RA#RODP: after he has left the party ---
+@2130 = ~Ah. We part ways, then. It is friendly of you to say so to my face. What shall I do: wait here, or go back to the Sea's Bounty and keep a chair warm?~
+@2131 = ~On second thought, stay with us.~
+@2132 = ~Wait here.~
+@2133 = ~Go back to the Sea's Bounty.~
+@2134 = ~Then lead on. I would hate to be forgotten.~
+@2135 = ~Here, then. I shall guard the spot and make friends with the nearest dog. Come back for me when you want a lock opened.~
+@2136 = ~The Sea's Bounty it is. I shall have a table and a story or two ready. Send word when you want me.~
+@2140 = ~Hello again. Have you come to take me back, or only to check that I have not been arrested?~
+@2141 = ~Come along, Roderick. I could use you.~
+@2142 = ~Not yet.~
+@2143 = ~Quite understood. I shall be here.~
+
+// --- RA#RODJ: never shown (the joined dialogue holds no talks in version 1) ---
+@2150 = ~I have nothing to say that cannot wait.~
